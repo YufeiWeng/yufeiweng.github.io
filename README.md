@@ -1,7 +1,7 @@
-#### Hi! I'm Yufei Weng. I graduated with a Master's degree in Computer Science from UC San Diego, and I am currently seeking opportunities in the field. Previously, I received my Bachelor's degree with majors in Computer Science and Applied Mathematics at UC San Diego.
+#### Hi! I'm Yufei Weng. I'm an AI Engineer at OceanBase, building a next-generation multimodal data lake. Previously, I interned at the OPPO AI Center. I hold a Master's degree in Computer Science and a Bachelor's degree in Computer Science and Applied Mathematics from UC San Diego.
 
 ## Projects
-**BaZi Study**. A Cloudflare Workers-powered interactive tool for exploring BaZi / Four Pillars concepts through a lightweight web interface. [Live demo](https://bazi-cheatsheet.yufei-weng888.workers.dev/).
+**BaZi Study**. A Cloudflare Workers-powered interactive tool for exploring BaZi / Four Pillars concepts through a lightweight web interface. [Live demo](https://castbazi.com/).
 
 ## Publications
 Chen, Danlu, Jiahe Tian, **Yufei Weng**, et al. 2024. [Classification of Paleographic Artifacts at Scale: Mitigating Confounds and Distribution Shift in Cuneiform Tablet Dating](https://aclanthology.org/2024.ml4al-1.4). *ML4AL-WS 2024, Proceedings of the 1st Workshop on Machine Learning for Ancient Languages*.
