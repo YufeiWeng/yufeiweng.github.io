@@ -1,4 +1,4 @@
-#### Hi! I'm Yufei Weng. I'm an AI Engineer at OceanBase, building a next-generation multimodal data lake. Previously, I interned at the OPPO AI Center. I hold a Master's degree in Computer Science and a Bachelor's degree in Computer Science and Applied Mathematics from UC San Diego.
+#### Hi! I'm Yufei Weng. I'm an AI Engineer at OceanBase, building a next-generation multimodal data lake. Previously, I interned at the OPPO AI Center. I hold a Master's degree in Computer Science and a Bachelor's degree in Computer Science and Applied Mathematics from UC San Diego. I was fortunate to work with [Taylor Berg-Kirkpatrick](https://cseweb.ucsd.edu/~tberg/) during my time at [Berg Lab](https://icebergnlp.github.io/).
 
 ## Projects
 **BaZi Study**. A Cloudflare Workers-powered interactive tool for exploring BaZi / Four Pillars concepts through a lightweight web interface. [Live demo](https://castbazi.com/).
