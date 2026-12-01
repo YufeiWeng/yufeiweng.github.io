@@ -21,8 +21,6 @@
         --text: #18181b;
         --text-secondary: #52525b;
         --text-muted: #71717a;
-        --pill-bg: #f4f4f5;
-        --accent: #18181b;
       }
 
       @media (prefers-color-scheme: dark) {
@@ -35,8 +33,6 @@
           --text: #ecebe8;
           --text-secondary: #b5b5b0;
           --text-muted: #8a8a85;
-          --pill-bg: #262624;
-          --accent: #ecebe8;
         }
       }
 
@@ -49,8 +45,6 @@
         --text: #ecebe8;
         --text-secondary: #b5b5b0;
         --text-muted: #8a8a85;
-        --pill-bg: #262624;
-        --accent: #ecebe8;
       }
 
       * {
@@ -77,15 +71,26 @@
         font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
       }
 
+      /* 3-Breakpoint Responsive Container:
+         - Mobile (<640px): single column, compact padding
+         - Tablet / Narrow (640px-1023px): centered 720px, 2-col projects
+         - Wide Desktop (>=1024px): 1060px sticky left sidebar + right content */
       .container {
         max-width: 720px;
         margin: 0 auto;
-        padding: 48px 24px 72px;
+        padding: 40px 24px 72px;
       }
 
-      @media (max-width: 600px) {
+      @media (max-width: 639px) {
         .container {
-          padding: 32px 20px 56px;
+          padding: 28px 20px 56px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .container {
+          max-width: 1060px;
+          padding: 48px 40px 80px;
         }
       }
 
@@ -94,7 +99,13 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 40px;
+        margin-bottom: 36px;
+      }
+
+      @media (min-width: 1024px) {
+        .topbar {
+          margin-bottom: 48px;
+        }
       }
 
       .domain-badge {
@@ -115,7 +126,7 @@
         color: var(--text-secondary);
         border-radius: 8px;
         height: 32px;
-        padding: 0 10px;
+        padding: 0 11px;
         font-size: 12px;
         cursor: pointer;
         transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
@@ -127,12 +138,26 @@
         background: var(--surface);
       }
 
-      /* Profile header */
+      /* Adaptive Layout Grid */
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      @media (min-width: 1024px) {
+        .layout {
+          grid-template-columns: 260px minmax(0, 1fr);
+          column-gap: 64px;
+          align-items: start;
+        }
+      }
+
+      /* Sidebar / Profile Header */
       .profile {
         display: flex;
         align-items: center;
         gap: 22px;
-        margin-bottom: 28px;
       }
 
       @media (max-width: 520px) {
@@ -143,6 +168,16 @@
         }
       }
 
+      @media (min-width: 1024px) {
+        .profile {
+          position: sticky;
+          top: 48px;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 18px;
+        }
+      }
+
       .avatar {
         width: 84px;
         height: 84px;
@@ -150,6 +185,22 @@
         object-fit: cover;
         border: 1px solid var(--border);
         flex-shrink: 0;
+      }
+
+      @media (max-width: 520px) {
+        .avatar {
+          width: 72px;
+          height: 72px;
+          border-radius: 18px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .avatar {
+          width: 112px;
+          height: 112px;
+          border-radius: 24px;
+        }
       }
 
       .profile-info h1 {
@@ -170,7 +221,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin-top: 12px;
+        margin-top: 14px;
       }
 
       .social-pill {
@@ -180,7 +231,7 @@
         font-size: 12.5px;
         color: var(--text-secondary);
         text-decoration: none;
-        padding: 4px 10px;
+        padding: 4px 11px;
         border-radius: 999px;
         border: 1px solid var(--border);
         background: var(--surface);
@@ -193,12 +244,24 @@
         background: var(--surface-hover);
       }
 
+      /* Main Content Column */
+      .main-content {
+        min-width: 0;
+      }
+
       /* Bio */
       .bio {
         font-size: 15px;
         color: var(--text-secondary);
-        line-height: 1.75;
-        margin-bottom: 44px;
+        line-height: 1.78;
+        margin-bottom: 42px;
+      }
+
+      @media (min-width: 1024px) {
+        .bio {
+          font-size: 15.5px;
+          margin-bottom: 48px;
+        }
       }
 
       .bio a {
@@ -236,7 +299,7 @@
         gap: 14px;
       }
 
-      @media (max-width: 620px) {
+      @media (max-width: 639px) {
         .projects-grid {
           grid-template-columns: 1fr;
         }
@@ -246,7 +309,7 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 14px;
+        gap: 16px;
         padding: 18px 20px;
         border-radius: 14px;
         border: 1px solid var(--border);
@@ -302,7 +365,7 @@
         list-style: none;
         display: flex;
         flex-direction: column;
-        gap: 18px;
+        gap: 20px;
       }
 
       .pub-item {
@@ -314,7 +377,7 @@
         font-size: 14.5px;
         font-weight: 500;
         color: var(--text);
-        line-height: 1.5;
+        line-height: 1.55;
       }
 
       .pub-title a {
@@ -348,7 +411,7 @@
 
       /* Footer */
       footer {
-        margin-top: 56px;
+        margin-top: 48px;
         padding-top: 20px;
         border-top: 1px solid var(--border);
         display: flex;
@@ -370,124 +433,130 @@
         </button>
       </nav>
 
-      <header class="profile">
-        <img class="avatar" src="./assets/images/photo.jpg" alt="Yufei Weng" />
-        <div class="profile-info">
-          <h1>Yufei Weng</h1>
-          <p class="motto serif">人能常清靜，天地悉皆歸。</p>
-          <div class="social-links">
-            <a class="social-pill" href="https://github.com/YufeiWeng" target="_blank" rel="noopener">
-              GitHub
-            </a>
-            <a
-              class="social-pill"
-              href="https://www.linkedin.com/in/yufei-weng-965033224"
-              target="_blank"
-              rel="noopener"
-            >
-              LinkedIn
-            </a>
-            <a class="social-pill" href="mailto:yufei.weng.application@gmail.com">
-              Email
-            </a>
+      <div class="layout">
+        <header class="profile">
+          <img class="avatar" src="./assets/images/photo.jpg" alt="Yufei Weng" />
+          <div class="profile-info">
+            <h1>Yufei Weng</h1>
+            <p class="motto serif">人能常清靜，天地悉皆歸。</p>
+            <div class="social-links">
+              <a class="social-pill" href="https://github.com/YufeiWeng" target="_blank" rel="noopener">
+                GitHub
+              </a>
+              <a
+                class="social-pill"
+                href="https://www.linkedin.com/in/yufei-weng-965033224"
+                target="_blank"
+                rel="noopener"
+              >
+                LinkedIn
+              </a>
+              <a class="social-pill" href="mailto:yufei.weng.application@gmail.com">
+                Email
+              </a>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <p class="bio">
-        Hi! I'm Yufei Weng. I'm an AI Engineer at OceanBase, building a next-generation multimodal
-        data lake. Previously, I interned at the OPPO AI Center. I hold a Master's degree in
-        Computer Science and a Bachelor's degree in Computer Science and Applied Mathematics from UC
-        San Diego. I was fortunate to work with
-        <a href="https://cseweb.ucsd.edu/~tberg/" target="_blank" rel="noopener">
-          Taylor Berg-Kirkpatrick
-        </a>
-        during my time at
-        <a href="https://icebergnlp.github.io/" target="_blank" rel="noopener">Berg Lab</a>.
-      </p>
+        <main class="main-content">
+          <p class="bio">
+            Hi! I'm Yufei Weng. I'm an AI Engineer at OceanBase, building a next-generation
+            multimodal data lake. Previously, I interned at the OPPO AI Center. I hold a Master's
+            degree in Computer Science and a Bachelor's degree in Computer Science and Applied
+            Mathematics from UC San Diego. I was fortunate to work with
+            <a href="https://cseweb.ucsd.edu/~tberg/" target="_blank" rel="noopener">
+              Taylor Berg-Kirkpatrick
+            </a>
+            during my time at
+            <a href="https://icebergnlp.github.io/" target="_blank" rel="noopener">Berg Lab</a>.
+          </p>
 
-      <section aria-labelledby="projects-heading">
-        <h2 class="section-title" id="projects-heading">Projects</h2>
-        <div class="projects-grid">
-          <a class="project-card" href="https://yweng.dev/zuozhuan/">
-            <div>
-              <div class="project-head">
-                <span class="project-name">Zuo Zhuan Reader</span>
-                <span class="project-arrow">↗</span>
-              </div>
-              <p class="project-desc">
-                A minimalist interactive reader for <em>Zuo Zhuan</em> featuring archaic pinyin ruby,
-                interlinear/dual-column translation, paper-book orthogonal genealogies, multi-state
-                chronology swimlanes, and a Spring &amp; Autumn historical atlas.
-              </p>
-            </div>
-            <div class="project-meta">
-              <span>yweng.dev/zuozhuan</span>
-            </div>
-          </a>
+          <section aria-labelledby="projects-heading">
+            <h2 class="section-title" id="projects-heading">Projects</h2>
+            <div class="projects-grid">
+              <a class="project-card" href="https://yweng.dev/zuozhuan/">
+                <div>
+                  <div class="project-head">
+                    <span class="project-name">Zuo Zhuan Reader</span>
+                    <span class="project-arrow">↗</span>
+                  </div>
+                  <p class="project-desc">
+                    A minimalist interactive reader for <em>Zuo Zhuan</em> featuring archaic pinyin
+                    ruby, interlinear/dual-column translation, paper-book orthogonal genealogies,
+                    multi-state chronology swimlanes, and a Spring &amp; Autumn historical atlas.
+                  </p>
+                </div>
+                <div class="project-meta">
+                  <span>yweng.dev/zuozhuan</span>
+                </div>
+              </a>
 
-          <a class="project-card" href="https://castbazi.com/" target="_blank" rel="noopener">
-            <div>
-              <div class="project-head">
-                <span class="project-name">BaZi Study</span>
-                <span class="project-arrow">↗</span>
-              </div>
-              <p class="project-desc">
-                A Cloudflare Workers-powered interactive cheatsheet and tool for exploring BaZi /
-                Four Pillars concepts through a lightweight web interface.
-              </p>
-            </div>
-            <div class="project-meta">
-              <span>castbazi.com · yweng.dev/bazi</span>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <section aria-labelledby="publications-heading">
-        <h2 class="section-title" id="publications-heading">Publications</h2>
-        <ul class="pub-list">
-          <li class="pub-item">
-            <div class="pub-title">
-              <a href="https://aclanthology.org/2024.ml4al-1.4" target="_blank" rel="noopener">
-                Classification of Paleographic Artifacts at Scale: Mitigating Confounds and
-                Distribution Shift in Cuneiform Tablet Dating
+              <a class="project-card" href="https://castbazi.com/" target="_blank" rel="noopener">
+                <div>
+                  <div class="project-head">
+                    <span class="project-name">BaZi Study</span>
+                    <span class="project-arrow">↗</span>
+                  </div>
+                  <p class="project-desc">
+                    A Cloudflare Workers-powered interactive cheatsheet and tool for exploring BaZi
+                    / Four Pillars concepts through a lightweight web interface.
+                  </p>
+                </div>
+                <div class="project-meta">
+                  <span>castbazi.com · yweng.dev/bazi</span>
+                </div>
               </a>
             </div>
-            <div class="pub-authors">Chen, Danlu, Jiahe Tian, <strong>Yufei Weng</strong>, et al.</div>
-            <div class="pub-venue">
-              ML4AL-WS 2024 · Proceedings of the 1st Workshop on Machine Learning for Ancient
-              Languages
-            </div>
-          </li>
+          </section>
 
-          <li class="pub-item">
-            <div class="pub-title">
-              <a href="https://arxiv.org/abs/2510.23927" target="_blank" rel="noopener">
-                Victim as a Service: Designing a System for Engaging with Interactive Scammers
-              </a>
-            </div>
-            <div class="pub-authors">Spokoyny, D., ..., <strong>Yufei Weng</strong>, et al.</div>
-            <div class="pub-venue">
-              arXiv:2510.23927 [cs.CR], 2025 · Commercialized as BeeSafe AI (YC W26)
-            </div>
-          </li>
+          <section aria-labelledby="publications-heading">
+            <h2 class="section-title" id="publications-heading">Publications</h2>
+            <ul class="pub-list">
+              <li class="pub-item">
+                <div class="pub-title">
+                  <a href="https://aclanthology.org/2024.ml4al-1.4" target="_blank" rel="noopener">
+                    Classification of Paleographic Artifacts at Scale: Mitigating Confounds and
+                    Distribution Shift in Cuneiform Tablet Dating
+                  </a>
+                </div>
+                <div class="pub-authors">
+                  Chen, Danlu, Jiahe Tian, <strong>Yufei Weng</strong>, et al.
+                </div>
+                <div class="pub-venue">
+                  ML4AL-WS 2024 · Proceedings of the 1st Workshop on Machine Learning for Ancient
+                  Languages
+                </div>
+              </li>
 
-          <li class="pub-item">
-            <div class="pub-title">
-              OpenITI MAKHZAN: An Open Annotated Dataset of Arabic, Persian, Ottoman Turkish, and
-              Urdu Print and Manuscript Data
-            </div>
-            <div class="pub-authors">Allen, J., ..., <strong>Yufei Weng</strong>, et al.</div>
-            <div class="pub-venue">Accepted at Journal of Open Humanities Data, 2025</div>
-          </li>
-        </ul>
-      </section>
+              <li class="pub-item">
+                <div class="pub-title">
+                  <a href="https://arxiv.org/abs/2510.23927" target="_blank" rel="noopener">
+                    Victim as a Service: Designing a System for Engaging with Interactive Scammers
+                  </a>
+                </div>
+                <div class="pub-authors">Spokoyny, D., ..., <strong>Yufei Weng</strong>, et al.</div>
+                <div class="pub-venue">
+                  arXiv:2510.23927 [cs.CR], 2025 · Commercialized as BeeSafe AI (YC W26)
+                </div>
+              </li>
 
-      <footer>
-        <span>© Yufei Weng</span>
-        <span>yweng.dev</span>
-      </footer>
+              <li class="pub-item">
+                <div class="pub-title">
+                  OpenITI MAKHZAN: An Open Annotated Dataset of Arabic, Persian, Ottoman Turkish,
+                  and Urdu Print and Manuscript Data
+                </div>
+                <div class="pub-authors">Allen, J., ..., <strong>Yufei Weng</strong>, et al.</div>
+                <div class="pub-venue">Accepted at Journal of Open Humanities Data, 2025</div>
+              </li>
+            </ul>
+          </section>
+
+          <footer>
+            <span>© Yufei Weng</span>
+            <span>yweng.dev</span>
+          </footer>
+        </main>
+      </div>
     </div>
 
     <script>
