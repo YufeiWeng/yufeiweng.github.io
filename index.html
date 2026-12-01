@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yufei Weng · yweng.dev</title>
+    <meta
+      name="description"
+      content="Yufei Weng — AI Engineer at OceanBase. Personal homepage, interactive projects, and publications."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="./assets/images/photo.jpg" />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #fafaf9;
+        --surface-hover: #f4f4f2;
+        --border: #e4e4e7;
+        --border-hover: #a1a1aa;
+        --text: #18181b;
+        --text-secondary: #52525b;
+        --text-muted: #71717a;
+        --pill-bg: #f4f4f5;
+        --accent: #18181b;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #141413;
+          --surface: #1c1c1b;
+          --surface-hover: #242422;
+          --border: #2c2c2a;
+          --border-hover: #52525b;
+          --text: #ecebe8;
+          --text-secondary: #b5b5b0;
+          --text-muted: #8a8a85;
+          --pill-bg: #262624;
+          --accent: #ecebe8;
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #141413;
+        --surface: #1c1c1b;
+        --surface-hover: #242422;
+        --border: #2c2c2a;
+        --border-hover: #52525b;
+        --text: #ecebe8;
+        --text-secondary: #b5b5b0;
+        --text-muted: #8a8a85;
+        --pill-bg: #262624;
+        --accent: #ecebe8;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Helvetica Neue", sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .serif {
+        font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+      }
+
+      .container {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 24px 72px;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 32px 20px 56px;
+        }
+      }
+
+      /* Top utility bar */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 40px;
+      }
+
+      .domain-badge {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-muted);
+        text-decoration: none;
+        letter-spacing: 0.01em;
+      }
+
+      .domain-badge:hover {
+        color: var(--text);
+      }
+
+      .theme-btn {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        border-radius: 8px;
+        height: 32px;
+        padding: 0 10px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+      }
+
+      .theme-btn:hover {
+        border-color: var(--border-hover);
+        color: var(--text);
+        background: var(--surface);
+      }
+
+      /* Profile header */
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-bottom: 28px;
+      }
+
+      @media (max-width: 520px) {
+        .profile {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 16px;
+        }
+      }
+
+      .avatar {
+        width: 84px;
+        height: 84px;
+        border-radius: 20px;
+        object-fit: cover;
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .profile-info h1 {
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+      }
+
+      .motto {
+        margin-top: 6px;
+        font-size: 14.5px;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+      }
+
+      .social-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .social-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+      }
+
+      .social-pill:hover {
+        border-color: var(--border-hover);
+        color: var(--text);
+        background: var(--surface-hover);
+      }
+
+      /* Bio */
+      .bio {
+        font-size: 15px;
+        color: var(--text-secondary);
+        line-height: 1.75;
+        margin-bottom: 44px;
+      }
+
+      .bio a {
+        color: var(--text);
+        text-decoration: underline;
+        text-decoration-color: var(--border-hover);
+        text-underline-offset: 3px;
+        transition: text-decoration-color 140ms ease;
+      }
+
+      .bio a:hover {
+        text-decoration-color: var(--text);
+      }
+
+      /* Section headings */
+      section {
+        margin-bottom: 44px;
+      }
+
+      .section-title {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        margin-bottom: 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* Projects grid */
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media (max-width: 620px) {
+        .projects-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .project-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 18px 20px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 150ms ease, transform 150ms ease, background-color 150ms ease;
+      }
+
+      .project-card:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        transform: translateY(-1px);
+      }
+
+      .project-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .project-name {
+        font-size: 16.5px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .project-arrow {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .project-desc {
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        line-height: 1.65;
+        margin-top: 6px;
+      }
+
+      .project-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        color: var(--text-muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      /* Publications */
+      .pub-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .pub-item {
+        padding-left: 14px;
+        border-left: 2px solid var(--border);
+      }
+
+      .pub-title {
+        font-size: 14.5px;
+        font-weight: 500;
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      .pub-title a {
+        color: inherit;
+        text-decoration: none;
+        border-bottom: 1px solid var(--border);
+        transition: border-color 140ms ease;
+      }
+
+      .pub-title a:hover {
+        border-bottom-color: var(--text);
+      }
+
+      .pub-authors {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      .pub-authors strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .pub-venue {
+        display: inline-block;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 56px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <nav class="topbar">
+        <a class="domain-badge" href="/">yweng.dev</a>
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle theme">
+          Theme
+        </button>
+      </nav>
+
+      <header class="profile">
+        <img class="avatar" src="./assets/images/photo.jpg" alt="Yufei Weng" />
+        <div class="profile-info">
+          <h1>Yufei Weng</h1>
+          <p class="motto serif">人能常清靜，天地悉皆歸。</p>
+          <div class="social-links">
+            <a class="social-pill" href="https://github.com/YufeiWeng" target="_blank" rel="noopener">
+              GitHub
+            </a>
+            <a
+              class="social-pill"
+              href="https://www.linkedin.com/in/yufei-weng-965033224"
+              target="_blank"
+              rel="noopener"
+            >
+              LinkedIn
+            </a>
+            <a class="social-pill" href="mailto:yufei.weng.application@gmail.com">
+              Email
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <p class="bio">
+        Hi! I'm Yufei Weng. I'm an AI Engineer at OceanBase, building a next-generation multimodal
+        data lake. Previously, I interned at the OPPO AI Center. I hold a Master's degree in
+        Computer Science and a Bachelor's degree in Computer Science and Applied Mathematics from UC
+        San Diego. I was fortunate to work with
+        <a href="https://cseweb.ucsd.edu/~tberg/" target="_blank" rel="noopener">
+          Taylor Berg-Kirkpatrick
+        </a>
+        during my time at
+        <a href="https://icebergnlp.github.io/" target="_blank" rel="noopener">Berg Lab</a>.
+      </p>
+
+      <section aria-labelledby="projects-heading">
+        <h2 class="section-title" id="projects-heading">Projects</h2>
+        <div class="projects-grid">
+          <a class="project-card" href="https://yweng.dev/zuozhuan/">
+            <div>
+              <div class="project-head">
+                <span class="project-name serif">左传 · 交互电子版</span>
+                <span class="project-arrow">↗</span>
+              </div>
+              <p class="project-desc">
+                A minimalist interactive reader for <em>Zuo Zhuan</em> featuring archaic pinyin ruby,
+                interlinear/dual-column translation, paper-book orthogonal genealogies, multi-state
+                chronology swimlanes, and a Spring &amp; Autumn historical atlas.
+              </p>
+            </div>
+            <div class="project-meta">
+              <span>yweng.dev/zuozhuan</span>
+            </div>
+          </a>
+
+          <a class="project-card" href="https://castbazi.com/" target="_blank" rel="noopener">
+            <div>
+              <div class="project-head">
+                <span class="project-name">BaZi Study</span>
+                <span class="project-arrow">↗</span>
+              </div>
+              <p class="project-desc">
+                A Cloudflare Workers-powered interactive cheatsheet and tool for exploring BaZi /
+                Four Pillars concepts through a lightweight web interface.
+              </p>
+            </div>
+            <div class="project-meta">
+              <span>castbazi.com · yweng.dev/bazi</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="publications-heading">
+        <h2 class="section-title" id="publications-heading">Publications</h2>
+        <ul class="pub-list">
+          <li class="pub-item">
+            <div class="pub-title">
+              <a href="https://aclanthology.org/2024.ml4al-1.4" target="_blank" rel="noopener">
+                Classification of Paleographic Artifacts at Scale: Mitigating Confounds and
+                Distribution Shift in Cuneiform Tablet Dating
+              </a>
+            </div>
+            <div class="pub-authors">Chen, Danlu, Jiahe Tian, <strong>Yufei Weng</strong>, et al.</div>
+            <div class="pub-venue">
+              ML4AL-WS 2024 · Proceedings of the 1st Workshop on Machine Learning for Ancient
+              Languages
+            </div>
+          </li>
+
+          <li class="pub-item">
+            <div class="pub-title">
+              <a href="https://arxiv.org/abs/2510.23927" target="_blank" rel="noopener">
+                Victim as a Service: Designing a System for Engaging with Interactive Scammers
+              </a>
+            </div>
+            <div class="pub-authors">Spokoyny, D., ..., <strong>Yufei Weng</strong>, et al.</div>
+            <div class="pub-venue">
+              arXiv:2510.23927 [cs.CR], 2025 · Commercialized as BeeSafe AI (YC W26)
+            </div>
+          </li>
+
+          <li class="pub-item">
+            <div class="pub-title">
+              OpenITI MAKHZAN: An Open Annotated Dataset of Arabic, Persian, Ottoman Turkish, and
+              Urdu Print and Manuscript Data
+            </div>
+            <div class="pub-authors">Allen, J., ..., <strong>Yufei Weng</strong>, et al.</div>
+            <div class="pub-venue">Accepted at Journal of Open Humanities Data, 2025</div>
+          </li>
+        </ul>
+      </section>
+
+      <footer>
+        <span>© Yufei Weng</span>
+        <span>yweng.dev</span>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const root = document.documentElement;
+        const btn = document.getElementById('themeToggle');
+        const saved = localStorage.getItem('yweng_theme');
+        if (saved === 'light' || saved === 'dark') {
+          root.setAttribute('data-theme', saved);
+        }
+
+        function currentTheme() {
+          const explicit = root.getAttribute('data-theme');
+          if (explicit) return explicit;
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function syncLabel() {
+          btn.textContent = currentTheme() === 'dark' ? 'Light' : 'Dark';
+        }
+
+        syncLabel();
+        btn.addEventListener('click', function () {
+          const next = currentTheme() === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          localStorage.setItem('yweng_theme', next);
+          syncLabel();
+        });
+      })();
+    </script>
+  </body>
+</html>
