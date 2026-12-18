@@ -203,13 +203,19 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border:2px solid var(
 .calculating #average span,.calculating .divide{display:none}
 .calculating #sixteen button:not(.summing){opacity:.52}
 .take{font-size:20px;font-weight:600;line-height:1.8;color:var(--red);text-align:center;max-width:33em;margin:34px auto 0}
-.byte-bars{display:grid;gap:9px;max-width:385px}
+#jpeg .lead p+p{margin-top:12px}
+#jpeg .lead strong{color:var(--red);font-weight:600}
+.byte-bars{display:grid;gap:7px;max-width:385px;padding-top:14px;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+.byte-bars figcaption{margin-bottom:2px}
+.byte-bars figcaption span:first-child{font-size:15px;font-weight:600;color:var(--ink)}
 .byte-bars>div{gap:10px;font-size:14px;color:var(--muted)}
-.byte-bars label{width:3.2em}
+.byte-bars>div span{width:6.6em;white-space:nowrap}
 .byte-bars i{height:9px;background:var(--pale);border-radius:2px;flex:1;overflow:hidden}
 .byte-bars b{display:block;height:100%;background:#999c9d;transform-origin:left}
 #ratio{background:var(--red)}
-.byte-bars output{font-variant-numeric:tabular-nums;text-align:right;width:5.8em}
+.byte-bars output{text-align:right;width:5em}
+#jsaving{color:var(--red)}
+#jtip{text-wrap:pretty}
 #jpeg .photo img{transform-origin:0 0;transition:transform .35s ease}
 #jpeg .photo.detail img{transform:matrix(2.56,0,0,2.56,0,0) translate(-4.4642857%,-59.0277778%)}
 #ai .picked{margin-block:19px;line-height:1.8;font-size:14px}
@@ -343,6 +349,9 @@ footer p{margin:10px 0;max-width:68em}
  small,figcaption,.caption{font-size:13px}
  .actions{gap:6px;margin-top:12px}
  .graycue,.byte-bars{margin-top:15px;max-width:none}
+ #jpeg .lead p+p{margin-top:7px}
+ .byte-bars{gap:4px;padding-top:10px}
+ .byte-bars>div{font-size:13px}
  .resize-steps{margin:14px auto 0}
  .resize-steps figcaption{text-align:center;font-size:13px}
  #ai .picked{margin-block:12px}
@@ -469,7 +478,7 @@ footer p{margin:10px 0;max-width:68em}
    <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
    <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
    <div id="toc" hidden><div class="menu-title apart">第一章　像素<small id="menu-count">01 / 08</small></div>
-    <a href="#first">放大一张照片</a><a href="#second">找一个像素</a><a href="#color">屏幕的三种光</a><a href="#gray">灰度</a><a href="#resolution">缩小再放大</a><a href="#jpeg">压缩照片</a><a href="#ai">AI 超分辨率</a><a href="#send">这次要发原图吗？</a>
+    <a href="#first">放大一张照片</a><a href="#second">找一个像素</a><a href="#color">屏幕的三种光</a><a href="#gray">灰度</a><a href="#resolution">缩小再放大</a><a href="#jpeg">JPEG 压缩</a><a href="#ai">AI 超分辨率</a><a href="#send">这次要发原图吗？</a>
     <a class="chapter-link" href="edges.html">第二章　边缘 →</a>
     <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积 →</a>
    </div>
@@ -603,19 +612,22 @@ footer p{margin:10px 0;max-width:68em}
  </section>
  <section class="spread" id="jpeg">
   <div class="lead">
-   <div class="kicker"><b><span>06</span>JPEG 压缩</b><small>舍去一些细节，让文件变小。</small></div>
-   <h2>格子没少，<br>文件怎么小了？</h2>
-   <p>这次锁定 448 × 288 像素。把质量调低，看看文件大小和胡须的变化。</p>
-   <div class="byte-bars">
-    <div><label>高质量</label><i><b></b></i><output id="beforebytes"></output></div>
-    <div><label>当前</label><i><b id="ratio"></b></i><output id="afterbytes"></output></div>
-   </div>
+   <div class="kicker"><b><span>06</span>JPEG 压缩</b><small>用更少的数据保存照片。</small></div>
+   <h2>照片不缩小，<br>也能省流量吗？</h2>
+   <p>刚才把 16 格合成 1 格，白胡须变淡了。这次回到原图，一格也不减。</p>
+   <p><strong>JPEG</strong> 是一种常见的照片格式，文件名常以 <strong>.jpg</strong> 结尾。调低保存质量，会省去一些细微的明暗和颜色差别，文件通常就变小了。</p>
+   <figure class="byte-bars">
+    <figcaption class="apart"><span>Chelsea.jpg</span><span>448 × 288 像素</span></figcaption>
+    <div><span>参照 · 质量 95</span><i><b></b></i><output id="beforebytes" aria-label="高质量参照的文件大小"></output></div>
+    <div><span id="jlevel"></span><i><b id="ratio"></b></i><output id="afterbytes" for="quality" aria-label="当前文件大小"></output></div>
+    <small id="jsaving"></small>
+   </figure>
   </div>
   <div class="experiment">
-   <div class="photo"><img id="compressed" width="448" height="288" alt="本地编码 JPEG 的真实效果"><span id="jtag" class="flag"></span></div>
-   <div class="slider"><label for="quality">质量</label><input type="range" id="quality" min="1" max="95" value="80"><output id="q"></output></div>
-   <div class="actions"><button id="jref">高质量参照</button><button id="jnow">当前压缩结果</button><button id="jdetail">放大胡须</button></div>
-   <p class="caption" id="jtip" aria-live="polite">在本机压缩。质量滑块用来控制压缩程度。</p>
+   <div class="photo"><img id="compressed" width="448" height="288" alt="保存为 JPEG 的 Chelsea 照片"><span id="jtag" class="flag"></span></div>
+   <div class="slider"><label for="quality">保存质量</label><input type="range" id="quality" min="1" max="95" value="80" aria-describedby="jsaving"><output id="q" for="quality"></output></div>
+   <div class="actions"><button id="jref">高质量参照</button><button id="jnow">当前结果</button><button id="jdetail">看胡须特写</button></div>
+   <p class="caption" id="jtip" aria-live="polite"></p>
   </div>
  </section>
  <section id="ai">
@@ -623,7 +635,7 @@ footer p{margin:10px 0;max-width:68em}
    <div class="lead">
     <div class="kicker"><b><span>07</span>AI 超分辨率</b><small>用 AI 放大图片，推测缺失的细节。</small></div>
     <h2>AI 能补回白胡须吗？</h2>
-    <p>放大那张小图时，新格子该填什么颜色？</p>
+    <p>回到第 05 节的那张小图。放大它时，新格子该填什么颜色？</p>
     <div class="picked"><img id="modelinput" width="112" height="72" alt="两种方法用的同一张 Chelsea 小图"><div><small>同一张小图，宽和高各放大 4 倍</small><br><strong>112 × 72 → 448 × 288 像素</strong></div></div>
     <div class="enlarge-methods">
      <p><strong>普通放大</strong>用附近几格的颜色算出新颜色。离新格子越近，影响越大。</p>
@@ -742,7 +754,8 @@ footer p{margin:10px 0;max-width:68em}
 </main>
 <footer><details><summary>照片、模型和实验说明</summary>
 <p>《Chelsea the cat》，摄影 Stefan van der Walt。来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。从原图裁取 448 × 288 像素。放大与取色参考坎特伯雷大学的 <a href="https://www.csfieldguide.org.nz/en/interactives/pixel-viewer/" target="_blank" rel="noreferrer">Pixel Viewer</a>。倍率以整图适应画框时为 1 倍。</p>
-<p>屏幕示意图把红、绿、蓝发光单元并排画出。不同屏幕可能采用其他排列。灰度由 RGB 加权计算。缩小实验对每块 4 × 4 像素分通道取平均，放大使用双线性插值。JPEG 质量与大小由当前浏览器决定。这里没有模拟微信的具体处理算法。</p>
+<p>屏幕示意图把红、绿、蓝发光单元并排画出。不同屏幕可能采用其他排列。灰度由 RGB 加权计算。缩小实验对每块 4 × 4 像素分通道取平均，放大使用双线性插值。</p>
+<p><a href="https://developer.mozilla.org/zh-CN/docs/Web/Media/Guides/Formats/Image_types#jpeg（联合图像专家小组图像）" target="_blank" rel="noreferrer">JPEG 照片</a>的文件名常以 .jpg 或 .jpeg 结尾。实验在本机用同一份原图分别保存两张 JPEG，以质量 95 的文件作参照。质量数字是浏览器的保存设置，不能直接当作保留了多少细节的百分比。1 KB 等于 1000 字节。文件大小和节省比例按本机实际结果计算，不同浏览器的结果可能不同。这里没有模拟微信的具体处理算法。</p>
 <p><a href="https://arxiv.org/abs/2209.11345" target="_blank" rel="noreferrer">Swin2SR，Conde 等，2022</a>。使用 <a href="https://huggingface.co/Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr" target="_blank" rel="noreferrer">Real-World ×4 PSNR 版</a>预先计算。车牌和取样为自制教学模拟，仅做超分辨率，未运行文字识别。实验只说明这组输入能否区分两个原图。</p>
 <p>模拟车牌从 288 × 96 缩到 72 × 24。我们特意让 3 格宽的白线落在两个取样点之间。每个 4 × 4 方块先取第 3 行、第 3 列，右移后改取第 3 行、第 4 列。取平均时，16 格都参与计算。三次都从原图开始。</p>
 <p>黄线只在原图上标示数字 8 多出的两笔，不参与缩图或 AI 放大。动画逐排展示缩图时选中的颜色。为了看清变化，小图里的数字放大到和原图一样高。右移和取平均时，右边从第一次的小图切换到新结果。AI 放大用整张小图计算，表格只截取末位。其他照片和缩图方法可能得到不同结果。</p>
@@ -1727,30 +1740,38 @@ function jpeg(){
    return {src,q,bytes:data.length*.75-(data.endsWith('==')?2:data.endsWith('=')?1:0)}
  }
  const ref=encode(95),el=$('quality'),img=$('compressed')
- const format=j=>(j.bytes/1024).toFixed(1)+' KiB'
- let next,started=false
+ const format=j=>(j.bytes/1000).toFixed(1)+' KB'
+ let next
  function display(high){
   const current=high?ref:next
   img.src=current.src
   write($('jtag'),(high?'参照':'当前')+' · 质量 '+current.q)
   aria($('jref'),'pressed',high);aria($('jnow'),'pressed',!high)
+  write($('jtip'),high?'这是质量 95 的参照图。点「当前结果」看同一处。':
+    current.q===95?'两张照片的保存质量一样。向左拖动滑块，试着降低质量。':
+    current.q<=45?'切换「高质量参照」和「当前结果」，比较白胡须的边缘。':
+    '把滑块往左拖，再看胡须特写。白胡须还清楚吗？')
  }
  function refresh(){
    const val=+el.value
    progress(el);write($('q'),val)
-   next=encode(val)
+   next=val===ref.q?ref:encode(val)
    display(false)
+   write($('jlevel'),'当前 · 质量 '+val)
    write($('beforebytes'),format(ref));write($('afterbytes'),format(next))
-   $('ratio').style.transform='scaleX('+Math.min(1,next.bytes/ref.bytes)+')'
-   if(started)write($('jtip'),val===95?'两张照片的编码质量现在相同。':val<=45?'像素数量没变。有损压缩可能舍去一些细节。':'尺寸保持不变。切换参照，看看胡须有多清楚。')
+   const ratio=next.bytes/ref.bytes,saved=Math.round(100*(1-ratio))
+   $('ratio').style.transform='scaleX('+Math.min(1,ratio)+')'
+   write($('jsaving'),next.bytes===ref.bytes?'两份文件一样大。':saved===0?'两份文件大小接近。':
+    '像素数没变，当前文件比参照'+(saved>0?'小':'大')+'约 '+Math.abs(saved)+'%。')
+   aria(el,'valuetext','保存质量 '+val+'，文件大小 '+format(next))
  }
  $('jref').onclick=()=>display(true)
  $('jnow').onclick=()=>display(false)
  $('jdetail').onclick=()=>{
    const detail=img.parentElement.classList.toggle('detail')
-   write($('jdetail'),detail?'看全图':'放大胡须')
+   write($('jdetail'),detail?'看全图':'看胡须特写')
  }
- el.oninput=()=>{started=true;refresh()}
+ el.oninput=refresh
  refresh()
 }
 function ai(){
@@ -1800,7 +1821,8 @@ async function init(){
  pixels=c.getImageData(0,0,W,H).data
  prepareRGB();pick();prepareGray();resolution();jpeg();ai();ending();lens()
  const entry=location.hash.slice(1)||document.body.dataset.start
- if(entry==='averages'||entry==='plate')$(entry).scrollIntoView()
+ // Decoding the photo and populating the pixel grids can move the sections below them.
+ if(['averages','jpeg','ai','plate'].includes(entry))$(entry).scrollIntoView()
  document.body.dataset.ready='1'
 }
 init()

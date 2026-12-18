@@ -24,7 +24,7 @@ if(location.pathname==='/chongming')history.replaceState(history.state,'','/chon
    <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
    <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
    <div id="toc" hidden><div class="menu-title apart">第一章　像素<small id="menu-count">01 / 08</small></div>
-    <a href="#first">放大一张照片</a><a href="#second">找一个像素</a><a href="#color">屏幕的三种光</a><a href="#gray">灰度</a><a href="#resolution">缩小再放大</a><a href="#jpeg">压缩照片</a><a href="#ai">AI 超分辨率</a><a href="#send">这次要发原图吗？</a>
+    <a href="#first">放大一张照片</a><a href="#second">找一个像素</a><a href="#color">屏幕的三种光</a><a href="#gray">灰度</a><a href="#resolution">缩小再放大</a><a href="#jpeg">JPEG 压缩</a><a href="#ai">AI 超分辨率</a><a href="#send">这次要发原图吗？</a>
     <a class="chapter-link" href="edges.html">第二章　边缘 →</a>
     <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积 →</a>
    </div>
@@ -158,19 +158,22 @@ if(location.pathname==='/chongming')history.replaceState(history.state,'','/chon
  </section>
  <section class="spread" id="jpeg">
   <div class="lead">
-   <div class="kicker"><b><span>06</span>JPEG 压缩</b><small>舍去一些细节，让文件变小。</small></div>
-   <h2>格子没少，<br>文件怎么小了？</h2>
-   <p>这次锁定 448 × 288 像素。把质量调低，看看文件大小和胡须的变化。</p>
-   <div class="byte-bars">
-    <div><label>高质量</label><i><b></b></i><output id="beforebytes"></output></div>
-    <div><label>当前</label><i><b id="ratio"></b></i><output id="afterbytes"></output></div>
-   </div>
+   <div class="kicker"><b><span>06</span>JPEG 压缩</b><small>用更少的数据保存照片。</small></div>
+   <h2>照片不缩小，<br>也能省流量吗？</h2>
+   <p>刚才把 16 格合成 1 格，白胡须变淡了。这次回到原图，一格也不减。</p>
+   <p><strong>JPEG</strong> 是一种常见的照片格式，文件名常以 <strong>.jpg</strong> 结尾。调低保存质量，会省去一些细微的明暗和颜色差别，文件通常就变小了。</p>
+   <figure class="byte-bars">
+    <figcaption class="apart"><span>Chelsea.jpg</span><span>448 × 288 像素</span></figcaption>
+    <div><span>参照 · 质量 95</span><i><b></b></i><output id="beforebytes" aria-label="高质量参照的文件大小"></output></div>
+    <div><span id="jlevel"></span><i><b id="ratio"></b></i><output id="afterbytes" for="quality" aria-label="当前文件大小"></output></div>
+    <small id="jsaving"></small>
+   </figure>
   </div>
   <div class="experiment">
-   <div class="photo"><img id="compressed" width="448" height="288" alt="本地编码 JPEG 的真实效果"><span id="jtag" class="flag"></span></div>
-   <div class="slider"><label for="quality">质量</label><input type="range" id="quality" min="1" max="95" value="80"><output id="q"></output></div>
-   <div class="actions"><button id="jref">高质量参照</button><button id="jnow">当前压缩结果</button><button id="jdetail">放大胡须</button></div>
-   <p class="caption" id="jtip" aria-live="polite">在本机压缩。质量滑块用来控制压缩程度。</p>
+   <div class="photo"><img id="compressed" width="448" height="288" alt="保存为 JPEG 的 Chelsea 照片"><span id="jtag" class="flag"></span></div>
+   <div class="slider"><label for="quality">保存质量</label><input type="range" id="quality" min="1" max="95" value="80" aria-describedby="jsaving"><output id="q" for="quality"></output></div>
+   <div class="actions"><button id="jref">高质量参照</button><button id="jnow">当前结果</button><button id="jdetail">看胡须特写</button></div>
+   <p class="caption" id="jtip" aria-live="polite"></p>
   </div>
  </section>
  <section id="ai">
@@ -178,7 +181,7 @@ if(location.pathname==='/chongming')history.replaceState(history.state,'','/chon
    <div class="lead">
     <div class="kicker"><b><span>07</span>AI 超分辨率</b><small>用 AI 放大图片，推测缺失的细节。</small></div>
     <h2>AI 能补回白胡须吗？</h2>
-    <p>放大那张小图时，新格子该填什么颜色？</p>
+    <p>回到第 05 节的那张小图。放大它时，新格子该填什么颜色？</p>
     <div class="picked"><img id="modelinput" width="112" height="72" alt="两种方法用的同一张 Chelsea 小图"><div><small>同一张小图，宽和高各放大 4 倍</small><br><strong>112 × 72 → 448 × 288 像素</strong></div></div>
     <div class="enlarge-methods">
      <p><strong>普通放大</strong>用附近几格的颜色算出新颜色。离新格子越近，影响越大。</p>

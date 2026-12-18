@@ -347,30 +347,38 @@ function jpeg(){
    return {src,q,bytes:data.length*.75-(data.endsWith('==')?2:data.endsWith('=')?1:0)}
  }
  const ref=encode(95),el=$('quality'),img=$('compressed')
- const format=j=>(j.bytes/1024).toFixed(1)+' KiB'
- let next,started=false
+ const format=j=>(j.bytes/1000).toFixed(1)+' KB'
+ let next
  function display(high){
   const current=high?ref:next
   img.src=current.src
   write($('jtag'),(high?'参照':'当前')+' · 质量 '+current.q)
   aria($('jref'),'pressed',high);aria($('jnow'),'pressed',!high)
+  write($('jtip'),high?'这是质量 95 的参照图。点「当前结果」看同一处。':
+    current.q===95?'两张照片的保存质量一样。向左拖动滑块，试着降低质量。':
+    current.q<=45?'切换「高质量参照」和「当前结果」，比较白胡须的边缘。':
+    '把滑块往左拖，再看胡须特写。白胡须还清楚吗？')
  }
  function refresh(){
    const val=+el.value
    progress(el);write($('q'),val)
-   next=encode(val)
+   next=val===ref.q?ref:encode(val)
    display(false)
+   write($('jlevel'),'当前 · 质量 '+val)
    write($('beforebytes'),format(ref));write($('afterbytes'),format(next))
-   $('ratio').style.transform='scaleX('+Math.min(1,next.bytes/ref.bytes)+')'
-   if(started)write($('jtip'),val===95?'两张照片的编码质量现在相同。':val<=45?'像素数量没变。有损压缩可能舍去一些细节。':'尺寸保持不变。切换参照，看看胡须有多清楚。')
+   const ratio=next.bytes/ref.bytes,saved=Math.round(100*(1-ratio))
+   $('ratio').style.transform='scaleX('+Math.min(1,ratio)+')'
+   write($('jsaving'),next.bytes===ref.bytes?'两份文件一样大。':saved===0?'两份文件大小接近。':
+    '像素数没变，当前文件比参照'+(saved>0?'小':'大')+'约 '+Math.abs(saved)+'%。')
+   aria(el,'valuetext','保存质量 '+val+'，文件大小 '+format(next))
  }
  $('jref').onclick=()=>display(true)
  $('jnow').onclick=()=>display(false)
  $('jdetail').onclick=()=>{
    const detail=img.parentElement.classList.toggle('detail')
-   write($('jdetail'),detail?'看全图':'放大胡须')
+   write($('jdetail'),detail?'看全图':'看胡须特写')
  }
- el.oninput=()=>{started=true;refresh()}
+ el.oninput=refresh
  refresh()
 }
 function ai(){
@@ -420,7 +428,8 @@ async function init(){
  pixels=c.getImageData(0,0,W,H).data
  prepareRGB();pick();prepareGray();resolution();jpeg();ai();ending();lens()
  const entry=location.hash.slice(1)||document.body.dataset.start
- if(entry==='averages'||entry==='plate')$(entry).scrollIntoView()
+ // Decoding the photo and populating the pixel grids can move the sections below them.
+ if(['averages','jpeg','ai','plate'].includes(entry))$(entry).scrollIntoView()
  document.body.dataset.ready='1'
 }
 init()

@@ -14,10 +14,18 @@ async function read(browser,width,full=false,normal=false){
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  page.on('request',r=>{if(/^https?:/.test(r.url())&&(!url||!(r.url().startsWith(url)&&r.resourceType()==='document')))errors.push(r.url())})
+ const entry=width===375?'jpeg':width===990?'ai':null
  if(url)await page.goto(url)
- else await page.setContent(build)
+ else{
+   if(entry)await page.evaluate(hash=>{location.hash=hash},entry)
+   await page.setContent(build)
+ }
  await page.waitForSelector('body[data-ready="1"]')
  await page.evaluate(()=>document.fonts.ready)
+ if(entry&&!url){
+   const start=await page.locator('#'+entry).boundingBox()
+   assert(start.y>=50&&start.y<110,'deep link to '+entry+' landed at y='+start.y)
+ }
  const press=sel=>phone?page.tap(sel):page.click(sel)
  const range=(key,value)=>page.evaluate(([sel,v])=>{const input=document.querySelector(sel);input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))},[key,value])
  const check=async()=>{
@@ -139,10 +147,34 @@ async function read(browser,width,full=false,normal=false){
  assert.deepEqual(await tiles.allTextContents(),['128','128'])
  await press('#merge');assert(await page.isHidden('#take5'))
  assert.deepEqual(await tiles.allTextContents(),['?','?'])
- await range('#quality',9);assert(parseFloat(await text('#beforebytes'))>parseFloat(await text('#afterbytes')))
+ // Measure each actual JPEG independently. The bars describe bytes, not pixel dimensions.
+ async function jpegBytes(){
+  const file=await page.locator('#compressed').evaluate(async img=>{
+   await img.decode()
+   const [type,data]=img.src.split(',')
+   return [type,img.naturalWidth,img.naturalHeight,atob(data).length]
+  })
+  assert.deepEqual(file.slice(0,3),['data:image/jpeg;base64',448,288])
+  return file[3]
+ }
+ const kb=bytes=>(bytes/1000).toFixed(1)+' KB'
+ await same('#afterbytes',kb(await jpegBytes()))
+ await range('#quality',9)
+ const low=await jpegBytes()
+ await same('#afterbytes',kb(low));await same('#jlevel','当前 · 质量 9')
  await press('#jdetail');await press('#jref')
- assert.equal(await text('#jtag'),'参照 · 质量 95')
+ await same('#jtag','参照 · 质量 95')
+ const high=await jpegBytes()
+ assert(high>low)
+ await same('#beforebytes',kb(high))
+ await same('#jsaving','像素数没变，当前文件比参照小约 '+Math.round(100*(1-low/high))+'%。')
+ assert(await page.locator('#ratio').evaluate((bar,ratio)=>Math.abs(parseFloat(bar.style.transform.slice(7))-ratio)<1e-5,low/high))
  await press('#jnow');await same('#jtag','当前 · 质量 9')
+ assert.equal(await jpegBytes(),low)
+ await press('#jdetail');await same('#jdetail','看胡须特写')
+ await page.focus('#quality');await page.keyboard.press('End')
+ await same('#afterbytes',kb(high));await same('#jsaving','两份文件一样大。')
+ await check()
  await same('#ai-compare .lefttag','普通放大')
  await same('#ai-compare .righttag','AI 超分')
  await same('#ai-compare .bare','看胡须特写')
