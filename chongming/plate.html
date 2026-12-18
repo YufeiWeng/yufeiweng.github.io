@@ -10,7 +10,7 @@
 // Normalize before resolving relative chapter links, without a second download.
 if(location.pathname==='/chongming')history.replaceState(history.state,'','/chongming/'+location.search+location.hash)
 </script>
-<title>放大照片，胡须去哪儿了？ · 像素 · 重明</title>
+<title>放大一根胡须，能看到什么？ · 像素 · 重明</title>
 <meta name="description" content="跟着 Chelsea 的一根胡须，动手试试像素、颜色、分辨率和 AI 放大，看看什么时候值得要一张原图。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgY2xhc3M9ImxvZ28iIGFyaWEtaGlkZGVuPSJ0cnVlIiBjb2xvcj0iIzk4M2UzMCIgZmlsbD0iY3VycmVudENvbG9yIj4KICA8c3R5bGU+QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtzdmc6cm9vdHtjb2xvcjojZmZhYjk2fX08L3N0eWxlPgogIDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTAgMTBDOS41IDIxIDIxIDI1IDM0IDIyQzQ4IDE4LjggNTcgMjQuMSA2NCAzNUM1NSAzMS4yIDUzIDM4IDQ2IDQzQzMyIDUzIDIyIDQyIDkgNDhRMTUuNCAzOCAyMyAzMUMxMyAzMSA2IDI1LjUgMCAxMFoKICAgIE0xNy45IDQxUTM4IDE4LjcgNTUgMzAuN0M0MCA0Ny41IDMyLjQgNDMgMTcuOSA0MVoiLz4KICA8cGF0aCBkPSJNMCAyNVE3IDMzLjUgMTcgMzNRNiA0MSAwIDI1WiIvPgogIDxjaXJjbGUgY3g9IjMxLjgiIGN5PSIzNy41IiByPSIzLjgiLz4KICA8Y2lyY2xlIGN4PSI0Mi4xIiBjeT0iMzMuMyIgcj0iMy44Ii8+Cjwvc3ZnPgo="><style>:root{color-scheme:light;--bg:#fffefa;--ink:#20211f;--body:#383b3b;--muted:#666967;--border:#e1e0d9;--pale:#f5f4ee;--shade:#ebeae3;--red:#983e30;--redpale:#f5eae4;--serif:'Noto Serif SC','Songti SC','Noto Serif CJK SC','STSong',SimSun,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191a19;--ink:#f6f5ee;--body:#e0ded4;--muted:#b1b3af;--border:#444644;--pale:#262825;--shade:#383a37;--red:#ffab96;--redpale:#3a2a26}
@@ -452,9 +452,9 @@ footer p{margin:10px 0;max-width:68em}
  <section id="first" class="spread opening">
   <div class="lead">
    <div class="kicker"><b><span>第一章</span>像素</b><small>照片里的每一小格，就是一个像素。</small></div>
-   <h1>放大照片，<br>胡须去哪儿了？</h1>
-   <p>朋友发来一张 Chelsea 的照片。你想照着画，可一放大，几根胡须就糊在了一起。</p>
-   <p class="accent">沿着左下方那根白胡须，一直放大看看。</p>
+   <h1>放大一根胡须，<br>能看到什么？</h1>
+   <p>看照片左下方那根白胡须。远看，它像一条细线。放大 Chelsea 的照片，就能看见一格格深浅不同的色块。</p>
+   <p class="accent">顺着浅色的格子，能找到那根白胡须吗？</p>
   </div>
   <div class="opening-art">
    <div class="photo focus-photo">
@@ -1434,12 +1434,12 @@ function lens(){
   draw(z,preview?'lens':'manual',1)
  }
  function shot(t){
-  let z=1,mode='flight',a=0,msg='看左下方那根细线。'
+  let z=1,mode='flight',a=0,msg='看左下方那根白胡须。'
   if(t<1900)mode='intro'
   else if(t<3750){z=2**(4*ease((t-1900)/1850));msg='靠近一点，看看胡须的边缘。'}
-  else if(t<4350){z=16;msg='原来，细线是由一格格颜色连起来的。'}
+  else if(t<4350){z=16;msg='细线里出现了小方格。'}
   else if(t<5900){z=2**(4+5*ease((t-4350)/1550));msg='再放大，直到只剩一种颜色。'}
-  else if(t<6750){z=512;msg='猫去哪儿了？'}
+  else if(t<6750){z=512;msg='一个像素铺满了画面。'}
   else if(t<8100){z=512*(endZoom/512)**ease((t-6750)/1350);msg='退回来，看看旁边的格子。'}
   else if(t<9400){z=endZoom;mode='lens';a=ease((t-8100)/1300);msg='原来，这些浅色的格子连成了胡须。'}
   else{finish(true,endZoom);return}
@@ -1648,7 +1648,7 @@ function resolution(){
    start:'原图每行有 448 个像素，共 288 行。',
    tiny:'宽和高都缩到原来的 1/4。原来 4 × 4 格的地方，只剩 1 格。',
    up:'宽和高恢复了。胡须呢？点「对照原图」。',
-   check:'同样是 448 × 288，放大的小图里，几根胡须已经混在了一起。'
+   check:'两张图都是 448 × 288。照片缩小时，那根白胡须变淡了。放回原尺寸，它还是很淡。'
   }[v])
  }
  connect('res',show);show('start')
@@ -1714,7 +1714,7 @@ function ending(){
   const close=goal==='draw',high=version==='full'
   press('goal',goal);press('send',version)
   write($('sendtag'),(high?'原图':'普通图')+(close?' · 胡须局部':' · 整张照片'))
-  write($('recommend'),chosen?close?high?'这时值得要原图。原片没拍清的地方，发原图也可能看不清。':'几根细线糊在一起了。换成原图看看。':high?'原图保留更多细节。只看表情，两张图都够用。':'普通图也能看清表情。换个用途试试。':'普通图使用前面的小图模拟。切换两张照片看看。')
+  write($('recommend'),chosen?close?high?'这时值得要原图。原片没拍清的地方，发原图也可能看不清。':'普通图里，白胡须的边缘很难看清。换成原图比一比。':high?'原图保留更多细节。只看表情，两张图都够用。':'普通图也能看清表情。换个用途试试。':'普通图使用前面的小图模拟。切换两张照片看看。')
   const from=position,to=close?1:0
   if(from===to){stop('closing');paint(to);return}
   motion('closing',490,t=>{position=from+t*(to-from);paint(position)})

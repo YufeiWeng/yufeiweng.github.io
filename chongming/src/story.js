@@ -97,12 +97,12 @@ function lens(){
   draw(z,preview?'lens':'manual',1)
  }
  function shot(t){
-  let z=1,mode='flight',a=0,msg='看左下方那根细线。'
+  let z=1,mode='flight',a=0,msg='看左下方那根白胡须。'
   if(t<1900)mode='intro'
   else if(t<3750){z=2**(4*ease((t-1900)/1850));msg='靠近一点，看看胡须的边缘。'}
-  else if(t<4350){z=16;msg='原来，细线是由一格格颜色连起来的。'}
+  else if(t<4350){z=16;msg='细线里出现了小方格。'}
   else if(t<5900){z=2**(4+5*ease((t-4350)/1550));msg='再放大，直到只剩一种颜色。'}
-  else if(t<6750){z=512;msg='猫去哪儿了？'}
+  else if(t<6750){z=512;msg='一个像素铺满了画面。'}
   else if(t<8100){z=512*(endZoom/512)**ease((t-6750)/1350);msg='退回来，看看旁边的格子。'}
   else if(t<9400){z=endZoom;mode='lens';a=ease((t-8100)/1300);msg='原来，这些浅色的格子连成了胡须。'}
   else{finish(true,endZoom);return}
@@ -311,7 +311,7 @@ function resolution(){
    start:'原图每行有 448 个像素，共 288 行。',
    tiny:'宽和高都缩到原来的 1/4。原来 4 × 4 格的地方，只剩 1 格。',
    up:'宽和高恢复了。胡须呢？点「对照原图」。',
-   check:'同样是 448 × 288，放大的小图里，几根胡须已经混在了一起。'
+   check:'两张图都是 448 × 288。照片缩小时，那根白胡须变淡了。放回原尺寸，它还是很淡。'
   }[v])
  }
  connect('res',show);show('start')
@@ -377,7 +377,7 @@ function ending(){
   const close=goal==='draw',high=version==='full'
   press('goal',goal);press('send',version)
   write($('sendtag'),(high?'原图':'普通图')+(close?' · 胡须局部':' · 整张照片'))
-  write($('recommend'),chosen?close?high?'这时值得要原图。原片没拍清的地方，发原图也可能看不清。':'几根细线糊在一起了。换成原图看看。':high?'原图保留更多细节。只看表情，两张图都够用。':'普通图也能看清表情。换个用途试试。':'普通图使用前面的小图模拟。切换两张照片看看。')
+  write($('recommend'),chosen?close?high?'这时值得要原图。原片没拍清的地方，发原图也可能看不清。':'普通图里，白胡须的边缘很难看清。换成原图比一比。':high?'原图保留更多细节。只看表情，两张图都够用。':'普通图也能看清表情。换个用途试试。':'普通图使用前面的小图模拟。切换两张照片看看。')
   const from=position,to=close?1:0
   if(from===to){stop('closing');paint(to);return}
   motion('closing',490,t=>{position=from+t*(to-from);paint(position)})
