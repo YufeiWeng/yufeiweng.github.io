@@ -3,7 +3,7 @@ const path=require('node:path')
 const {createHash}=require('node:crypto')
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8')
 const svg=read('src/phoenix-eye.svg')
-const modes=['cat-reference','cat-input','cat-linear','cat-sr','p3-reference','p8-reference','p3-input','p3-sr','p8-input','p8-sr','shift3-input','shift3-sr','shift8-input','shift8-sr','mean3-sr','mean8-sr','mean3-input','mean8-input']
+const modes=['cat-reference','cat-input','cat-linear','cat-sr','shirt-horizontal','shirt-vertical','shirt-input','shirt-sr']
 const samples=Object.fromEntries(modes.map(id=>[id,'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'media',id+'.png')).toString('base64')]))
 function chapter(file,keys,scripts,style=''){
  const data=Object.fromEntries(keys.map(k=>[k,samples[k]]))
@@ -15,7 +15,7 @@ function chapter(file,keys,scripts,style=''){
    .replace('/*styles*/',()=>read('src/style.css')+(style?read('src/'+style):''))
    .replace('/*engine*/',()=>engine)
 }
-const text=chapter('index',modes,['means','plate','story'])
+const text=chapter('index',modes,['means','story'])
 const edges=chapter('edges',['cat-reference'],['edges','edge-art'],'edges.css')
 const filters=chapter('convolution',['cat-reference'],['filters','filter-views','filter-lab'],'filters.css')
 // These standalone pages are served directly at /chongming/ by the static site.
@@ -23,7 +23,7 @@ const pages={
  'index.html':text,
  'edges.html':edges,
  'convolution.html':filters,
- 'plate.html':text.replace('<body>','<body data-start="plate">'),
+ 'plate.html':text.replace('<body>','<body data-start="shirts">'),
  'average.html':text.replace('<body>','<body data-start="averages">')
 }
 for(const [name,html] of Object.entries(pages)){

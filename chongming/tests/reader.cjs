@@ -48,8 +48,8 @@ async function read(browser,width,full=false,normal=false){
  if(!full){
    await press('#skip');await press('#contents');await check()
    await press('[href="#ai"]');assert(await page.isHidden('#toc'))
-   await press('#compare-plates')
-   assert(await page.isVisible('#case-other'))
+   await press('[data-shirt=small]')
+   assert.match(await text('#shirt-hint'),/两张小图一模一样/)
    await check();assert.deepEqual(errors,[])
    return
  }
@@ -188,66 +188,19 @@ async function read(browser,width,full=false,normal=false){
  await check()
  await press('[data-ai=enhance]')
  await same('#ai-compare .bare','看胡须特写')
- assert(await page.isHidden('#proof'))
- assert(await page.isHidden('#case-other'))
- assert.match(await page.innerText('#case-note'),/缩小时/)
- await press('#compare-plates')
- assert.match(await page.innerText('#case-note'),/每一格都一样/)
- assert(await page.isVisible('#case-other'))
- assert(await page.isHidden('#proof'))
+ await same('#tee-left-label','横条纹')
+ await same('#tee-right-label','竖条纹')
+ assert(await page.evaluate(()=>$('tee-left').src!==$('tee-right').src))
+ await press('[data-shirt=small]')
+ assert.match(await text('#fabric-note'),/8 格蓝、8 格白/)
+ assert(await page.evaluate(()=>$('tee-left').src===media['shirt-input']&&$('tee-right').src===$('tee-left').src))
  await check()
- const diagram=async(id,diff)=>{
-  await range('#sample-time',Number(await page.getAttribute('#sample-time','max')))
-  await page.evaluate(()=>Promise.all([...document.querySelectorAll('#proof img')].map(img=>img.decode())))
-  const actual=await page.evaluate(()=>{
-   const colors=canvas=>[...canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data]
-   function input(id){
-     const canvas=document.createElement('canvas')
-     canvas.width=72;canvas.height=24
-     canvas.getContext('2d').drawImage($(id),0,0)
-     return new Uint32Array(new Uint8ClampedArray(colors(canvas)).buffer)
-   }
-   const a=input('lr3'),b=input('lr8')
-   const mode=$('sampling').dataset.method
-   const film=$('sample-film'),c=film.getContext('2d')
-   const color=(x,y)=>[...c.getImageData(3*x,3*y,1,1).data]
-   const kept=[...color(182,163),...color(298,163)]
-   const src=document.createElement('canvas').getContext('2d')
-   src.drawImage($('plate8'),0,0)
-   const patch=src.getImageData(216,Number(film.dataset.row)*4,8,4).data
-   const expected=[]
-   for(let block=0;block<2;block++) for(let c=0;c<4;c++){
-    const values=Array.from({length:16},(_,i)=>patch[4*(block*4+Math.floor(i/4)*8+i%4)+c])
-    expected.push(mode==='area'?Math.round(values.reduce((n,x)=>n+x,0)/16):values[mode==='shift'?11:10])
-   }
-   const end=new Uint32Array(1),bytes=new Uint8ClampedArray(end.buffer)
-   for(let y=0;y<18;y++)for(let x=0;x<12;x++){
-    end[0]=b[(y+3)*72+x+53]
-    const px=color(384+8*x+4,20+8*y+4)
-    if(!px.every((v,i)=>v===bytes[i]))throw Error('Unexpected digit at '+x+','+y)
-   }
-   return [mode,a.filter((x,i)=>x!==b[i]).length,kept.every((v,i)=>v===expected[i]),$('out3').src===$('out8').src]
-  })
-  assert.deepEqual(actual,[id,diff,true,diff===0])
-  await check()
- }
- await press('#reveal')
- assert(await page.isVisible('#proof'))
- assert(await page.isHidden('#shift'))
- await press('#more-methods summary')
- await diagram('point',0)
- await press('#shift');await diagram('shift',12)
- assert.match(await text('#picked-color'),/白色/)
- await press('#area');assert.match(await text('#evidence'),/28/)
- await diagram('area',28)
- assert(await page.evaluate(()=>$('lr3').src!==$('lr8').src && $('out3').src!==$('out8').src))
- await press('#point')
- assert(await page.evaluate(()=>$('lr3').src===$('lr8').src && $('out3').src===$('out8').src))
- await press('#retry');assert(await page.isHidden('#proof'))
- assert(await page.isVisible('#case-other'))
- await press('#compare-plates')
- assert(await page.isHidden('#case-other'))
- assert.match(await page.innerText('#case-note'),/缩小时/)
+ await press('[data-shirt=large]')
+ assert.match(await text('#fabric-note'),/分不清原来的方向/)
+ assert(await page.evaluate(()=>$('tee-left').src===media['shirt-sr']&&$('tee-right').src===$('tee-left').src))
+ await check()
+ await press('[data-shirt=original]')
+ assert(await page.evaluate(()=>$('tee-left').src===media['shirt-horizontal']&&$('tee-right').src===media['shirt-vertical']))
  await press('[data-goal=draw]');await press('[data-send=full]')
  assert.match(await text('#recommend'),/值得要原图/)
  await press('#trace');await press('#trace')

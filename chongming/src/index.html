@@ -195,86 +195,33 @@ if(location.pathname==='/chongming')history.replaceState(history.state,'','/chon
     <small class="model-note">Swin2SR ×4 真实输出，已预先计算。</small>
    </div>
   </div>
-  <div id="plate" class="blockrow" role="group" aria-labelledby="plate-question">
-   <div class="spread case-story">
-    <div class="lead">
-     <h3 id="plate-question">8 是在哪一步变成 3 的？</h3>
-     <p>你拍下的是 <strong>CM·528</strong>，发给朋友的是小图。朋友用 AI 放大后，读成了 <strong>CM·523</strong>。</p>
-     <figure class="plate-source">
-      <div class="marked-eight"><img id="plate8" width="288" height="96" alt="模拟车牌 CM·528，末尾的 8 左边有上下两条竖线"></div>
-      <figcaption>原图 · 8 左边的两笔已标黄</figcaption>
-     </figure>
-    </div>
-    <div class="case-panel">
-     <table class="plate-flow case-path" aria-label="从左到右看同一块车牌的最后一位">
-      <thead><tr><th scope="col">原图末位</th><th scope="col">缩小后</th><th scope="col">AI 放大后</th></tr></thead>
-      <tbody>
-       <tr>
-        <th scope="row"><div class="digit marked-eight"><img id="case-ref8" alt="原来的 8"></div>CM·52<strong>8</strong></th>
-        <td><div class="digit"><img id="case-lr8" alt="小图里的数字已经像 3"></div>漏掉两笔</td>
-        <td><div class="digit"><img id="case-out8" alt="放大后看上去仍像 3"></div>仍然像 3</td>
-       </tr>
-       <tr id="case-other" hidden>
-        <th scope="row"><div class="digit"><img id="case-ref3" alt="原来的 3"></div>CM·52<strong>3</strong></th>
-        <td><div class="digit"><img id="case-lr3" alt="缩小后与第一行完全一样"></div>还是 3</td>
-        <td><div class="digit"><img id="case-out3" alt="放大结果与第一行完全一样"></div>也像 3</td>
-       </tr>
-      </tbody>
-     </table>
-     <p id="case-note" aria-live="polite" aria-atomic="true">
-      <span id="case-loss">这次<strong>缩小时</strong>每 16 格只留 1 格，漏掉了这两笔。<br>AI 拿到小图时，8 已经像 3 了。</span>
-      <span id="case-match" hidden>两张原图不同，缩小后却<strong>每一格都一样</strong>。<br>只凭这张小图，AI 分不出原来是 8 还是 3。</span>
-     </p>
-     <button id="compare-plates" aria-expanded="false" aria-controls="case-other case-note">再拿 CM·523 比一比</button>
-    </div>
+  <div id="shirts" class="spread blockrow" role="group" aria-labelledby="shirt-question" data-view="original">
+   <div class="lead">
+    <h3 id="shirt-question">横条纹，还是竖条纹？</h3>
+    <p>你想买横条纹 T 恤。店家把这两张商品图缩小后发给你。用 AI 放大，还能选对吗？</p>
    </div>
-   <div class="case-foot">
-    <small>模拟车牌 · 末位等大展示 · Swin2SR ×4 真实放大结果</small>
-    <button id="reveal" class="bare" aria-expanded="false" aria-controls="proof"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path fill="currentColor" d="M8 5.8 14 10l-6 4.2Z"/></svg><span id="reveal-label">看动画，两笔是怎么漏掉的？</span></button>
+   <div class="shirt-demo">
+    <div class="shirt-pair">
+     <figure><div><img id="tee-left" width="96" height="96" alt="横条纹 T 恤"></div><figcaption id="tee-left-label"></figcaption></figure>
+     <figure><div><img id="tee-right" width="96" height="96" alt="竖条纹 T 恤"></div><figcaption id="tee-right-label"></figcaption></figure>
+    </div>
+    <div class="actions" role="group" aria-label="对比两件 T 恤的商品图">
+     <button data-shirt="original">原图</button><button data-shirt="small">① 缩小</button><button data-shirt="large">② AI 放大</button>
+    </div>
+    <p class="caption" id="shirt-hint" aria-live="polite" aria-atomic="true"></p>
    </div>
+   <figure class="fabric">
+    <div class="fabric-flow" aria-hidden="true">
+     <div><canvas id="fabric-left" width="128" height="128"></canvas>横条纹</div>
+     <svg viewBox="0 0 48 14"><path d="M1 7H46L40 1M46 7L40 13"/></svg>
+     <div><i><canvas id="fabric-mean" width="128" height="128"></canvas><span>?</span></i>缩成 1 格</div>
+     <svg viewBox="0 0 48 14"><path d="M47 7H2L8 1M2 7L8 13"/></svg>
+     <div><canvas id="fabric-right" width="128" height="128"></canvas>竖条纹</div>
+    </div>
+    <figcaption id="fabric-note" aria-live="polite"></figcaption>
+   </figure>
+   <small class="model-note">自制商品示意图 · Swin2SR ×4 真实输出</small>
   </div>
-  <div id="proof" hidden role="region" aria-labelledby="stroke-question">
-   <div id="sampling" data-method="point">
-    <h4 id="stroke-question" tabindex="-1"></h4>
-    <p id="sampling-rule"></p>
-    <div class="sample-demo">
-     <div class="sample-labels" aria-hidden="true"><span>原图</span><span>放大黄框</span><span id="scan-label">缩小前</span></div>
-     <canvas id="sample-film" width="1440" height="552" role="img" aria-label="放大模拟车牌末位 8 左边的白线，比较原图和缩小结果。"></canvas>
-     <p id="how" aria-live="polite" aria-atomic="true"><strong id="picked-color"></strong><span id="stroke-result"></span></p>
-    </div>
-    <div class="sample-transport">
-     <button class="bare" id="sample-play" aria-controls="sample-film">
-      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path id="sample-symbol"></path></svg><span id="sample-play-label">暂停</span>
-     </button>
-     <input id="sample-time" type="range" min="0" max="10000" step="10" value="0" aria-label="车牌缩小动画进度" aria-controls="sample-film">
-     <button class="bare" id="sample-next" aria-controls="sample-film">下一步</button>
-    </div>
-    <details id="more-methods">
-     <summary>换一种缩法，还会丢掉这两笔吗？</summary>
-     <div class="actions" role="group" aria-label="从同一张原图重新缩小">
-      <button id="point">按原位取点</button><button id="shift">右移一格</button><button id="area">取平均</button>
-     </div>
-     <table class="plate-flow" aria-label="按选中的方法缩小两张模拟车牌，每行从左向右看">
-      <thead><tr><th scope="col">原图末位</th><th scope="col">缩小后</th><th scope="col">AI 放大后</th></tr></thead>
-      <tbody>
-       <tr>
-        <th scope="row"><div class="digit"><img id="ref8" alt="CM·528 的 8"></div></th>
-        <td><div class="digit"><img id="lr8" alt=""></div></td>
-        <td><div class="digit"><img id="out8" alt=""></div></td>
-       </tr>
-       <tr>
-        <th scope="row"><div class="digit"><img id="ref3" alt="CM·523 的 3"></div></th>
-        <td><div class="digit"><img id="lr3" alt="缩小后像 3"></div></td>
-        <td><div class="digit"><img id="out3" alt="放大后像 3"></div></td>
-       </tr>
-      </tbody>
-     </table>
-     <p id="evidence" aria-live="polite"></p>
-    </details>
-   </div>
-   <button class="bare" id="retry">收起动画，回到车牌 ↑</button>
-  </div>
-  <p class="take" id="conclusion">放大后看得清，也可能认错。核对车牌，记得找原图。</p>
  </section>
  <section id="send">
   <div class="spread">

@@ -5,7 +5,7 @@ const fs=require('node:fs')
 const file=name=>path.join(__dirname,'../',name)
 const html=fs.readFileSync(file('edges.html'),'utf8')
 const widths=[320,360,375,390,414,430,451,525,768,781,820,990,1280,1440]
-const fixture={name:'local-only.png',mimeType:'image/png',buffer:fs.readFileSync(path.join(__dirname,'../media/p8-reference.png'))}
+const fixture={name:'local-only.png',mimeType:'image/png',buffer:fs.readFileSync(path.join(__dirname,'../media/cat-input.png'))}
 const wait=async p=>{
  await p.waitForSelector('body[data-ready="1"]')
  await p.evaluate(()=>document.fonts.ready)
@@ -120,7 +120,7 @@ async function exercise(b,width){
   await p.waitForFunction(()=>$('menu-count').textContent==='08 / 08')
   assert(await p.evaluate(()=>$('portrait').toDataURL()===$('art').toDataURL()))
   await p.setInputFiles('#upload',fixture)
-  await p.waitForFunction(()=>$('art').width===288&&$('art').height===96)
+  await p.waitForFunction(()=>$('art').width===112&&$('art').height===72)
   await press('[data-ink=blue]');await range('#pen',24)
   await p.waitForFunction(()=>$('pen-value').textContent==='24')
   assert.deepEqual(await colors('#art',[[0,0]]),[23])
@@ -128,8 +128,8 @@ async function exercise(b,width){
   const [fileSaved]=await Promise.all([p.waitForEvent('download'),press('#save-art')])
   assert.equal(fileSaved.suggestedFilename(),'chongming-edges.png')
   const png=fs.readFileSync(await fileSaved.path())
-  assert.equal(png.readUInt32BE(16),288)
-  assert.equal(png.readUInt32BE(20),96)
+  assert.equal(png.readUInt32BE(16),112)
+  assert.equal(png.readUInt32BE(20),72)
   assert.equal(png.toString('base64'),await p.evaluate(()=>$('art').toDataURL().split(',')[1]))
   assert(await p.isVisible('#saved-image'));await layout(p)
   await press('[data-ink=black]');assert(await p.isHidden('#saved-image'))
@@ -166,7 +166,7 @@ async function chapters(b){
   assert(await p.locator('#ending').evaluate(el=>el.getBoundingClientRect().top<innerHeight))
   await p.goto(host+'edges.html#sketch');await wait(p)
   await p.setInputFiles('#upload',fixture)
-  await p.waitForFunction(()=>$('art').width===288)
+  await p.waitForFunction(()=>$('art').width===112)
   await p.reload();await wait(p)
   assert(await p.isHidden('#clear'));assert.equal(await p.evaluate(()=>$('art').width),448)
   await p.goto(host+'edges.html#whiskers');await wait(p)

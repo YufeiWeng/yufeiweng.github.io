@@ -4,7 +4,7 @@ const fs=require('node:fs')
 const {chromium}=require('playwright')
 const base=path.join(__dirname,'..')
 const html=fs.readFileSync(path.join(base,'convolution.html'),'utf8')
-const fixture={name:'private-only.png',mimeType:'image/png',buffer:fs.readFileSync(path.join(base,'media/p8-reference.png'))}
+const fixture={name:'private-only.png',mimeType:'image/png',buffer:fs.readFileSync(path.join(base,'media/cat-input.png'))}
 const ready=p=>p.waitForSelector('body[data-ready="1"]')
 function observe(p,local=true){
  const errors=[]
@@ -32,7 +32,7 @@ async function routes(browser){
   return r.fulfill({path:path.join(base,'..',file),contentType:'text/html; charset=utf-8'})
  })
  try{
-  for(const [suffix,anchor] of [['?from=wx&v=7#gray','#gray'],['index.html#proof','#proof'],['edges.html?from=test#threshold','#threshold'],['plate.html','#plate'],['average.html','#averages']]){
+  for(const [suffix,anchor] of [['?from=wx&v=7#gray','#gray'],['#shirts','#shirts'],['index.html#proof','#shirts'],['index.html#plate','#shirts'],['edges.html?from=test#threshold','#threshold'],['plate.html','#shirts'],['average.html','#averages']]){
    const url=host+'chongming/'+suffix
    await p.goto(url)
    await ready(p)
@@ -58,7 +58,7 @@ async function routes(browser){
   await p.waitForFunction(()=>Math.abs(document.querySelector('#sweep').getBoundingClientRect().top-74)<3)
   await p.goto(host+'chongming/convolution.html?from=moment#lab');await ready(p)
   await p.waitForFunction(()=>document.querySelector('#menu-count').textContent==='07 / 08')
-  await p.setInputFiles('#pick',fixture);await p.waitForFunction(()=>document.querySelector('#result').width===288)
+  await p.setInputFiles('#pick',fixture);await p.waitForFunction(()=>document.querySelector('#result').width===112)
   assert.equal(p.url(),host+'chongming/convolution.html?from=moment#lab')
   await p.reload();await ready(p)
   assert.equal(await p.locator('#result').evaluate(el=>el.width),448)
@@ -290,12 +290,12 @@ async function exercise(browser,width){
   if(width===390)await verifyFilter(p,'plain')
   await tap('#peek')
   await p.setInputFiles('#pick',fixture)
-  await p.waitForFunction(()=>$('result').width===288&&$('result').height===96)
+  await p.waitForFunction(()=>$('result').width===112&&$('result').height===72)
   assert(await p.evaluate(()=>!document.body.innerText.includes('private-only.png')&&!location.href.includes('private-only.png')))
   const [download]=await Promise.all([p.waitForEvent('download'),tap('#save')])
   assert.equal(download.suggestedFilename(),'chongming-filter.png')
   const png=fs.readFileSync(await download.path())
-  assert.equal(png.readUInt32BE(16),288);assert.equal(png.readUInt32BE(20),96)
+  assert.equal(png.readUInt32BE(16),112);assert.equal(png.readUInt32BE(20),72)
   assert.equal(await p.getAttribute('#export-image','src'),'data:image/png;base64,'+png.toString('base64'))
   await tap('#clear')
   assert.equal(await p.getAttribute('#export-image','src'),null)

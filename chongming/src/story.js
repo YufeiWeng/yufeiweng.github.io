@@ -288,6 +288,16 @@ function compare(host){
   pair=[left,right];detail=crop;bar.value=50;paint()
  }
 }
+// Draw a small region at its actual pixel boundaries, including one-pixel averages.
+function pixelPatch(canvas,pic,x,y,n){
+ const c=canvas.getContext('2d'),side=canvas.width
+ c.imageSmoothingEnabled=false
+ c.drawImage(pic,x,y,n,n,0,0,side,side)
+ for(let i=1;i<n;i++){
+  const pos=i*side/n-2
+  c.clearRect(pos,0,4,side);c.clearRect(0,pos,side,4)
+ }
+}
 function resolution(){
  const compareHost=$('res-compare')
  const split=compare(compareHost)
@@ -299,14 +309,8 @@ function resolution(){
  const x=whisker.x-whisker.x%4,y=whisker.y-whisker.y%4
  const frames={start:['cat-reference','原图'],tiny:['cat-input','小图'],up:['cat-linear','小图放大']}
  for(const [key,[src]] of Object.entries(frames)){
-  const c=$('patch-'+key).querySelector('canvas').getContext('2d')
-  const scale=W/pics[src].naturalWidth,n=4/scale,side=c.canvas.width
-  c.imageSmoothingEnabled=false
-  c.drawImage(pics[src],x/scale,y/scale,n,n,0,0,side,side)
-  for(let i=1;i<n;i++){
-   const pos=i*side/n-2
-   c.clearRect(pos,0,4,side);c.clearRect(0,pos,side,4)
-  }
+  const scale=W/pics[src].naturalWidth
+  pixelPatch($('patch-'+key).querySelector('canvas'),pics[src],x/scale,y/scale,4/scale)
  }
  let cur='start'
  function show(v){
@@ -392,7 +396,54 @@ function ai(){
  }
  $('modelinput').src=media['cat-input']
  change('enhance');connect('ai',change)
- plateCase()
+ shirts()
+}
+function shirts(){
+ // Both swatches come from the same position on the chest. The two
+ // downscaled inputs and the two model outputs are pairwise identical.
+ pixelPatch($('fabric-left'),pics['shirt-horizontal'],44,48,4)
+ pixelPatch($('fabric-right'),pics['shirt-vertical'],44,48,4)
+ pixelPatch($('fabric-mean'),pics['shirt-input'],11,12,1)
+ // Fade the stripes as the shirts shrink. The image below always holds the
+ // actual file for the selected step, even when transitions are disabled.
+ const originals=['shirt-horizontal','shirt-vertical']
+ const pair=[$('tee-left'),$('tee-right')]
+ pair.forEach((img,i)=>{
+  const print=pics[originals[i]].cloneNode()
+  print.alt=''
+  print.className='shirt-print'
+  img.after(print)
+ })
+ const views={
+  original:{
+   labels:['横条纹','竖条纹'],
+   hint:'点「缩小」，看看蓝白条纹会怎样。',
+   note:'从两件衣服的条纹上各取 16 格。合成 1 格，颜色会一样吗？'
+  },
+  small:{
+   src:'shirt-input',labels:['小图','小图'],
+   hint:'两张小图一模一样。再点「AI 放大」。',
+   note:'每块都是 8 格蓝、8 格白。取平均后，横纹和竖纹都变成了同一种蓝灰色。'
+  },
+  large:{
+   src:'shirt-sr',labels:['AI 放大后','AI 放大后'],
+   hint:'AI 也没找回条纹。点「原图」核对。',
+   note:'缩小时，横纹和竖纹就变成了同一种蓝灰色。只看这两张小图，AI 也分不清原来的方向。'
+  }
+ }
+ function show(view){
+  const state=views[view]
+  $('shirts').dataset.view=view
+  press('shirt',view)
+  for(const [i,img] of pair.entries()){
+   img.src=media[state.src||originals[i]]
+   img.alt=view==='original'?state.labels[i]+' T 恤':state.labels[i]+'的 T 恤，胸前只有一片蓝灰色'
+   write($(img.id+'-label'),state.labels[i])
+  }
+  write($('shirt-hint'),state.hint)
+  write($('fabric-note'),state.note)
+ }
+ connect('shirt',show);show('original')
 }
 function ending(){
  let goal='face',version='small',position=0,chosen=false
@@ -417,7 +468,7 @@ function ending(){
 }
 async function init(){
  navigation()
- await Promise.all(['cat-reference','cat-input','cat-linear','cat-sr','p8-reference','p8-input','shift8-input','mean8-input'].map(async k=>{
+ await Promise.all(['cat-reference','cat-input','cat-linear','cat-sr','shirt-horizontal','shirt-vertical','shirt-input','shirt-sr'].map(async k=>{
   const img=new Image()
   img.src=media[k];await img.decode();pics[k]=img
  }))
@@ -429,7 +480,9 @@ async function init(){
  prepareRGB();pick();prepareGray();resolution();jpeg();ai();ending();lens()
  const entry=location.hash.slice(1)||document.body.dataset.start
  // Decoding the photo and populating the pixel grids can move the sections below them.
- if(['averages','jpeg','ai','plate'].includes(entry))$(entry).scrollIntoView()
+ // Older bookmarks also open the replacement example.
+ if(entry==='plate'||entry==='proof')$('shirts').scrollIntoView()
+ else if(['averages','jpeg','ai','shirts'].includes(entry))$(entry).scrollIntoView()
  document.body.dataset.ready='1'
 }
 init()
