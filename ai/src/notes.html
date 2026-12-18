@@ -1,0 +1,8 @@
+<footer><details><summary>照片、模型和实验说明</summary>
+<p>《Chelsea the cat》，摄影 Stefan van der Walt。来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。从原图裁取 448 × 288 像素。放大与取色参考坎特伯雷大学的 <a href="https://www.csfieldguide.org.nz/en/interactives/pixel-viewer/" target="_blank" rel="noreferrer">Pixel Viewer</a>。倍率以整图适应画框时为 1 倍。</p>
+<p>屏幕示意图把红、绿、蓝发光单元并排画出。不同屏幕可能采用其他排列。灰度由 RGB 加权计算。缩小实验对每块 4 × 4 像素分通道取平均，放大使用双线性插值。JPEG 质量与大小由当前浏览器决定。这里没有模拟微信的具体处理算法。</p>
+<p><a href="https://arxiv.org/abs/2209.11345" target="_blank" rel="noreferrer">Swin2SR，Conde 等，2022</a>。使用 <a href="https://huggingface.co/Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr" target="_blank" rel="noreferrer">Real-World ×4 PSNR 版</a>预先计算。车牌和取样为自制教学模拟，仅做超分辨率，未运行文字识别。实验只说明这组输入能否区分两个原图。</p>
+<p>模拟车牌从 288 × 96 缩到 72 × 24。我们特意让 3 格宽的白线落在两个取样点之间。每个 4 × 4 方块先取第 3 行、第 3 列，右移后改取第 3 行、第 4 列。取平均时，16 格都参与计算。三次都从原图开始。</p>
+<p>黄线只在原图上标示数字 8 多出的两笔，不参与缩图或 AI 放大。动画逐排展示缩图时选中的颜色。为了看清变化，小图里的数字放大到和原图一样高。右移和取平均时，右边从第一次的小图切换到新结果。AI 放大用整张小图计算，表格只截取末位。其他照片和缩图方法可能得到不同结果。</p>
+<p>试读版只用公开样图。照片、模型的预计算结果和示例已嵌入文件。不会上传照片或代你发送消息。</p>
+</details></footer>

@@ -1,0 +1,405 @@
+function pick(){
+ const v=sample(selection)
+ $('spot').style.backgroundColor=rgb(v)
+ $('target').style.backgroundColor=rgb(v)
+ write($('triplet'),'RGB '+v.join(' · '))
+ write($('sampletext'),v.join(' · '))
+ const g=grayOf(v)
+ $('gmark').style.left=100*g/255+'%'
+ write($('graynumber'),'这一格的灰度 '+g)
+ const c=ctx('pickloc')
+ c.drawImage(source,0,0,224,144)
+ c.beginPath();c.arc((selection.x+.5)/2,(selection.y+.5)/2,9,0,Math.PI*2)
+ c.lineWidth=5;c.strokeStyle='#0006';c.stroke();c.lineWidth=3;c.strokeStyle='#fff';c.stroke()
+ if(activeRGB==='sample')setLight(v,'sample')
+}
+// The overview and the zoomed frame use the same original pixel coordinates.
+function lens(){
+ const view=$('zoom'),c=ctx('zoom'),q=$('magnify')
+ const loc={x:whisker.x+.5,y:whisker.y+.5}
+ const endZoom=12,lensRadius=53
+ let center={...whisker},box={x:0,y:0,w:W,h:H},level=1
+ let state='ready',running=0,last=0,elapsed=0,stage=0,live=false,autoResume=false
+ let lastMode='intro',aperture=null
+ const times=[0,3900,6100,8100,9400]
+ function ring(x,y,r){
+  c.save()
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2)
+  c.lineWidth=3;c.strokeStyle='#16161266';c.stroke()
+  c.lineWidth=1.7;c.strokeStyle='#fff';c.stroke()
+  c.restore()
+ }
+ function grid(x0,y0,z,w,h){
+   if(z<7)return
+   c.beginPath()
+   for(let x=Math.ceil(x0);x<x0+w;x++){const a=(x-x0)*z;c.moveTo(a,0);c.lineTo(a,H)}
+   for(let y=Math.ceil(y0);y<y0+h;y++){const a=(y-y0)*z;c.moveTo(0,a);c.lineTo(W,a)}
+   c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=.58;c.stroke()
+ }
+ function halo(z,amount){
+  const r=lensRadius+(W-lensRadius)*(1-amount)
+  const cx=loc.x+(W/2-loc.x)*(1-amount)
+  const cy=loc.y+(H/2-loc.y)*(1-amount)
+  aperture={x:cx,y:cy,r};c.drawImage(source,0,0)
+  c.save()
+  c.beginPath();c.arc(cx,cy,r,0,Math.PI*2)
+  c.shadowColor='#20150f75';c.shadowBlur=30;c.shadowOffsetY=5;c.fillStyle='white';c.fill()
+  c.shadowColor='transparent';c.clip()
+  const x=loc.x-cx/z,y=loc.y-cy/z
+  c.drawImage(source,x,y,W/z,H/z,0,0,W,H)
+  grid(x,y,z,W/z,H/z)
+  c.restore()
+  ring(cx,cy,r)
+ }
+ function controls(z){
+  level=z
+  progress(q,Math.log2(z))
+  const scale=Number(z.toFixed(z<10?1:0))
+  write($('mag'),scale);aria(q,'valuetext','放大 '+scale+' 倍')
+  $('minus').disabled=z<=1;$('plus').disabled=z>=512
+  write($('zoomtag'),z===1?'全图':(state==='lens'?'局部 ':'')+scale+'×')
+ }
+ function mark(x,y,z){
+  if(z<9){ring(x,y,12);return}
+  if(z>H*.95)return
+  c.strokeStyle='#191912aa';c.lineWidth=3.5;c.strokeRect(x-z/2,y-z/2,z,z)
+  c.strokeStyle='#fff';c.lineWidth=1.7;c.strokeRect(x-z/2,y-z/2,z,z)
+ }
+ function draw(z,mode='manual',a=0){
+  c.setTransform(3,0,0,3,0,0);c.imageSmoothingEnabled=false
+  lastMode=mode;controls(z)
+  const w=W/z,h=H/z,x=clamp(center.x+.5-w/2,0,W-w),y=clamp(center.y+.5-h/2,0,H-h)
+  box={x,y,w,h}
+  if(mode==='lens'){halo(z,a);return}
+  c.drawImage(source,x,y,w,h,0,0,W,H)
+  if(mode==='intro'){ring(loc.x,loc.y,12);return}
+  if(mode==='flight')return
+  grid(x,y,z,w,h)
+  mark((selection.x+.5-x)*z,(selection.y+.5-y)*z,z)
+  if(!$('navigator').hidden){
+   const t=ctx('map');t.drawImage(source,0,0)
+   const tw=Math.max(12,w),th=Math.max(10,h)
+   const tx=clamp(x+w/2-tw/2,0,W-tw),ty=clamp(y+h/2-th/2,0,H-th)
+   t.beginPath();t.rect(0,0,W,H);t.rect(tx,ty,tw,th)
+   t.fillStyle='#0807064c';t.fill('evenodd')
+   t.strokeStyle='#111a';t.lineWidth=7;t.strokeRect(tx,ty,tw,th)
+   t.strokeStyle='#fff';t.lineWidth=4;t.strokeRect(tx,ty,tw,th)
+  }
+ }
+ function halt(){if(running)cancelAnimationFrame(running);running=0;last=0}
+ function finish(preview,z){
+  halt();autoResume=false
+  state=preview?'lens':'manual'
+  $('skip').hidden=true;$('moviebar').hidden=true
+  write($('play'),'重播')
+  if(!preview)$('navigator').hidden=false
+  write($('status'),preview?'放大镜里的每一格，都是一个像素。':z<3?'点照片选色，拖滑块放大。':z>=448?'现在，一格就能铺满画面。':'点一格，看看它的颜色。')
+  draw(z,preview?'lens':'manual',1)
+ }
+ function shot(t){
+  let z=1,mode='flight',a=0,msg='看左下方那根细线。'
+  if(t<1900)mode='intro'
+  else if(t<3750){z=2**(4*ease((t-1900)/1850));msg='靠近一点，看看胡须的边缘。'}
+  else if(t<4350){z=16;msg='原来，细线是由一格格颜色连起来的。'}
+  else if(t<5900){z=2**(4+5*ease((t-4350)/1550));msg='再放大，直到只剩一种颜色。'}
+  else if(t<6750){z=512;msg='猫去哪儿了？'}
+  else if(t<8100){z=512*(endZoom/512)**ease((t-6750)/1350);msg='退回来，看看旁边的格子。'}
+  else if(t<9400){z=endZoom;mode='lens';a=ease((t-8100)/1300);msg='原来，这些浅色的格子连成了胡须。'}
+  else{finish(true,endZoom);return}
+  write($('status'),msg);draw(z,mode,a)
+  $('moviebar').style.transform='scaleX('+t/9400+')'
+ }
+ function tick(t){
+  if(state!=='playing')return
+  if(last)elapsed+=Math.min(t-last,90)
+  last=t;shot(elapsed)
+  if(state==='playing')running=requestAnimationFrame(tick)
+ }
+ function pause(auto=false){
+  halt();state='paused';autoResume=auto;write($('play'),'继续')
+ }
+ function resume(){
+  halt();state='playing';autoResume=false;write($('play'),'暂停')
+  shot(elapsed);running=requestAnimationFrame(tick)
+ }
+ function start(){
+  halt();autoResume=false
+  selection={...whisker};center={...selection};pick()
+  elapsed=0;stage=0;$('navigator').hidden=true;$('skip').hidden=false
+  $('moviebar').hidden=reduced.matches
+  if(reduced.matches){state='steps';write($('play'),'下一步');shot(0)}
+  else if(document.hidden||!live){shot(0);pause(true)}
+  else resume()
+ }
+ function setPoint(x,y,pan=true){
+  selection={x:clamp(Math.floor(x),0,W-1),y:clamp(Math.floor(y),0,H-1)}
+  if(pan)center={...selection}
+  finish(false,level);pick()
+ }
+ function adjust(z){center={...selection};finish(false,clamp(z,1,512))}
+ $('skip').onclick=()=>finish(true,endZoom)
+ $('play').onclick=()=>{
+  if(state==='playing')pause()
+  else if(state==='paused')resume()
+  else if(state==='steps')shot(times[++stage])
+  else start()
+ }
+ q.oninput=()=>adjust(2**Number(q.value))
+ $('minus').onclick=()=>adjust(level/2)
+ $('plus').onclick=()=>adjust(level*2)
+ view.onclick=e=>{
+  const [fx,fy]=at(e,view)
+  if(lastMode==='lens'&&aperture){
+    const u=fx*W,v=fy*H
+    if(Math.hypot(u-aperture.x,v-aperture.y)<=aperture.r)setPoint(loc.x+(u-aperture.x)/level,loc.y+(v-aperture.y)/level)
+    else setPoint(u,v)
+  }else setPoint(box.x+fx*box.w,box.y+fy*box.h,false)
+ }
+ view.onkeydown=e=>{
+  const d=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key]
+  if(d){e.preventDefault();setPoint(selection.x+d[0],selection.y+d[1])}
+ }
+ const map=$('map')
+ const move=e=>{const [u,v]=at(e,map);setPoint(u*W,v*H)}
+ map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);move(e)}
+ map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))move(e)}
+ $('home').onclick=()=>setPoint(whisker.x,whisker.y)
+ function visibility(){
+  if(!live||document.hidden){if(state==='playing')pause(true)}
+  else if(autoResume&&state==='paused')resume()
+ }
+ live=view.getBoundingClientRect().top<innerHeight*.85
+ new IntersectionObserver(([entry])=>{live=entry.intersectionRatio>=.46;visibility()},{threshold:[.46]}).observe(view)
+ document.addEventListener('visibilitychange',visibility)
+ reduced.addEventListener?.('change',()=>{if(state==='playing'||state==='paused'||state==='steps')finish(true,endZoom)})
+ start()
+}
+let activeRGB='red'
+function setLight(values,mode='free'){
+ activeRGB=mode
+ const colors=values.map((v,j)=>rgb(values.map((_,k)=>j===k?v:0)))
+ const t=ctx('stripes'),c=ctx('rgb')
+ t.clearRect(0,0,438,324);c.globalCompositeOperation='source-over';c.clearRect(0,0,496,324)
+ for(let row=0;row<3;row++)for(let col=0;col<4;col++)for(let j=0;j<3;j++){
+  const x=col*108+j*32+8,y=row*108+4
+  t.fillStyle=values[j]===0?'#303238':colors[j]
+  t.fillRect(x,y,26,94)
+ }
+ c.globalCompositeOperation='lighter'
+ for(const [j,[x,y]] of [[248,110],[182,216],[314,216]].entries()){
+   c.beginPath();c.arc(x,y,103,0,2*Math.PI)
+   c.fillStyle=colors[j];c.fill()
+   c.lineWidth=2;c.strokeStyle='#ffffff3b';c.stroke()
+   const id='RGB'[j];progress($(id),values[j]);write($('num'+id),values[j])
+ }
+ $('mix').style.background=rgb(values)
+ aria($('mix'),'label','混合色 '+values.join(', '))
+ const key=values.join()
+ const message=key===sample(selection).join()?'三路光配好了。它和取出的那格颜色一样。':
+ ({'255,0,0':'先开红光。现在把绿光也调到最大。','255,255,0':'红光和绿光叠在一起，变成了黄色。','255,255,255':'三路光都开到最大，中心变成了白色。','0,0,0':'三路光都关掉，屏幕就暗了。','255,0,255':'红光和蓝光叠在一起，变成了品红色。','0,255,255':'绿光和蓝光叠在一起，变成了青色。'})[key]||'照片里每一格的颜色，都能用这三个数记下来。'
+ write($('description'),message)
+}
+function prepareRGB(){
+ for(const [i,k] of [...'RGB'].entries()){
+  const line=document.createElement('div')
+  line.className='slider'
+  line.innerHTML='<label for="'+k+'">'+['红','绿','蓝'][i]+'<span>'+k+'</span></label><input type="range" min="0" max="255" id="'+k+'"><output id="num'+k+'" for="'+k+'"></output>'
+  $('channels').append(line)
+  $(k).oninput=()=>setLight([...'RGB'].map(s=>+$(s).value))
+ }
+ $('yellow').onclick=()=>setLight([255,255,0])
+ $('white').onclick=()=>setLight([255,255,255])
+ $('backcolor').onclick=()=>setLight(sample(selection),'sample')
+ setLight([255,0,0],'red')
+}
+function prepareGray(){
+ const c=ctx('desat'),gray=c.createImageData(W,H),out=c.createImageData(W,H)
+ const mono=gray.data
+ for(let i=0;i<pixels.length;i+=4){
+   const v=Math.round(.299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2])
+   mono[i]=mono[i+1]=mono[i+2]=v;mono[i+3]=255
+ }
+ function draw(value){
+   const a=value/100
+   for(let i=0;i<pixels.length;i++)out.data[i]=pixels[i]*(1-a)+mono[i]*a
+   c.putImageData(out,0,0)
+   progress($('fade'),value)
+   aria($('fade'),'valuetext','去色 '+value+'%')
+   write($('graytag'),value===100?'灰度照片':value===0?'彩色照片':'去色 '+value+'%')
+   write($('grayreply'),value===100?'颜色退去了，胡须和毛发之间的明暗差还在。':value===0?'往右拖，或轻点「灰度」。':'看左下方的胡须，线条还在吗？')
+ }
+ function tween(end){
+  const start=+$('fade').value
+  motion('gray',660,t=>draw(Math.round(start+(end-start)*t)))
+ }
+ $('fade').oninput=e=>{stop('gray');draw(+e.target.value)}
+ $('fullcolor').onclick=()=>tween(0)
+ $('fullgray').onclick=()=>tween(100)
+ draw(0)
+ const edge=ctx('edge'),ink=renderInk($('edge'),differenceMap(pixels,W,H))
+ let traced=true,amount=1
+ $('trace').textContent='看照片'
+ $('trace').onclick=()=>{
+  traced=!traced;const start=amount
+  $('trace').textContent=traced?'看照片':'看轮廓'
+  motion('trace',870,t=>{
+    amount=start+((traced?1:0)-start)*t
+    for(let i=0;i<mono.length;i++)out.data[i]=mono[i]*(1-amount)+ink[i]*amount
+    edge.putImageData(out,0,0)
+  })
+ }
+}
+// Each layer shows exactly the same crop, controlled by a keyboard-accessible slider.
+function compare(host,detail){
+ const frame=document.createElement('div')
+ frame.className='photo compare'
+ frame.innerHTML='<canvas class="right" width="896" height="576"></canvas><canvas class="left" width="896" height="576"></canvas><span class="flag lefttag"></span><span class="flag righttag"></span><div class="divider"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5 M15 7l5 5-5 5"/></svg></span></div><input type="range" min="0" max="100" step="1" value="50">'
+ const foot=document.createElement('div')
+ foot.className='compare-foot'
+ foot.innerHTML='<small>拖动分界线，比较同一处。</small><button class="bare"></button>'
+ host.replaceChildren(frame,foot)
+ const bar=frame.querySelector('input'),a=frame.querySelector('.lefttag'),b=frame.querySelector('.righttag'),cropBtn=foot.querySelector('button')
+ let pair
+ function slide(){
+   const v=Number(bar.value)
+   frame.style.setProperty('--cut',v+'%')
+   frame.querySelector('.divider').hidden=v===0||v===100
+   a.hidden=v<32;b.hidden=v>68
+   aria(bar,'valuetext',a.textContent+'占 '+v+'%，'+b.textContent+'占 '+(100-v)+'%')
+ }
+ function paint(){
+  for(const [i,k] of ['left','right'].entries()){
+   const canvas=frame.querySelector('.'+k),c=canvas.getContext('2d')
+   const [sourceKey,title]=pair[i]
+   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+   if(detail)c.drawImage(pics[sourceKey],20,170,175,112.5,0,0,896,576)
+   else c.drawImage(pics[sourceKey],0,0,896,576)
+   aria(canvas,'label',title)
+   write([a,b][i],title)
+  }
+  write(cropBtn,detail?'看整张照片':'放大胡须')
+  aria(bar,'label',a.textContent+'和'+b.textContent+'的左右对照')
+  slide()
+ }
+ bar.oninput=slide
+ cropBtn.onclick=()=>{detail=!detail;paint()}
+ return (left,right)=>{
+  pair=[left,right];bar.value=50;paint()
+ }
+}
+function resolution(){
+ const compareHost=$('res-compare')
+ const split=compare(compareHost,true)
+ split(['cat-linear','小图放大'],['cat-reference','原图'])
+ const stage=$('res-stage'),image=$('smallcat')
+ let cur='start'
+ function show(v){
+  const previous=cur
+  cur=v
+  press('res',v)
+  stage.hidden=v==='check';compareHost.hidden=v!=='check'
+  if(v==='check')split(['cat-linear','小图放大'],['cat-reference','原图'])
+  else{
+   if(v==='up'&&previous!=='tiny'&&!reduced.matches){
+    stage.classList.add('tiny');void image.offsetWidth
+   }
+   image.src=media[v==='start'?'cat-reference':v==='tiny'?'cat-input':'cat-linear']
+   stage.classList.toggle('tiny',v==='tiny')
+   write($('size-label'),v==='start'?'原图 · 448 × 288':v==='tiny'?'小图 · 112 × 72':'小图放大 · 448 × 288')
+  }
+  write($('res-text'),{
+   start:'原图每行有 448 个像素，共 288 行。',
+   tiny:'宽和高都缩到原来的 1/4。原来 4 × 4 格的地方，只剩 1 格。',
+   up:'宽和高恢复了。胡须呢？点「对照原图」。',
+   check:'同样是 448 × 288，放大的小图里，几根胡须已经混在了一起。'
+  }[v])
+ }
+ connect('res',show);show('start')
+ grayMeans()
+ colorMeans()
+}
+function jpeg(){
+ // Always encode the original RGB buffer. Never transcode the previous result.
+ function encode(q){
+   const src=source.toDataURL('image/jpeg',q/100)
+   const data=src.slice(src.indexOf(',')+1)
+   return {src,q,bytes:data.length*.75-(data.endsWith('==')?2:data.endsWith('=')?1:0)}
+ }
+ const ref=encode(95),el=$('quality'),img=$('compressed')
+ const format=j=>(j.bytes/1024).toFixed(1)+' KiB'
+ let next,started=false
+ function display(high){
+  const current=high?ref:next
+  img.src=current.src
+  write($('jtag'),(high?'参照':'当前')+' · 质量 '+current.q)
+  aria($('jref'),'pressed',high);aria($('jnow'),'pressed',!high)
+ }
+ function refresh(){
+   const val=+el.value
+   progress(el);write($('q'),val)
+   next=encode(val)
+   display(false)
+   write($('beforebytes'),format(ref));write($('afterbytes'),format(next))
+   $('ratio').style.transform='scaleX('+Math.min(1,next.bytes/ref.bytes)+')'
+   if(started)write($('jtip'),val===95?'两张照片的编码质量现在相同。':val<=45?'像素数量没变。有损压缩可能舍去一些细节。':'尺寸保持不变。切换参照，看看胡须有多清楚。')
+ }
+ $('jref').onclick=()=>display(true)
+ $('jnow').onclick=()=>display(false)
+ $('jdetail').onclick=()=>{
+   const detail=img.parentElement.classList.toggle('detail')
+   write($('jdetail'),detail?'看全图':'放大胡须')
+ }
+ el.oninput=()=>{started=true;refresh()}
+ refresh()
+}
+function ai(){
+ const split=compare($('ai-compare'),false)
+ function change(which){
+  const model=['cat-sr','AI 超分']
+  if(which==='verify')split(model,['cat-reference','原图'])
+  else split(['cat-linear','普通放大'],model)
+  press('ai',which)
+  write($('aicaption'),which==='verify'?'Swin2SR ×4 真实输出。AI 补出的细节，可能和原图有出入。':'Swin2SR ×4 真实输出，已预先计算。')
+ }
+ $('modelinput').src=media['cat-input']
+ change('enhance');connect('ai',change)
+ plateCase()
+}
+function ending(){
+ let goal='face',version='small',position=0,chosen=false
+ const c=ctx('sendpic')
+ function paint(t){
+  const src=pics[version==='small'?'cat-linear':'cat-reference']
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+  c.drawImage(src,t*20,t*170,W-t*273,H-t*175.5,0,0,W,H)
+ }
+ function render(){
+  const close=goal==='draw',high=version==='full'
+  press('goal',goal);press('send',version)
+  write($('sendtag'),(high?'原图':'普通图')+(close?' · 胡须局部':' · 整张照片'))
+  write($('recommend'),chosen?close?high?'这时值得要原图。原片没拍清的地方，发原图也可能看不清。':'几根细线糊在一起了。换成原图看看。':high?'原图保留更多细节。只看表情，两张图都够用。':'普通图也能看清表情。换个用途试试。':'普通图使用前面的小图模拟。切换两张照片看看。')
+  const from=position,to=close?1:0
+  if(from===to){stop('closing');paint(to);return}
+  motion('closing',490,t=>{position=from+t*(to-from);paint(position)})
+ }
+ connect('goal',v=>{goal=v;chosen=true;render()})
+ connect('send',v=>{version=v;chosen=true;render()})
+ render()
+}
+async function init(){
+ navigation()
+ await Promise.all(['cat-reference','cat-input','cat-linear','cat-sr','p8-reference','p8-input','shift8-input','mean8-input'].map(async k=>{
+  const img=new Image()
+  img.src=media[k];await img.decode();pics[k]=img
+ }))
+ source=document.createElement('canvas')
+ source.width=W;source.height=H
+ const c=source.getContext('2d')
+ c.drawImage(pics['cat-reference'],0,0)
+ pixels=c.getImageData(0,0,W,H).data
+ prepareRGB();pick();prepareGray();resolution();jpeg();ai();ending();lens()
+ const entry=location.hash.slice(1)||document.body.dataset.start
+ if(entry==='averages'||entry==='plate')$(entry).scrollIntoView()
+ document.body.dataset.ready='1'
+}
+init()

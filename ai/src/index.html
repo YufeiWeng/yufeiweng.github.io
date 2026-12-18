@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>放大照片，胡须去哪儿了？ · 像素 · 重明</title>
+<meta name="description" content="跟着 Chelsea 的一根胡须，动手试试像素、颜色、分辨率和 AI 放大，看看什么时候值得要一张原图。">
+<!--icon--><style>/*styles*/</style>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">视觉入门</span>
+  <span class="location" id="location">像素</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden><div class="menu-title apart">第一章　像素<small id="menu-count">01 / 08</small></div>
+    <a href="#first">放大一张照片</a><a href="#second">找一个像素</a><a href="#color">屏幕的三种光</a><a href="#gray">灰度</a><a href="#resolution">缩小再放大</a><a href="#jpeg">压缩照片</a><a href="#ai">AI 超分辨率</a><a href="#send">这次要发原图吗？</a>
+    <a class="chapter-link" href="edges.html">第二章　边缘 →</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <section id="first" class="spread opening">
+  <div class="lead">
+   <div class="kicker"><b><span>第一章</span>像素</b><small>照片里的每一小格，就是一个像素。</small></div>
+   <h1>放大照片，<br>胡须去哪儿了？</h1>
+   <p>朋友发来一张 Chelsea 的照片。你想照着画，可一放大，几根胡须就糊在了一起。</p>
+   <p class="accent">沿着左下方那根白胡须，一直放大看看。</p>
+  </div>
+  <div class="opening-art">
+   <div class="photo focus-photo">
+    <canvas id="zoom" tabindex="0" width="1344" height="864" role="img" aria-label="Chelsea 的照片。单击取色，方向键可逐格移动"></canvas>
+    <div class="flag" id="zoomtag">全图</div>
+    <div id="moviebar"></div>
+   </div>
+   <div class="transport">
+    <div id="status" aria-live="polite"></div>
+    <button id="play" class="bare">暂停</button><button id="skip" class="bare">跳过</button>
+   </div>
+  </div>
+  <div id="second" class="lead sublead">
+   <div class="kicker"><b><span>02</span>取色</b><small>读出一个像素的颜色数值。</small></div>
+   <h2>一根胡须占几格？</h2>
+   <p id="zoomtip">拖动滑块，点一格取色。</p>
+  </div>
+  <div class="lens-controls">
+   <div class="apart">
+    <label for="magnify">放大 <output id="mag">1</output> 倍</label>
+    <div class="readout"><i id="spot"></i><span id="triplet"></span></div>
+   </div>
+   <div class="slider compact"><button id="minus" aria-label="缩小一级">−</button><input id="magnify" type="range" min="0" max="9" step=".01" value="0"><button id="plus" aria-label="放大一级">＋</button></div>
+   <div id="navigator" hidden><canvas id="map" width="448" height="288" aria-label="点按或拖动全图定位框"></canvas><div>在小图上拖到猫眼，<br>放大倍数保持不变。<br><button class="bare" id="home">回到胡须 ↩</button></div></div>
+  </div>
+ </section>
+ <section id="color" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>03</span>红、绿、蓝</b><small>屏幕用这三种光调出各种颜色。</small></div>
+   <h2>手机怎么调出<br>这一格的颜色？</h2>
+   <p>R、G、B 分别代表红、绿、蓝。试试让红光和绿光一起亮起来。</p>
+   <div class="picked"><canvas id="pickloc" width="224" height="144" aria-label="取样位置"></canvas><div><small>刚才选中的一格</small><div class="readout"><i id="target"></i><span id="sampletext"></span></div></div></div>
+  </div>
+  <div class="experiment">
+   <figure class="lights">
+    <div class="rays"><canvas id="stripes" width="438" height="324" role="img" aria-label="手机屏幕红绿蓝发光单元放大示意"></canvas><span>屏幕放大示意</span></div>
+    <div class="rays"><canvas id="rgb" width="496" height="324" role="img" aria-label="三束光相加"></canvas><span>光叠在一起</span></div>
+    <div class="rays"><div id="mix" role="img"></div><span>混合色</span></div>
+   </figure>
+   <div id="channels"></div>
+   <div class="actions"><button id="yellow">红光 ＋ 绿光</button><button id="white">再加蓝光</button><button id="backcolor">调回照片色</button></div>
+   <p class="caption" id="description" aria-live="polite"></p>
+  </div>
+ </section>
+ <section id="gray" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>04</span>灰度</b><small>用一个数表示明暗，0 是黑，255 是白。</small></div>
+   <h2>只看明暗，<br>还认得它吗？</h2>
+   <p>慢慢抽掉颜色。胡须和旁边的毛发，哪边更亮？</p>
+   <div class="graycue"><div id="ramp"><span id="gmark"></span></div>
+    <div class="apart small"><span>黑 0</span><span id="graynumber"></span><span>255 白</span></div></div>
+  </div>
+  <div class="experiment">
+   <div class="photo"><canvas id="desat" width="448" height="288" aria-label="彩色和灰度连续对照"></canvas><span class="flag" id="graytag">彩色照片</span></div>
+   <div class="slider"><button class="bare" id="fullcolor">彩色</button><input id="fade" type="range" min="0" max="100" value="0" aria-label="去色程度"><button class="bare" id="fullgray">灰度</button></div>
+   <p class="caption" id="grayreply" aria-live="polite">往右拖，或轻点「灰度」。</p>
+  </div>
+ </section>
+ <section id="resolution">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>05</span>分辨率</b><small>照片的宽和高各有多少个像素。</small></div>
+    <h2>尺寸回来了，<br>胡须呢？</h2>
+    <p>先把照片缩小，再放回原来的尺寸。盯住左下方的白胡须。</p>
+   </div>
+   <div class="experiment">
+    <div id="res-stage" class="photo scaled"><img id="smallcat" width="448" height="288" alt="缩小照片，再从小图放回原尺寸"><span class="flag" id="size-label"></span></div>
+    <div id="res-compare" hidden></div>
+    <div class="actions"><button data-res="tiny">① 缩小</button><button data-res="up">② 放回原尺寸</button><button data-res="check">③ 对照原图</button></div>
+    <p class="caption" id="res-text" aria-live="polite"></p>
+   </div>
+  </div>
+  <div id="averages">
+   <div class="spread blockrow" id="blocks">
+    <div class="lead">
+     <h3>缩成一格，还分得清横竖吗？</h3>
+     <p>黑色是 0，白色是 255。把每组的 4 个数加起来，再除以 4，就是这组的平均值。</p>
+    </div>
+    <div class="experiment">
+     <div class="block-demo" id="blockstage" role="group" aria-label="竖条和横条的灰度平均值"></div>
+     <button id="merge" class="blockbutton" aria-controls="blockstage take5 blockmessage" aria-expanded="false">各合成一格</button>
+     <p id="blockmessage" class="caption" aria-live="polite"></p>
+    </div>
+   </div>
+   <p class="take" id="take5" hidden>两组的平均值相同，横条和竖条的区别就消失了。</p>
+   <div class="spread blockrow" id="whisker-mean">
+    <div class="lead">
+     <h3>那根白胡须，怎么变淡了？</h3>
+     <p>宽和高都缩到原来的 1/4。黄框里有 4 行，每行 4 格，这 16 格要合成 1 格。</p>
+     <figure class="whisker-patch"><canvas id="fur-crop" width="800" height="288" role="img" aria-label="放大左下方的胡须，黄框标出跨过胡须和深色毛发的 16 个像素"></canvas></figure>
+     <p>红、绿、蓝各算一次平均。把这三个数合起来，就得到右边的棕色。</p>
+    </div>
+    <div id="color-mean" class="experiment" role="group" aria-label="胡须附近 16 格的平均色">
+     <div id="mean-channels" class="actions" role="group" aria-label="选择要看的颜色数值"></div>
+     <div class="color-flow">
+      <figure><div id="sixteen" role="group" aria-label="黄框内的 16 格，可逐格点选对比"></div><figcaption>黄框里的 16 格</figcaption></figure>
+      <div class="mean-arrow" aria-hidden="true">取平均<svg viewBox="0 0 54 12"><path d="M1 6H52L46 1M52 6L46 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <figure><div id="average" role="img"><span id="avg-label"></span><span id="avg-value"></span></div><figcaption>小图里的 1 格</figcaption></figure>
+     </div>
+     <div id="mean-math" aria-live="polite" aria-atomic="true"><span id="sum-name"></span><span id="mean-sum"></span><span class="divide"> ÷ 16 ≈ <strong id="rounded"></strong></span></div>
+     <div class="mean-tools"><span id="pick-compare" aria-live="polite">点一格，和平均色比一比。</span><button class="bare" id="mean-again">看合并</button></div>
+    </div>
+   </div>
+   <p class="take">胡须和毛发的颜色混在了一起。放大这格棕色，也看不出胡须原来的位置了。</p>
+  </div>
+ </section>
+ <section class="spread" id="jpeg">
+  <div class="lead">
+   <div class="kicker"><b><span>06</span>JPEG 压缩</b><small>舍去一些细节，让文件变小。</small></div>
+   <h2>格子没少，<br>文件怎么小了？</h2>
+   <p>这次锁定 448 × 288 像素。把质量调低，看看文件大小和胡须的变化。</p>
+   <div class="byte-bars">
+    <div><label>高质量</label><i><b></b></i><output id="beforebytes"></output></div>
+    <div><label>当前</label><i><b id="ratio"></b></i><output id="afterbytes"></output></div>
+   </div>
+  </div>
+  <div class="experiment">
+   <div class="photo"><img id="compressed" width="448" height="288" alt="本地编码 JPEG 的真实效果"><span id="jtag" class="flag"></span></div>
+   <div class="slider"><label for="quality">质量</label><input type="range" id="quality" min="1" max="95" value="80"><output id="q"></output></div>
+   <div class="actions"><button id="jref">高质量参照</button><button id="jnow">当前压缩结果</button><button id="jdetail">放大胡须</button></div>
+   <p class="caption" id="jtip" aria-live="polite">在本机压缩。质量滑块用来控制压缩程度。</p>
+  </div>
+ </section>
+ <section id="ai">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>07</span>AI 超分辨率</b><small>放大图片时，推测并补上细节。</small></div>
+    <h2>胡须又回来了？</h2>
+    <p>猫眼清楚了。再用原图核对一下，胡须的位置也对吗？</p>
+    <div class="picked"><img id="modelinput" width="112" height="72" alt="输入给模型的小图"><div><small>模型只看到了这张图</small><br><strong>112 × 72 像素</strong></div></div>
+   </div>
+   <div class="experiment">
+    <div id="ai-compare"></div>
+    <div class="actions"><button data-ai="enhance">普通放大与 AI</button><button data-ai="verify">用原图核对</button></div>
+    <p class="caption" id="aicaption">Swin2SR ×4 真实输出，已预先计算。</p>
+   </div>
+  </div>
+  <div id="plate" class="blockrow" role="group" aria-labelledby="plate-question">
+   <div class="spread case-story">
+    <div class="lead">
+     <h3 id="plate-question">8 是在哪一步变成 3 的？</h3>
+     <p>你拍下的是 <strong>CM·528</strong>，发给朋友的是小图。朋友用 AI 放大后，读成了 <strong>CM·523</strong>。</p>
+     <figure class="plate-source">
+      <div class="marked-eight"><img id="plate8" width="288" height="96" alt="模拟车牌 CM·528，末尾的 8 左边有上下两条竖线"></div>
+      <figcaption>原图 · 8 左边的两笔已标黄</figcaption>
+     </figure>
+    </div>
+    <div class="case-panel">
+     <table class="plate-flow case-path" aria-label="从左到右看同一块车牌的最后一位">
+      <thead><tr><th scope="col">原图末位</th><th scope="col">缩小后</th><th scope="col">AI 放大后</th></tr></thead>
+      <tbody>
+       <tr>
+        <th scope="row"><div class="digit marked-eight"><img id="case-ref8" alt="原来的 8"></div>CM·52<strong>8</strong></th>
+        <td><div class="digit"><img id="case-lr8" alt="小图里的数字已经像 3"></div>漏掉两笔</td>
+        <td><div class="digit"><img id="case-out8" alt="放大后看上去仍像 3"></div>仍然像 3</td>
+       </tr>
+       <tr id="case-other" hidden>
+        <th scope="row"><div class="digit"><img id="case-ref3" alt="原来的 3"></div>CM·52<strong>3</strong></th>
+        <td><div class="digit"><img id="case-lr3" alt="缩小后与第一行完全一样"></div>还是 3</td>
+        <td><div class="digit"><img id="case-out3" alt="放大结果与第一行完全一样"></div>也像 3</td>
+       </tr>
+      </tbody>
+     </table>
+     <p id="case-note" aria-live="polite" aria-atomic="true">
+      <span id="case-loss">这次<strong>缩小时</strong>每 16 格只留 1 格，漏掉了这两笔。<br>AI 拿到小图时，8 已经像 3 了。</span>
+      <span id="case-match" hidden>两张原图不同，缩小后却<strong>每一格都一样</strong>。<br>只凭这张小图，AI 分不出原来是 8 还是 3。</span>
+     </p>
+     <button id="compare-plates" aria-expanded="false" aria-controls="case-other case-note">再拿 CM·523 比一比</button>
+    </div>
+   </div>
+   <div class="case-foot">
+    <small>模拟车牌 · 末位等大展示 · Swin2SR ×4 真实放大结果</small>
+    <button id="reveal" class="bare" aria-expanded="false" aria-controls="proof"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path fill="currentColor" d="M8 5.8 14 10l-6 4.2Z"/></svg><span id="reveal-label">看动画，两笔是怎么漏掉的？</span></button>
+   </div>
+  </div>
+  <div id="proof" hidden role="region" aria-labelledby="stroke-question">
+   <div id="sampling" data-method="point">
+    <h4 id="stroke-question" tabindex="-1"></h4>
+    <p id="sampling-rule"></p>
+    <div class="sample-demo">
+     <div class="sample-labels" aria-hidden="true"><span>原图</span><span>放大黄框</span><span id="scan-label">缩小前</span></div>
+     <canvas id="sample-film" width="1440" height="552" role="img" aria-label="放大模拟车牌末位 8 左边的白线，比较原图和缩小结果。"></canvas>
+     <p id="how" aria-live="polite" aria-atomic="true"><strong id="picked-color"></strong><span id="stroke-result"></span></p>
+    </div>
+    <div class="sample-transport">
+     <button class="bare" id="sample-play" aria-controls="sample-film">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path id="sample-symbol"></path></svg><span id="sample-play-label">暂停</span>
+     </button>
+     <input id="sample-time" type="range" min="0" max="10000" step="10" value="0" aria-label="车牌缩小动画进度" aria-controls="sample-film">
+     <button class="bare" id="sample-next" aria-controls="sample-film">下一步</button>
+    </div>
+    <details id="more-methods">
+     <summary>换一种缩法，还会丢掉这两笔吗？</summary>
+     <div class="actions" role="group" aria-label="从同一张原图重新缩小">
+      <button id="point">按原位取点</button><button id="shift">右移一格</button><button id="area">取平均</button>
+     </div>
+     <table class="plate-flow" aria-label="按选中的方法缩小两张模拟车牌，每行从左向右看">
+      <thead><tr><th scope="col">原图末位</th><th scope="col">缩小后</th><th scope="col">AI 放大后</th></tr></thead>
+      <tbody>
+       <tr>
+        <th scope="row"><div class="digit"><img id="ref8" alt="CM·528 的 8"></div></th>
+        <td><div class="digit"><img id="lr8" alt=""></div></td>
+        <td><div class="digit"><img id="out8" alt=""></div></td>
+       </tr>
+       <tr>
+        <th scope="row"><div class="digit"><img id="ref3" alt="CM·523 的 3"></div></th>
+        <td><div class="digit"><img id="lr3" alt="缩小后像 3"></div></td>
+        <td><div class="digit"><img id="out3" alt="放大后像 3"></div></td>
+       </tr>
+      </tbody>
+     </table>
+     <p id="evidence" aria-live="polite"></p>
+    </details>
+   </div>
+   <button class="bare" id="retry">收起动画，回到车牌 ↑</button>
+  </div>
+  <p class="take" id="conclusion">放大后看得清，也可能认错。核对车牌，记得找原图。</p>
+ </section>
+ <section id="send">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>08</span>发原图</b><small>尽量保留照片原有的尺寸和细节。</small></div>
+    <h2>这次，要发原图吗？</h2>
+    <p>同一张照片，两位朋友想拿来做不同的事。点一条消息试试。</p>
+    <div class="chats"><button data-goal="face">让我看看它今天是什么表情！</button><button data-goal="draw">我想照着画，能看清胡须吗？</button></div>
+   </div>
+   <div class="experiment">
+    <div class="photo"><canvas id="sendpic" width="448" height="288" aria-label="同一张照片，预览不同的发送方式"></canvas><span class="flag" id="sendtag"></span></div>
+    <div class="actions"><button data-send="small">普通图</button><button data-send="full">原图</button></div>
+    <p class="caption" id="recommend" aria-live="polite"></p>
+   </div>
+  </div>
+  <p class="take">随手看，普通图通常够用。要裁剪、临摹或核对细节，记得要原图。</p>
+ </section>
+ <section class="spread end" id="ending">
+  <div class="lead"><div class="kicker"><b><span>下一章</span>边缘</b><small>明暗或颜色突然变化的地方。</small></div><h2>计算机怎么从一堆数字里，<br>找到这根胡须？</h2><a class="read-more" href="edges.html">读第二章《边缘》 <span>→</span></a></div>
+  <figure><div class="photo"><canvas id="edge" width="448" height="288" aria-label="相邻像素的明暗变化逐渐显出轮廓"></canvas></div>
+  <div class="apart"><small>相邻像素的明暗变化</small><button class="bare" id="trace">看轮廓</button></div></figure>
+ </section>
+</main>
+<!--notes-->
+<script>/*engine*/</script>
+</body></html>

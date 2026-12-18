@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>电脑怎样找到一根胡须？ · 边缘 · 重明</title>
+<meta name="description" content="从桌上的白纸到 Chelsea 的一根胡须，动手比较相邻像素，把照片变成一幅线稿。">
+<!--icon--><style>/*styles*/</style>
+</head>
+<body class="edges">
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">视觉入门</span>
+  <span class="location" id="location">边缘</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden><div class="menu-title apart">第二章　边缘<small id="menu-count">01 / 08</small></div>
+    <a href="#first">照片变线稿</a><a href="#pair">从两格开始</a><a href="#whiskers">一根胡须，两条边</a><a href="#direction">往哪个方向比？</a><a href="#threshold">留下哪些线？</a><a href="#colors">灰度看漏的颜色</a><a href="#scan">手机扫描纸张</a><a href="#sketch">做一张线稿</a>
+    <a class="chapter-link" href="index.html#ending">← 第一章　像素</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <section id="first" class="spread opening">
+  <div class="lead">
+   <div class="kicker"><b><span>第二章</span>边缘</b><small>明暗或颜色突然变化的地方。</small></div>
+   <h1>电脑怎样找到<br>一根胡须？</h1>
+   <p>给 Chelsea 画一张线稿。它的胡须那么细，电脑怎么知道该在哪儿落笔？</p>
+   <p class="accent">拖动分界线，看看哪些细节变成了线。</p>
+  </div>
+  <figure class="experiment">
+   <div id="wipe-frame" class="photo">
+    <canvas id="portrait" width="448" height="288" aria-label="用邻近像素的明暗差画出的 Chelsea 线稿"></canvas>
+    <img id="model" alt="Chelsea 的彩色照片" width="448" height="288">
+    <span class="flag before-tag">照片</span><span class="flag after-tag">线稿</span>
+    <div id="split-mark" aria-hidden="true"><i><svg viewBox="0 0 30 18"><path d="m10 3-6 6 6 6m10-12 6 6-6 6"/></svg></i></div>
+    <input id="wipe" type="range" min="0" max="100" value="49" step="1" aria-label="拖动分界线，左边照片，右边线稿">
+   </div>
+   <figcaption class="edge-transport"><span id="wipe-status">拖动分界线对照</span><button id="sweep" class="bare">暂停</button><button id="show-ink" class="bare">只看线稿</button></figcaption>
+  </figure>
+ </section>
+ <section id="pair" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>02</span>明暗差</b><small>相邻两格的灰度相差多少。</small></div>
+   <h2>最亮的地方，<br>就是纸边吗？</h2>
+   <p>把白纸放在深色桌上，横着看一排像素。数字越大，颜色越亮。0 是黑，255 是白。</p>
+   <p class="hint">点两格之间的数字，比一比纸边和纸面。</p>
+  </div>
+  <div class="diagram experiment" id="pair-board">
+   <div class="paper-ruler" aria-hidden="true"><span>深色桌面</span><span>白纸</span></div>
+   <div id="pixel-row" role="img" aria-label="从左向右排列的七个灰度值"></div>
+   <div id="gaps" role="group" aria-label="选择相邻两格的灰度差"></div>
+   <div class="equation" id="pair-eq" aria-live="polite"></div>
+   <p class="edge-note" id="pair-tell"></p>
+   <div class="actions"><button id="paper-bright">看最亮处</button><button id="paper-edge">看纸边</button><button id="auto-pair">扫一遍</button></div>
+   <small class="diagram-key">教学示意 · 上排是灰度，下排是相邻两格的差</small>
+  </div>
+ </section>
+ <section id="whiskers">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>03</span>两侧</b><small>一边由暗变亮，另一边由亮变暗。</small></div>
+    <h2>一根白胡须，<br>怎么有两条边？</h2>
+    <p>放大上章那根胡须。沿着黄框从上往下读 7 格，看看哪两处变化最大。</p>
+    <div class="sample-loc">
+     <figure><canvas id="origin" width="448" height="288" role="img" aria-label="黄框标出 Chelsea 照片左下方的白胡须"></canvas><figcaption>找到白胡须</figcaption></figure>
+     <span aria-hidden="true">→</span>
+     <figure><canvas id="macro" width="448" height="288" role="img" aria-label="同一区域放大八倍，细黄框标出穿过胡须的七格"></canvas><figcaption>放大 8 倍，取一列</figcaption></figure>
+    </div>
+   </div>
+   <div class="experiment diagram" id="whisker-board">
+    <div class="slice-grid">
+     <span>沿黄框往下读 ↓</span><span>灰度</span><span>相差</span>
+     <div class="slice-crop">
+      <canvas id="slice" width="480" height="448" role="img" aria-label="局部放大，黄色竖线从上往下穿过白胡须，框住当前比较的两格"></canvas>
+     </div>
+     <div id="column"></div>
+     <div id="changes" role="group" aria-label="点数字看对应的两格"></div>
+    </div>
+    <p id="slice-eq" class="equation" aria-live="polite"></p>
+    <p id="slice-tell" class="edge-note"></p>
+    <div class="actions"><button id="upper">看上边</button><button id="lower">看下边</button><button id="auto-slice">扫一遍</button></div>
+   </div>
+  </div>
+  <p class="take">从 119 升到 163，再降到 124。两次明显的变化，勾出了胡须的两侧。</p>
+ </section>
+ <section id="direction" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>04</span>方向</b><small>换个方向比，能找到另外一些边。</small></div>
+   <h2>只从左往右找，<br>会漏掉哪两边？</h2>
+   <p>想象手指沿着箭头划过白纸。碰到纸边时，明暗才会突然变化。</p>
+  </div>
+  <div class="experiment">
+   <figure class="dual direction-fig">
+    <div><canvas id="paper" width="480" height="408" role="img" aria-label="深色桌面上的一张白纸，箭头显示比较方向"></canvas><figcaption>沿箭头比较</figcaption></div>
+    <div><canvas id="paper-result" width="480" height="408" role="img" aria-label="找出的纸边"></canvas><figcaption>找到的边</figcaption></div>
+   </figure>
+   <div class="actions" role="group" aria-label="比较方向"><button data-dir="x">左右比</button><button data-dir="y">上下比</button><button data-dir="both">合在一起</button></div>
+   <p class="caption" id="dir-tell" aria-live="polite"></p>
+  </div>
+ </section>
+ <section id="threshold">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>05</span>阈值</b><small>相差多少才算边缘？用这个数做门槛。</small></div>
+    <h2>想留下胡须，<br>门槛能有多高？</h2>
+    <p>每格都和左边、上边各比一次。只要有一个差值达到门槛，就画一个点。</p>
+    <p class="hint">把门槛从 30 调到 42，看看胡须哪一边先消失。</p>
+    <div class="edge-checks"><small>刚才那一列</small><div><span>上边 · 相差 44</span><b id="pass-up"></b></div><div><span>下边 · 相差 39</span><b id="pass-down"></b></div></div>
+   </div>
+   <div class="experiment">
+    <div class="photo" id="test-map">
+     <canvas id="binary" width="896" height="576" role="img" aria-label="根据门槛筛选的 Chelsea 边缘图"></canvas>
+     <span class="flag" id="map-tag"></span>
+     <button class="flag" id="toggle-crop">放大胡须</button>
+    </div>
+    <div class="slider"><label for="cut">门槛</label><input type="range" id="cut" min="1" max="65" value="30"><output id="cut-value" for="cut">30</output></div>
+    <div class="actions" role="group" aria-label="选择最低差值"><button data-cut="8">8</button><button data-cut="30">30</button><button data-cut="42">42</button><button data-cut="50">50</button></div>
+    <p id="cut-tell" class="caption" aria-live="polite"></p>
+   </div>
+  </div>
+  <p class="take">门槛低，毛发和细碎纹理也会留下。门槛高，想画的胡须也可能断掉。</p>
+ </section>
+ <section id="colors" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>06</span>颜色</b><small>颜色不同，灰度也可能相同。</small></div>
+   <h2>去掉颜色，<br>凤眼还在吗？</h2>
+   <p>给重明的标志挑两种特别的颜色。试着只看灰度，再看看它们各自含有多少红色。</p>
+  </div>
+  <div class="experiment">
+   <div class="brand-card">
+    <canvas id="hidden-eye" width="720" height="306" role="img" aria-label="朱红凤眼与蓝色背景"></canvas>
+    <div class="values" id="eye-values"></div>
+   </div>
+   <div class="actions" role="group" aria-label="用什么找边缘"><button data-eye="rgb">看原色</button><button data-eye="gray">只看灰度</button><button data-eye="red">比较红色</button></div>
+   <p id="eye-tell" class="caption" aria-live="polite"></p>
+  </div>
+ </section>
+ <section id="scan">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>07</span>拍照扫描</b><small>边缘能帮手机找到纸张的位置。</small></div>
+    <h2>手机扫文件，<br>哪来的斜线？</h2>
+    <p>一张白纸，一道影子。给纸换块深色桌布，再把挡光的手移开。</p>
+    <div class="scan-stats" id="scan-stats"></div>
+   </div>
+   <div class="experiment">
+    <figure class="dual">
+     <div><canvas id="desk" width="360" height="405" role="img" aria-label="桌面上一张印有山水的白纸，手在纸上投下一道影子"></canvas><figcaption>模拟拍摄</figcaption></div>
+     <div><canvas id="desk-lines" width="360" height="405" role="img" aria-label="从模拟照片计算出的边缘"></canvas><figcaption>按门槛 30 描边</figcaption></div>
+    </figure>
+    <div class="actions" role="group" aria-label="摆放纸张"><button data-table="light">浅桌面</button><button data-table="dark">深桌面</button><button id="shadow">移开阴影</button></div>
+    <p class="caption" id="desk-tell" aria-live="polite"></p>
+   </div>
+  </div>
+  <p class="take">纸边、图案和影子都能形成边缘。拍文件时，让纸和桌面拉开明暗差，避开阴影。</p>
+ </section>
+ <section id="sketch" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>08</span>画线稿</b><small>变化越大，线条越明显。</small></div>
+   <h2>现在，换你来画。</h2>
+   <p>刚才只决定画不画，这次还会分深浅。试着调高门槛，能留下胡须，又少画几根毛吗？</p>
+   <div class="local-only"><button id="choose">试试自己的照片</button><input type="file" id="upload" accept="image/jpeg,image/png,image/webp" hidden>
+   <button id="clear" class="bare" hidden>清除照片，换回 Chelsea</button>
+   <small>照片只在当前页面处理，不上传。可随时清除。</small></div>
+  </div>
+  <div class="experiment">
+   <div class="art-print"><canvas id="art" width="448" height="288" role="img" aria-label="本机生成的线稿"></canvas></div>
+   <div class="slider"><label for="pen">门槛</label><input id="pen" type="range" min="1" max="60" value="7"><output id="pen-value" for="pen">7</output></div>
+   <div class="actions" role="group" aria-label="选择线稿配色或保存"><button data-ink="black">墨色</button><button data-ink="blue">蓝晒色</button><button class="solid" id="save-art">保存线稿</button></div>
+   <p class="caption" id="art-status" aria-live="polite">拖动滑块，看看线条怎样取舍。</p>
+   <div hidden id="save-fallback"><img id="saved-image" alt="长按保存生成的线稿"><button id="hide-file" class="bare">收起保存图</button></div>
+  </div>
+ </section>
+ <div class="chapter-end"><a class="read-more" href="index.html#ending">← 上一章《像素》</a><a class="read-more" href="#first">回到开头 ↑</a></div>
+</main>
+<footer><details><summary>照片、算法和参考资料</summary>
+<p>《Chelsea the cat》，摄影 Stefan van der Walt，来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，按 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> 开放。本章与《像素》共用同一张 448 × 288 裁切图。示例列位于从零计数的第 102 列、第 224 至 230 行。</p>
+<p>灰度沿用上一章的算法，把 0.299 × 红 + 0.587 × 绿 + 0.114 × 蓝 四舍五入到整数。相邻差用较大值减去较小值。每格和左边、上边各比一次，取两者中的较大差值。缺少邻居的方向记 0。门槛实验标出达到门槛的点，线稿还按差值调整深浅。</p>
+<p>这是便于手算的简化方法。桌面、纸张、阴影和双色图案是教学示意。线条由页面实时计算，实际的扫描软件还会找轮廓、校正透视等。颜色实验只比较红色，实际图像还可以比较绿、蓝或其他颜色信息。</p>
+<p>教学参考有<a href="https://github.com/d2l-ai/d2l-zh/blob/master/chapter_convolutional-neural-networks/conv-layer.md" target="_blank" rel="noreferrer">《动手学深度学习》图像中目标的边缘检测</a>、Victor Powell 的 <a href="https://setosa.io/ev/image-kernels/" target="_blank" rel="noreferrer">Image Kernels</a> 和爱丁堡大学的 <a href="https://homepages.inf.ed.ac.uk/rbf/HIPR2/edgdetct.htm" target="_blank" rel="noreferrer">HIPR2</a>。想继续了解降噪、方向和双阈值，可以看 <a href="https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html" target="_blank" rel="noreferrer">OpenCV 的 Canny 教程</a>。</p>
+<p>线稿练习在本机解码，长边最多取 1600 像素，透明部分铺白底。只导出绘制后的 PNG。保存的文件保留在你的设备上。</p>
+</details></footer>
+<script>/*engine*/</script>
+</body></html>

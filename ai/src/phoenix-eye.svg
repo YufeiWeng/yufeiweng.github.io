@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true" color="#983e30" fill="currentColor">
+  <style>@media (prefers-color-scheme:dark){svg:root{color:#ffab96}}</style>
+  <path fill-rule="evenodd" d="M0 10C9.5 21 21 25 34 22C48 18.8 57 24.1 64 35C55 31.2 53 38 46 43C32 53 22 42 9 48Q15.4 38 23 31C13 31 6 25.5 0 10Z
+    M17.9 41Q38 18.7 55 30.7C40 47.5 32.4 43 17.9 41Z"/>
+  <path d="M0 25Q7 33.5 17 33Q6 41 0 25Z"/>
+  <circle cx="31.8" cy="37.5" r="3.8"/>
+  <circle cx="42.1" cy="33.3" r="3.8"/>
+</svg>
