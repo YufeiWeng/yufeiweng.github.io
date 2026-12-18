@@ -91,15 +91,34 @@ function weightDemo(average){
  let position=whisker,parts
  function focus(x,y){
   position={x,y}
-  const v=tile(x,y),other=total(v)-v[4],div=8+parts,sum=other+parts*v[4],out=Math.round(sum/div)
-  const equal=average.data[y*W+x],delta=out-equal
+  const v=tile(x,y),center=v[4],other=total(v)-center,div=8+parts,sum=other+parts*center
+  // At weights 1…8, even the smallest nonzero step is at least 1/(15×16).
+  // Three decimal places keep those steps distinct. Round the pixel only once.
+  const mean=Math.round(sum*1000/div)/1000,out=Math.round(sum/div)
+  const equal=average.data[y*W+x],delta=out-equal,max=Number(slider.max)
   const home=x===whisker.x&&y===whisker.y
   view.focus(x,y);shades(values,v)
   write($('weight-point'),home?'白胡须上的这一格':'第 '+(y+1)+' 行 · 第 '+(x+1)+' 列')
   $('weight-home').disabled=home
   write($('weight-sum'),'周围八格合计 '+other+'，中间算 '+parts+' 份，共 '+div+' 份。')
-  write($('weight-eq'),'('+other+' + '+v[4]+' × '+parts+') ÷ '+div+(sum%div?' ≈ ':' = ')+out)
-  write($('weight-effect'),delta?'这一格比平分时'+(delta>0?'亮':'暗')+'了 '+Math.abs(delta)+'，更接近原来的 '+v[4]+'。':parts===1?'现在九格平分，两张照片一样。':'取整后，这一格和平分时一样。')
+  write($('weight-expression'),'('+other+' + '+center+' × '+parts+') ÷ '+div)
+  write($('weight-mean'),(sum*1000%div?'≈ ':'= ')+mean)
+  const result=(sum%div?'四舍五入后，':'')+'灰度是 '+out
+  let note
+  if(other===8*center){
+   note='周围八格的平均值和中间一样，算几份都是 '+center+'。'
+  }else if(Math.round((other+max*center)/(8+max))===equal){
+   // The mean moves monotonically toward the center, so matching rounded
+   // endpoints imply the same gray level at every intermediate weight.
+   note='从 1 份到 '+max+' 份，四舍五入后都是 '+out+'。'
+  }else if(parts===1){
+   note=result+'。给中间多算几份试试。'
+  }else if(!delta){
+   note=result+'，和平分时一样。再往右拖试试。'
+  }else{
+   note=result+'，比平分时'+(delta>0?'亮':'暗')+'了 '+Math.abs(delta)+'。'
+  }
+  write($('weight-effect'),note)
  }
  function show(){
   parts=+slider.value

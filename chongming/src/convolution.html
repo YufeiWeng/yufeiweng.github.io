@@ -125,7 +125,6 @@
     <div class="kicker"><b><span>05</span>卷积核</b><small>一张小表，规定每格要乘几。</small></div>
     <h2>给中间那格多算几份呢？</h2>
     <p>周围八格各算一份。中间那格占的份数越多，结果就越接近它原来的明暗。</p>
-    <div class="slider"><label for="weight">中间算几份</label><input id="weight" type="range" min="1" max="8" value="8"><output id="weight-val" for="weight">8</output></div>
    </div>
    <figure class="field-view" id="weight-view">
     <div class="field-photo">
@@ -140,6 +139,7 @@
     </div>
     <figcaption>点大图选位置，点特写切换整图。</figcaption>
    </figure>
+   <div class="slider"><label for="weight">中间算几份</label><input id="weight" type="range" min="1" max="8" value="8"><output id="weight-val" for="weight">8</output></div>
    <div class="experiment panel" id="weight-board">
     <div class="apart"><p class="board-title" id="weight-point">白胡须上的这一格</p><button class="bare" id="weight-home">回到胡须</button></div>
     <div class="matrices">
@@ -147,8 +147,11 @@
      <span class="symbol" aria-hidden="true">×</span>
      <figure><div id="weight-kernel" class="nine"></div><figcaption>权重 · 每格算几份</figcaption></figure>
     </div>
-    <p class="caption" id="weight-sum"></p><div class="math" id="weight-eq" aria-live="polite"></div>
-    <p class="caption" id="weight-effect"></p>
+    <p class="caption" id="weight-sum"></p>
+    <div aria-live="polite" aria-atomic="true">
+     <div class="math" id="weight-eq"><span id="weight-expression"></span> <strong id="weight-mean"></strong></div>
+     <p class="caption" id="weight-effect"></p>
+    </div>
    </div>
   </div>
   <div id="sweep" role="group" aria-labelledby="sweep-title">
@@ -267,7 +270,8 @@
 <p>《Chelsea the cat》由 Stefan van der Walt 拍摄，来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，按 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> 开放。沿用前两章的 448 × 288 裁图。以左上角为 (0, 0)，白胡须取 (102, 227)，脸颊取 (134, 169)。</p>
 <p>开场在原图上加入固定的随机明暗扰动，再按红、绿、蓝分别做 3 × 3 均值滤波。每次都从上一次的结果读取，四舍五入到整数。这是教学模拟。真实手机的夜景降噪和美颜还可能根据位置和内容改变处理方式。</p>
 <p>从第三节起，用 0.299 × 红 + 0.587 × 绿 + 0.114 × 蓝 四舍五入得到灰度。第四节画出原图中的 7 × 5 格，外围一圈是照片里真实的邻居。处理整张照片到最外沿时，缺少的部分沿用最近一格。每次只移一格，输出和输入尺寸相同。</p>
-<p>第三、五节的「标出差异」用金色标记两张图在同一位置的灰度差。灰度差越大，金色越亮。两节分别调节了色阶，方便看清各自的差异。第三节对照原图和平滑图，第五节对照平分与调整权重后的结果。特写显示实际灰度。整图动画展示 448 × 288 个输出位置，在猫眼、胡须等行放慢播放，其他行加速显示。遇到行尾，回到下一行的左边。为看清位置，光标放大显示。暂停可查看真实的 3 × 3 邻域。</p>
+<p>第三、五节的「标出差异」用金色标记两张图在同一位置的灰度差。灰度差越大，金色越亮。两节分别调节了色阶，方便看清各自的差异。第三节对照原图和平滑图，第五节对照平分与调整权重后的结果。第五节的算式最多显示三位小数。写进照片的灰度要用整数，所以特写里显示的是四舍五入后的值。</p>
+<p>整图动画展示 448 × 288 个输出位置，在猫眼、胡须等行放慢播放，其他行加速显示。遇到行尾，回到下一行的左边。为看清位置，光标放大显示。暂停可查看真实的 3 × 3 邻域。</p>
 <p>这里沿用卷积神经网络的常用说法。小表与照片按原方向对齐，逐格相乘再相加，严格地说是互相关。数学定义的卷积还会先把小表转 180°。本章的对称滤镜转过来也一样，浮雕的光照方向则会改变。平均时除以总份数，相当于把每个权重都除以同一个数。其他滤镜可以直接用乘积的和。</p>
 <p>第二章用相邻两格的差找边缘。这章用中间格的四倍减去上、下、左、右的总和。显示边缘图时取绝对值，锐化时把带正负号的差加回原灰度。实验室最后四舍五入，低于 0 显示黑色，高于 255 显示白色。浮雕把平坦处移到灰度 128。</p>
 <p>自选照片限 JPG、PNG、WebP，文件最大 30 MiB。只在当前页面解码，长边最多取 1280 像素，透明部分铺白底。离开页面或清除后恢复 Chelsea。已经保存的作品由你保管。</p>

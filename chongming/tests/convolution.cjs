@@ -106,6 +106,11 @@ async function gestures(browser){
   await p.tap('#run-film')
   await swipe('#weight-photo')
   assert.match(await p.textContent('#weight-point'),/第 359 列/)
+  await p.tap('#weight-home')
+  await swipe('#weight')
+  const parts=+await p.inputValue('#weight')
+  assert(parts>1&&parts<8)
+  assert.equal(await p.textContent('#weight-caption'),'中间 '+parts+' 份 · 灰度 '+Math.round((1048+163*parts)/(8+parts)))
   await p.locator('#sweep').scrollIntoViewIfNeeded()
   await p.tap('#sweep-play')
   await p.waitForFunction(()=>+$('sweep-progress').value<448&&+$('sweep-progress').value>5)
@@ -163,6 +168,38 @@ async function verifyFilter(p,key,id='result',parts=1){
   return true
  },{key,id,parts})
  assert.equal(result,true,JSON.stringify(result))
+}
+async function checkWeightPrecision(p){
+ const photo=p.locator('#weight-photo'),slider=p.locator('#weight')
+ // Use pixel centers in the full 448 × 288 image. The UI counts from one.
+ async function select(x,y){
+  await photo.scrollIntoViewIfNeeded()
+  const r=await photo.boundingBox()
+  await p.mouse.click(r.x+(x+.5)*r.width/448,r.y+(y+.5)*r.height/288)
+  assert.equal(await p.textContent('#weight-point'),'第 '+(y+1)+' 行 · 第 '+(x+1)+' 列')
+ }
+ await select(155,96)
+ const expected=['≈ 110.667','= 110.7','≈ 110.727','= 110.75','≈ 110.769','≈ 110.786','= 110.8','≈ 110.813']
+ for(const [i,value] of expected.entries()){
+  await slider.press(i?'ArrowRight':'Home')
+  assert.equal(await p.textContent('#weight-eq'),'(885 + 111 × '+(i+1)+') ÷ '+(9+i)+' '+value)
+  assert.match(await p.textContent('#weight-effect'),/四舍五入后都是 111/)
+  assert.equal(await p.textContent('#weight-caption'),'中间 '+(i+1)+' 份 · 灰度 111')
+  assert.equal(await p.evaluate(()=>ctx('weight-photo').getImageData(155,96,1,1).data[0]),111)
+ }
+ // At this near-uniform point two decimal places would hide the last step.
+ await select(53,20)
+ assert.equal(await p.textContent('#weight-mean'),'≈ 71.063')
+ await slider.press('ArrowLeft')
+ assert.equal(await p.textContent('#weight-mean'),'≈ 71.067')
+ // Unlike the previous case, the central value equals the neighbors' mean.
+ await select(270,20)
+ for(const key of ['Home','End']){
+  await slider.press(key)
+  assert.equal(await p.textContent('#weight-mean'),'= 71')
+  assert.match(await p.textContent('#weight-effect'),/平均值和中间一样/)
+ }
+ await layout(p)
 }
 async function exercise(browser,width){
  const phone=width<=780
@@ -231,7 +268,8 @@ async function exercise(browser,width){
   await tap('#weight-view .patch:first-child')
   if(exhaustive)await verifyFilter(p,'blur','weight-photo')
   await range('#weight',1)
-  assert.equal(await text('#weight-eq'),'(1048 + 163 × 1) ÷ 9 ≈ 135')
+  assert.equal(await text('#weight-eq'),'(1048 + 163 × 1) ÷ 9 ≈ 134.556')
+  assert.match(await text('#weight-effect'),/四舍五入后，灰度是 135/)
   assert.equal(await text('#sweep-value'),'135')
   await tap('#weight-view .field-diff');assert.match(await text('#weight-view figcaption'),/完全相同/)
   await range('#weight',8)
@@ -239,6 +277,7 @@ async function exercise(browser,width){
   await tap('#weight-view .field-diff')
   await p.focus('#weight-photo');await p.keyboard.press('ArrowRight')
   assert.equal(await text('#weight-point'),'第 228 行 · 第 104 列')
+  if(exhaustive)await checkWeightPrecision(p)
   await tap('#weight-home')
   assert.equal(await text('#weight-eq'),'(1048 + 163 × 8) ÷ 16 = 147')
   assert.equal(await text('#sweep-value'),'147')

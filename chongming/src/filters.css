@@ -192,8 +192,15 @@
 #weight-board .matrices{gap:10px}
 #weight-home{font-size:14px}
 #weight-sum{margin-top:17px}
-#weight-effect{color:var(--jade)}
-#weight-eq{text-wrap:balance}
+#weight-effect{min-height:3.44em;text-wrap:balance;margin-top:7px;color:var(--body)}
+#weight-eq{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.35em}
+#weight-mean{color:var(--jade);font-weight:600;white-space:nowrap}
+/* Keep the control above the photo on wide screens. On phones it sits
+   between the photo and the calculation so both are in reach. */
+@media(min-width:781px){
+ #weights .photo-study>.slider{grid-area:2/1}
+ #weight-board{grid-row:1/4}
+}
 
 /* A 1:1 raster scan with linked input and output cursors. */
 #sweep{max-width:908px;margin:clamp(38px,5vw,60px) auto 0;padding-top:clamp(36px,4vw,54px);border-top:1px solid var(--border);text-align:center}
@@ -247,6 +254,8 @@
  .field-box{border-width:1px}
  #window-board>.caption{margin:2px 0 12px}
  #weight-board>.apart{margin-bottom:9px}
+ #weights .photo-study>.slider{margin-top:6px}
+ .photo-study #weight-board{margin-top:7px}
  #sweep{padding-top:28px;margin-top:30px}
  #sweep h3,.sweep-intro{text-align:left}
  .sweep-intro{font-size:15px}
