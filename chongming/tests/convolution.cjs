@@ -28,30 +28,28 @@ async function routes(browser){
  await p.route('**/*',r=>{
   const url=new URL(r.request().url())
   if(url.origin+'/'!==host||r.request().resourceType()!=='document')return r.abort()
-  const file=url.pathname.replace(/^\/(ai|chongming)$/,'/$1/').replace(/\/$/,'/index.html')
+  const file=url.pathname.replace(/^\/chongming$/,'/chongming/').replace(/\/$/,'/index.html')
   return r.fulfill({path:path.join(base,'..',file),contentType:'text/html; charset=utf-8'})
  })
  try{
-  for(const [from,to] of [['?from=wx&v=7#gray','?from=wx&v=7#gray'],['index.html#proof','#proof'],['edges.html?from=test#threshold','edges.html?from=test#threshold'],['plate.html','plate.html'],['average.html','average.html']]){
-   await p.goto(host+'ai/'+from,{waitUntil:'commit'})
-   await p.waitForURL(host+'chongming/'+to)
+  for(const [suffix,anchor] of [['?from=wx&v=7#gray','#gray'],['index.html#proof','#proof'],['edges.html?from=test#threshold','#threshold'],['plate.html','#plate'],['average.html','#averages']]){
+   const url=host+'chongming/'+suffix
+   await p.goto(url)
    await ready(p)
-   const anchor=new URL(p.url()).hash|| (to==='plate.html'?'#plate':'#averages')
+   assert.equal(p.url(),url)
    await p.waitForFunction(sel=>{
     const rect=document.querySelector(sel).getBoundingClientRect()
     return rect.top<innerHeight&&rect.bottom>55
    },anchor)
   }
   // The public host serves the folder index at both spellings of its path.
-  for(const path of ['chongming','ai']){
-   await p.goto(host+path+'?from=wx#ending',{waitUntil:'commit'})
-   await p.waitForURL(host+'chongming/?from=wx#ending')
-   await ready(p)
-   await p.waitForFunction(()=>document.getElementById('ending').getBoundingClientRect().top<innerHeight)
-   await p.tap('#ending .read-more')
-   await p.waitForURL(host+'chongming/edges.html')
-   await ready(p)
-  }
+  await p.goto(host+'chongming?from=wx#ending')
+  await p.waitForURL(host+'chongming/?from=wx#ending')
+  await ready(p)
+  await p.waitForFunction(()=>document.getElementById('ending').getBoundingClientRect().top<innerHeight)
+  await p.tap('#ending .read-more')
+  await p.waitForURL(host+'chongming/edges.html')
+  await ready(p)
   await p.goto(host)
   for(const [sel,suffix] of [['.project-card[href="./chongming/"]',''],['#ending .read-more','edges.html'],['.chapter-end [href="convolution.html"]','convolution.html'],['.chapter-end a','edges.html']]){
    await p.tap(sel);await p.waitForURL(host+'chongming/'+suffix);await ready(p)
@@ -237,7 +235,7 @@ async function exercise(browser,width){
   for(const width of [320,360,375,390,414,430,451,525,768,781,820,990,1280,1440]){
    await exercise(b,width);console.log('PASS convolution',width)
   }
-  await routes(b);console.log('PASS /ai/ bookmarks, homepage and chapter navigation, shared links, private reset')
+  await routes(b);console.log('PASS chapter bookmarks, homepage and chapter navigation, shared links, private reset')
   await gestures(b);console.log('PASS touch, animation and pause')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
