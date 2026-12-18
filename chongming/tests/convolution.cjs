@@ -28,7 +28,7 @@ async function routes(browser){
  await p.route('**/*',r=>{
   const url=new URL(r.request().url())
   if(url.origin+'/'!==host||r.request().resourceType()!=='document')return r.abort()
-  const file=url.pathname.replace(/\/$/,'/index.html')
+  const file=url.pathname.replace(/^\/(ai|chongming)$/,'/$1/').replace(/\/$/,'/index.html')
   return r.fulfill({path:path.join(base,'..',file),contentType:'text/html; charset=utf-8'})
  })
  try{
@@ -41,6 +41,16 @@ async function routes(browser){
     const rect=document.querySelector(sel).getBoundingClientRect()
     return rect.top<innerHeight&&rect.bottom>55
    },anchor)
+  }
+  // The public host serves the folder index at both spellings of its path.
+  for(const path of ['chongming','ai']){
+   await p.goto(host+path+'?from=wx#ending',{waitUntil:'commit'})
+   await p.waitForURL(host+'chongming/?from=wx#ending')
+   await ready(p)
+   await p.waitForFunction(()=>document.getElementById('ending').getBoundingClientRect().top<innerHeight)
+   await p.tap('#ending .read-more')
+   await p.waitForURL(host+'chongming/edges.html')
+   await ready(p)
   }
   await p.goto(host)
   for(const [sel,suffix] of [['.project-card[href="./chongming/"]',''],['#ending .read-more','edges.html'],['.chapter-end [href="convolution.html"]','convolution.html'],['.chapter-end a','edges.html']]){

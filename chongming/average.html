@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<script>
+// The custom domain also serves this page without the final slash.
+// Normalize before resolving relative chapter links, without a second download.
+if(location.pathname==='/chongming')history.replaceState(history.state,'','/chongming/'+location.search+location.hash)
+</script>
 <title>放大照片，胡须去哪儿了？ · 像素 · 重明</title>
 <meta name="description" content="跟着 Chelsea 的一根胡须，动手试试像素、颜色、分辨率和 AI 放大，看看什么时候值得要一张原图。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgY2xhc3M9ImxvZ28iIGFyaWEtaGlkZGVuPSJ0cnVlIiBjb2xvcj0iIzk4M2UzMCIgZmlsbD0iY3VycmVudENvbG9yIj4KICA8c3R5bGU+QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtzdmc6cm9vdHtjb2xvcjojZmZhYjk2fX08L3N0eWxlPgogIDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTAgMTBDOS41IDIxIDIxIDI1IDM0IDIyQzQ4IDE4LjggNTcgMjQuMSA2NCAzNUM1NSAzMS4yIDUzIDM4IDQ2IDQzQzMyIDUzIDIyIDQyIDkgNDhRMTUuNCAzOCAyMyAzMUMxMyAzMSA2IDI1LjUgMCAxMFoKICAgIE0xNy45IDQxUTM4IDE4LjcgNTUgMzAuN0M0MCA0Ny41IDMyLjQgNDMgMTcuOSA0MVoiLz4KICA8cGF0aCBkPSJNMCAyNVE3IDMzLjUgMTcgMzNRNiA0MSAwIDI1WiIvPgogIDxjaXJjbGUgY3g9IjMxLjgiIGN5PSIzNy41IiByPSIzLjgiLz4KICA8Y2lyY2xlIGN4PSI0Mi4xIiBjeT0iMzMuMyIgcj0iMy44Ii8+Cjwvc3ZnPgo="><style>:root{color-scheme:light;--bg:#fffefa;--ink:#20211f;--body:#383b3b;--muted:#666967;--border:#e1e0d9;--pale:#f5f4ee;--shade:#ebeae3;--red:#983e30;--redpale:#f5eae4;--serif:'Noto Serif SC','Songti SC','Noto Serif CJK SC','STSong',SimSun,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}

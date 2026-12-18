@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<script>
+// The custom domain also serves this page without the final slash.
+// Normalize before resolving relative chapter links, without a second download.
+if(location.pathname==='/chongming')history.replaceState(history.state,'','/chongming/'+location.search+location.hash)
+</script>
 <title>放大照片，胡须去哪儿了？ · 像素 · 重明</title>
 <meta name="description" content="跟着 Chelsea 的一根胡须，动手试试像素、颜色、分辨率和 AI 放大，看看什么时候值得要一张原图。">
 <!--icon--><style>/*styles*/</style>

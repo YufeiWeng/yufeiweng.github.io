@@ -6,7 +6,7 @@
 
 用浏览器打开本目录的 `index.html`、`edges.html` 或 `convolution.html`。三章都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
 
-旧入口 `/ai/`、`/ai/index.html`、`/ai/edges.html`、`/ai/plate.html`、`/ai/average.html` 保留在上级目录的 `ai/` 下。页面通过 `location.replace` 转到 `/chongming/` 下对应的阅读页，保留查询参数和小节标记。关闭脚本时会转至对应页面，交互实验需要 JavaScript。
+旧入口 `/ai/`、`/ai/index.html`、`/ai/edges.html`、`/ai/plate.html`、`/ai/average.html` 保留在上级目录的 `ai/` 下。页面通过 `location.replace` 转到 `/chongming/` 下对应的阅读页，保留查询参数和小节标记。关闭脚本时会转至对应页面，交互实验需要 JavaScript。域名也会在 `/chongming` 直接返回首页，脚本会补上末尾的斜线，使相对链接指向正确的章节。
 
 ### 第三章《滤镜与卷积》
 
