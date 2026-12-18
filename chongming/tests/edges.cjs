@@ -149,7 +149,7 @@ async function exercise(b,width){
 }
 async function chapters(b){
  const p=await b.newPage({offline:true,reducedMotion:'reduce',viewport:{width:1060,height:745}})
- const host='https://reader.test/ai/'
+ const host='https://reader.test/chongming/'
  const errors=monitor(p,r=>r.url().startsWith(host)&&r.resourceType()==='document')
  await p.route('**/*',r=>{
   const name=r.request().url().slice(host.length).split('#')[0]

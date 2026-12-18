@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>照片变干净了，胡须呢？ · 滤镜与卷积 · 重明</title>
+<meta name="description" content="推着一个小方框扫过 Chelsea 的胡须，改动九个数字，试出模糊、锐化、描边和浮雕的效果。">
+<!--icon--><style>/*styles*/</style>
+</head>
+<body class="filters">
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">视觉入门</span>
+  <span class="location" id="location">滤镜与卷积</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden><div class="menu-title apart">第三章　滤镜与卷积<small id="menu-count">01 / 08</small></div>
+    <a href="#first">照片里的颗粒</a><a href="#spot">邻居帮个忙</a><a href="#window">推一推小窗</a><a href="#slide">逐格扫过照片</a><a href="#weights">给中间多几份</a><a href="#sharp">把胡须描清楚</a><a href="#lab">自己调滤镜</a><a href="#clue">两个一样的答案</a>
+    <a class="chapter-link" href="edges.html">← 第二章　边缘</a>
+    <a class="chapter-link" href="index.html">第一章　像素</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <section id="first" class="spread opening">
+  <div class="lead">
+   <div class="kicker"><b><span>第三章</span>滤镜与卷积</b><small>用同一套规则，逐格处理照片。</small></div>
+   <h1>照片变干净了，<br>胡须呢？</h1>
+   <p>晚上给 Chelsea 拍照，脸上多了一层颗粒。试试把它们抹平，看看细细的白胡须还能留下几根。</p>
+   <p class="accent">拖动分界线，比一比同一根胡须。</p>
+  </div>
+  <figure class="experiment">
+   <div class="photo" id="noise-view">
+    <canvas width="448" height="288" id="smooth" aria-label="平滑后的 Chelsea"></canvas>
+    <canvas width="448" height="288" id="grain" aria-label="加入模拟噪点的 Chelsea"></canvas>
+    <span id="tag-before" class="flag">加了噪点</span><span id="tag-after" class="flag"></span>
+    <div id="seam" aria-hidden="true"><i><svg viewBox="0 0 30 18"><path d="m10 3-6 6 6 6m10-12 6 6-6 6"/></svg></i></div>
+    <input type="range" id="split" min="0" max="100" value="46" aria-label="左右拖动，对比平滑前后">
+   </div>
+   <div class="slider"><label for="passes">平滑次数</label><input id="passes" type="range" min="0" max="8" value="2"><output id="pass-count" for="passes">2</output></div>
+   <figcaption class="f-row"><span>教学模拟 · 同一张照片</span><button id="intro-play" class="bare">暂停</button><button id="detail" class="bare">放大胡须</button></figcaption>
+  </figure>
+ </section>
+ <section id="spot" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>02</span>平滑</b><small>让相邻像素的明暗更接近。</small></div>
+   <h2>一格突然变亮，<br>能让邻居帮忙吗？</h2>
+   <p>假设这九格原本都是灰度 80。中间一格受噪点影响，跳到了 215。</p>
+   <p class="guide">把中间和周围八格加起来，再除以 9。</p>
+  </div>
+  <div class="experiment panel">
+   <div class="spot-flow">
+    <figure><div id="spot-nine" class="nine"></div><figcaption>原来的九格</figcaption></figure>
+    <div class="flow-mark" aria-hidden="true"><span>取平均</span><i></i></div>
+    <figure><div id="spot-out"></div><figcaption>新的中间格</figcaption></figure>
+   </div>
+   <p class="math" id="spot-eq" aria-live="polite"></p>
+   <div class="slider"><label for="bright">中间格</label><input type="range" id="bright" min="80" max="255" value="215"><output id="bright-val" for="bright">215</output></div>
+   <div class="actions"><button data-bright="80">没有噪点</button><button data-bright="215">加个亮点</button><button id="add-nine">看怎么算</button></div>
+   <p class="caption" id="spot-note"></p>
+  </div>
+ </section>
+ <section id="window">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>03</span>小窗</b><small>围着一格，取出附近的九个数。</small></div>
+    <h2>白胡须也会<br>被抹淡吗？</h2>
+    <p>回到上章的灰度图。黄框圈住 3 × 3 格，中间那格亮，是因为这里真有一根白胡须。</p>
+    <p class="guide">在放大图里拖动黄框，或点一下换位置。</p>
+    <figure class="mini-origin"><canvas width="448" height="288" id="locator" role="img" aria-label="黄框标出放大的区域"></canvas>
+    <div class="targets"><button data-target="hair">白胡须</button><button data-target="eye">猫眼</button><button data-target="coat">脸颊</button></div></figure>
+   </div>
+   <div class="experiment panel" id="window-board">
+    <canvas id="crop" width="720" height="432" role="group" tabindex="0" aria-label="拖动黄框，或用方向键逐格移动"></canvas>
+    <div class="nudge-row"><div id="position"></div><div class="nudges" role="group" aria-label="移动小窗"><button data-step="left" aria-label="左移一格">←</button><button data-step="right" aria-label="右移一格">→</button><button data-step="up" aria-label="上移一格">↑</button><button data-step="down" aria-label="下移一格">↓</button></div></div>
+    <div class="measure">
+     <div id="real-nine" class="nine"></div>
+     <div class="calculation"><small>九格相加，再除以 9</small><p class="math" id="real-eq" aria-live="polite"></p><div class="swatch-change" id="real-change"></div></div>
+    </div>
+   </div>
+  </div>
+  <p class="take">孤立的亮点淡了，真的胡须也淡了。取平均只看数字，分不出它们。</p>
+ </section>
+ <section id="slide" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>04</span>滑动</b><small>小窗每走一格，就写下一个答案。</small></div>
+   <h2>九格算出一格，<br>照片会变小吗？</h2>
+   <p>看左边的黄框。它只往右挪一格，刚用过的两列，下一步还能接着用。</p>
+   <p class="guide">左边始终读原图，答案另写在右边。</p>
+  </div>
+  <div class="experiment panel" id="scan-panel">
+   <div class="film-pair">
+    <figure><canvas width="432" height="336" id="film-in" role="img" aria-label="白胡须局部，小窗逐格移动"></canvas><figcaption>原图 · 黄框取九格</figcaption></figure>
+    <figure><canvas width="432" height="336" id="film-out" role="img" aria-label="新图逐格填入平均值"></canvas><figcaption>新图 · 红框写一格</figcaption></figure>
+   </div>
+   <div id="film-eq" class="math"></div>
+   <div class="slider"><label for="cursor">进度</label><input id="cursor" type="range" min="1" max="35" value="1"><output id="film-count" for="cursor"></output></div>
+   <div class="actions"><button id="backstep">上一格</button><button id="run-film" class="solid">播放</button><button id="nextstep">下一格</button></div>
+   <p class="caption" id="film-note"></p>
+  </div>
+ </section>
+ <section id="weights">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>05</span>卷积核</b><small>一张小表，规定每格要乘几。</small></div>
+    <h2>给中间那格<br>多算几份呢？</h2>
+    <p>还是灰度 163 的那格胡须。让周围八格各算一份，中间多算几份，再按总份数平分。</p>
+    <p class="guide">把中间的 1 调到 8，看看胡须的亮度。</p>
+   </div>
+   <div class="experiment panel">
+    <div class="matrices">
+     <figure><div id="weight-values" class="nine"></div><figcaption>九格的灰度</figcaption></figure>
+     <span class="symbol" aria-hidden="true">×</span>
+     <figure><div id="weight-kernel" class="nine"></div><figcaption>权重 · 每格算几份</figcaption></figure>
+    </div>
+    <div class="slider"><label for="weight">中间算几份</label><input id="weight" type="range" min="1" max="8" value="1"><output id="weight-val" for="weight"></output></div>
+    <p class="caption" id="weight-sum"></p><div class="math" id="weight-eq" aria-live="polite"></div>
+    <div class="compare-strips">
+     <figure><canvas width="360" height="128" id="equal-hair" aria-label="平分九份的白胡须"></canvas><figcaption>平分 · <b>135</b></figcaption></figure>
+     <figure><canvas width="360" height="128" id="weighted-hair" aria-label="调整中间份数后的白胡须"></canvas><figcaption id="weight-caption"></figcaption></figure>
+    </div>
+   </div>
+  </div>
+  <p class="take">把每格的灰度乘上对应的权重，再把九个乘积相加。用同一张小表逐格扫过照片，这就是卷积层最基本的操作。</p>
+ </section>
+ <section id="sharp" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>06</span>锐化</b><small>让边缘两侧的明暗差更大。</small></div>
+   <h2>怎么让胡须<br>更显眼？</h2>
+   <p>用中间那格分别减去上、下、左、右四格。把这四个差加起来，看看胡须在哪里。</p>
+   <p class="guide">先点「找边缘」，再点「做锐化」，把结果加回原图。</p>
+  </div>
+  <div class="experiment">
+   <figure class="sharp-figure"><canvas id="sharp-photo" width="720" height="280" role="img" aria-label="白胡须的灰度特写"></canvas><span class="flag" id="sharp-tag"></span></figure>
+   <div class="actions"><button data-sharp="plain">看原图</button><button data-sharp="edge">找边缘</button><button data-sharp="sharpen">做锐化</button></div>
+   <div class="sharp-rule">
+    <div class="nine" id="cross"></div>
+    <div><small id="sharp-what"></small><div id="sharp-eq" class="math" aria-live="polite"></div><p class="caption" id="sharp-note"></p></div>
+   </div>
+  </div>
+ </section>
+ <section id="lab">
+  <div class="lead">
+   <div class="kicker"><b><span>07</span>滤镜实验室</b><small>改动九个数，看看整张照片怎么变。</small></div>
+   <h2>现在，你来调滤镜。</h2>
+  </div>
+  <div class="lab-layout">
+   <div class="lab-picture">
+    <div class="lab-view"><canvas id="result" width="448" height="288" role="img" aria-label="滤镜效果"></canvas><span class="flag" id="filter-tag"></span><button class="flag" id="peek" aria-pressed="false">对照原图</button></div>
+    <div class="actions" role="group" aria-label="选择滤镜"><button data-preset="blur">模糊</button><button data-preset="sharpen">锐化</button><button data-preset="edge">边缘</button><button data-preset="emboss">浮雕</button></div>
+    <p id="recipe" class="caption" aria-live="polite"></p>
+   </div>
+   <div class="panel controls">
+    <p>点选一格，再调它的权重。</p>
+    <div class="editor">
+     <div class="nine" id="kernel" role="group" aria-label="九个权重"></div>
+     <div>
+      <small id="selected-label"></small>
+      <div class="stepper"><button id="minus" aria-label="权重减一">−</button><output for="number" id="selected-value"></output><button id="plus" aria-label="权重加一">+</button></div>
+      <input id="number" aria-label="调节选中格的权重" type="range" min="-9" max="9" step="1" value="5">
+      <button id="reset-kernel" class="bare">恢复预设</button>
+     </div>
+    </div>
+    <p id="scale-note"></p>
+    <details class="fine"><summary>调整除数和亮度</summary>
+     <div class="slider"><label for="divisor">除以</label><input id="divisor" type="range" min="1" max="81" value="1"><output id="divisor-val" for="divisor"></output></div>
+     <div class="slider"><label for="offset">再加</label><input id="offset" type="range" min="-255" max="255" value="0"><output id="offset-val" for="offset"></output></div>
+     <label><input type="checkbox" id="abs"> 先把负数变成正数</label>
+    </details>
+   </div>
+  </div>
+  <div class="local">
+   <div class="local-tools"><input type="file" id="pick" accept="image/jpeg,image/png,image/webp" hidden><button id="choose">用自己的照片</button><button class="bare" id="clear" hidden>清除，换回 Chelsea</button><button id="save" class="solid">保存效果图</button></div>
+   <small id="lab-status" aria-live="polite">照片只在本页处理，不上传。保存为灰度 PNG。</small>
+   <div id="export" hidden><img id="export-image" alt="可以长按保存的滤镜效果图"><button id="close-export" class="bare">收起保存图</button></div>
+  </div>
+ </section>
+ <section id="clue">
+  <div class="spread">
+   <div class="lead">
+    <div class="kicker"><b><span>08</span>线索</b><small>同一个数字，可能来自不同地方。</small></div>
+    <h2>两个 81，<br>都是胡须吗？</h2>
+    <p>用刚才找边缘的小表，照片里有两处都算出了 81。猜一猜，哪一处是那根白胡须？</p>
+   </div>
+   <div class="experiment">
+    <div class="evidence">
+     <figure><canvas id="a-patch" width="400" height="300" role="img" aria-label="甲，边缘值 81"></canvas><figcaption id="a-label">甲 · 81</figcaption></figure>
+     <figure><canvas id="b-patch" width="400" height="300" role="img" aria-label="乙，边缘值 81"></canvas><figcaption id="b-label">乙 · 81</figcaption></figure>
+    </div>
+    <div class="actions"><button id="reveal" class="solid">拉远看看</button></div>
+    <p id="clue-note" class="caption" aria-live="polite">只看这一个数，能分得清吗？</p>
+   </div>
+  </div>
+  <p class="take">下一章《特征》，我们把几条线索放在一起，看看电脑怎么认出一根胡须。</p>
+ </section>
+ <div class="chapter-end"><a class="read-more" href="edges.html">← 上一章《边缘》</a><a class="read-more" href="#first">回到开头 ↑</a></div>
+</main>
+<footer><details><summary>照片、计算方法和参考资料</summary>
+<p>《Chelsea the cat》由 Stefan van der Walt 拍摄，来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，按 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> 开放。沿用前两章的 448 × 288 裁图。以左上角为 (0, 0)，白胡须取 (102, 227)，脸颊取 (134, 169)。</p>
+<p>开场在原图上加入固定的随机明暗扰动，再按红、绿、蓝分别做 3 × 3 均值滤波。每次都从上一次的结果读取，四舍五入到整数。这是教学模拟。真实手机的夜景降噪和美颜还可能根据位置和内容改变处理方式。</p>
+<p>从第三节起，用 0.299 × 红 + 0.587 × 绿 + 0.114 × 蓝 四舍五入得到灰度。第四节画出原图中的 7 × 5 格，外围一圈是照片里真实的邻居。处理整张照片到最外沿时，缺少的部分沿用最近一格。每次只移一格，输出和输入尺寸相同。</p>
+<p>这里沿用卷积神经网络的常用说法。小表与照片按原方向对齐，逐格相乘再相加，严格地说是互相关。数学定义的卷积还会先把小表转 180°。本章的对称滤镜转过来也一样，浮雕的光照方向则会改变。平均时除以总份数，相当于把每个权重都除以同一个数。其他滤镜可以直接用乘积的和。</p>
+<p>第二章用相邻两格的差找边缘。这章用中间格的四倍减去上、下、左、右的总和。显示边缘图时取绝对值，锐化时把带正负号的差加回原灰度。实验室最后四舍五入，低于 0 显示黑色，高于 255 显示白色。浮雕把平坦处移到灰度 128。</p>
+<p>自选照片限 JPG、PNG、WebP，文件最大 30 MiB。只在当前页面解码，长边最多取 1280 像素，透明部分铺白底。离开页面或清除后恢复 Chelsea。已经保存的作品由你保管。</p>
+<p>交互参考 Victor Powell 的 <a href="https://setosa.io/ev/image-kernels/" target="_blank" rel="noreferrer">Image Kernels</a>。均值与边缘的关系可读爱丁堡大学 <a href="https://homepages.inf.ed.ac.uk/rbf/HIPR2/mean.htm" target="_blank" rel="noreferrer">HIPR2 · Mean Filter</a> 和 <a href="https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html" target="_blank" rel="noreferrer">OpenCV 图像平滑教程</a>。想看互相关、卷积和学习权重的细节，可读<a href="https://github.com/d2l-ai/d2l-zh/blob/master/chapter_convolutional-neural-networks/conv-layer.md" target="_blank" rel="noreferrer">《动手学深度学习》图像卷积</a>。</p>
+</details></footer>
+<script>/*engine*/</script>
+</body></html>

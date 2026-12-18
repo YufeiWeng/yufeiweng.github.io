@@ -17,10 +17,12 @@ function chapter(file,keys,scripts,style=''){
 }
 const text=chapter('index',modes,['means','plate','story'])
 const edges=chapter('edges',['cat-reference'],['edges','edge-art'],'edges.css')
-// These four standalone pages are served directly at /ai/ by the static site.
+const filters=chapter('convolution',['cat-reference'],['filters','filter-lab'],'filters.css')
+// These standalone pages are served directly at /chongming/ by the static site.
 const pages={
  'index.html':text,
  'edges.html':edges,
+ 'convolution.html':filters,
  'plate.html':text.replace('<body>','<body data-start="plate">'),
  'average.html':text.replace('<body>','<body data-start="averages">')
 }
@@ -29,3 +31,4 @@ for(const [name,html] of Object.entries(pages)){
 }
 console.log('Chapter',Buffer.byteLength(text),createHash('sha256').update(text).digest('hex'))
 console.log('Edges',Buffer.byteLength(edges),createHash('sha256').update(edges).digest('hex'))
+console.log('Filters',Buffer.byteLength(filters),createHash('sha256').update(filters).digest('hex'))
