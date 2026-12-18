@@ -41,9 +41,7 @@ function grayMeans(){
  }
 }
 
-function colorMeans(){
- // Use the same 4 × 4 block that contains the whisker in the opening zoom.
- const x=whisker.x-whisker.x%4,y=whisker.y-whisker.y%4
+function colorMeans(x,y){
  const colors=Array.from({length:16},(_,i)=>sample({x:x+i%4,y:y+Math.floor(i/4)}))
  const channels=['红','绿','蓝']
  const sums=channels.map((_,k)=>colors.reduce((n,c)=>n+c[k],0))

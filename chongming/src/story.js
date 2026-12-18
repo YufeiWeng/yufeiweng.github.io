@@ -250,16 +250,16 @@ function prepareGray(){
  }
 }
 // Each layer shows exactly the same crop, controlled by a keyboard-accessible slider.
-function compare(host,detail){
+function compare(host){
  const frame=document.createElement('div')
  frame.className='photo compare'
  frame.innerHTML='<canvas class="right" width="896" height="576"></canvas><canvas class="left" width="896" height="576"></canvas><span class="flag lefttag"></span><span class="flag righttag"></span><div class="divider"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5 M15 7l5 5-5 5"/></svg></span></div><input type="range" min="0" max="100" step="1" value="50">'
  const foot=document.createElement('div')
  foot.className='compare-foot'
- foot.innerHTML='<small>拖动分界线，比较同一处。</small><button class="bare"></button>'
+ foot.innerHTML='<small></small><button class="bare"></button>'
  host.replaceChildren(frame,foot)
  const bar=frame.querySelector('input'),a=frame.querySelector('.lefttag'),b=frame.querySelector('.righttag'),cropBtn=foot.querySelector('button')
- let pair
+ let pair,detail
  function slide(){
    const v=Number(bar.value)
    frame.style.setProperty('--cut',v+'%')
@@ -277,46 +277,67 @@ function compare(host,detail){
    aria(canvas,'label',title)
    write([a,b][i],title)
   }
-  write(cropBtn,detail?'看整张照片':'放大胡须')
+  write(foot.querySelector('small'),detail?'拖动分界线，看白胡须。':'把分界线拖过同一只猫眼。')
+  write(cropBtn,detail?'看整张照片':'看胡须特写')
   aria(bar,'label',a.textContent+'和'+b.textContent+'的左右对照')
   slide()
  }
  bar.oninput=slide
  cropBtn.onclick=()=>{detail=!detail;paint()}
- return (left,right)=>{
-  pair=[left,right];bar.value=50;paint()
+ return (left,right,crop)=>{
+  pair=[left,right];detail=crop;bar.value=50;paint()
  }
 }
 function resolution(){
  const compareHost=$('res-compare')
- const split=compare(compareHost,true)
- split(['cat-linear','小图放大'],['cat-reference','原图'])
+ const split=compare(compareHost)
  const stage=$('res-stage'),image=$('smallcat')
+ $('res-spot').style.left=(whisker.x+.5)/W*100+'%'
+ $('res-spot').style.top=(whisker.y+.5)/H*100+'%'
+ // Use the same spot as the color-averaging experiment. The new 4 × 4
+ // patch comes from the enlarged photo, including the influence of its neighbors.
+ const x=whisker.x-whisker.x%4,y=whisker.y-whisker.y%4
+ const frames={start:['cat-reference','原图'],tiny:['cat-input','小图'],up:['cat-linear','小图放大']}
+ for(const [key,[src]] of Object.entries(frames)){
+  const c=$('patch-'+key).querySelector('canvas').getContext('2d')
+  const scale=W/pics[src].naturalWidth,n=4/scale,side=c.canvas.width
+  c.imageSmoothingEnabled=false
+  c.drawImage(pics[src],x/scale,y/scale,n,n,0,0,side,side)
+  for(let i=1;i<n;i++){
+   const pos=i*side/n-2
+   c.clearRect(pos,0,4,side);c.clearRect(0,pos,side,4)
+  }
+ }
  let cur='start'
  function show(v){
   const previous=cur
   cur=v
   press('res',v)
   stage.hidden=v==='check';compareHost.hidden=v!=='check'
-  if(v==='check')split(['cat-linear','小图放大'],['cat-reference','原图'])
+  for(const key of Object.keys(frames)){
+   $('patch-'+key).classList.toggle('current',v==='check'?key!=='tiny':key===v)
+  }
+  if(v==='check')split(['cat-linear','小图放大'],['cat-reference','原图'],true)
   else{
-   if(v==='up'&&previous!=='tiny'&&!reduced.matches){
+   if(v==='up'&&previous!=='tiny'&&previous!=='up'&&!reduced.matches){
     stage.classList.add('tiny');void image.offsetWidth
    }
-   image.src=media[v==='start'?'cat-reference':v==='tiny'?'cat-input':'cat-linear']
+   const [src,label]=frames[v],pic=pics[src]
+   image.src=media[src]
+   image.alt=label+'，白圈标出照片左下方的白胡须'
    stage.classList.toggle('tiny',v==='tiny')
-   write($('size-label'),v==='start'?'原图 · 448 × 288':v==='tiny'?'小图 · 112 × 72':'小图放大 · 448 × 288')
+   write($('size-label'),label+' · '+pic.naturalWidth+' × '+pic.naturalHeight+' 像素')
   }
   write($('res-text'),{
-   start:'原图每行有 448 个像素，共 288 行。',
-   tiny:'宽和高都缩到原来的 1/4。原来 4 × 4 格的地方，只剩 1 格。',
-   up:'宽和高恢复了。胡须呢？点「对照原图」。',
-   check:'两张图都是 448 × 288。照片缩小时，那根白胡须变淡了。放回原尺寸，它还是很淡。'
+   start:'先点「缩小」减少像素，再点「放大」补出新像素。',
+   tiny:'每个 4 × 4 的方块都合成了 1 格。小图每行只剩 112 格，共 72 行。',
+   up:'又有 448 × 288 格了。新格子的颜色，是用小图里相邻几格的颜色算出来的。',
+   check:'两张图的像素一样多。缩小时变淡的白胡须，放大后还是很淡。'
   }[v])
  }
  connect('res',show);show('start')
  grayMeans()
- colorMeans()
+ colorMeans(x,y)
 }
 function jpeg(){
  // Always encode the original RGB buffer. Never transcode the previous result.
@@ -353,13 +374,13 @@ function jpeg(){
  refresh()
 }
 function ai(){
- const split=compare($('ai-compare'),false)
+ const split=compare($('ai-compare'))
  function change(which){
   const model=['cat-sr','AI 超分']
-  if(which==='verify')split(model,['cat-reference','原图'])
-  else split(['cat-linear','普通放大'],model)
+  if(which==='verify')split(model,['cat-reference','原图'],true)
+  else split(['cat-linear','普通放大'],model,false)
   press('ai',which)
-  write($('aicaption'),which==='verify'?'Swin2SR ×4 真实输出。AI 补出的细节，可能和原图有出入。':'Swin2SR ×4 真实输出，已预先计算。')
+  write($('aicaption'),which==='verify'?'原图里有几根细胡须，AI 没能补出来。它补出的细节也可能和原图不同。':'哪边的猫眼更清楚？再用原图核对，胡须也在原来的位置吗？')
  }
  $('modelinput').src=media['cat-input']
  change('enhance');connect('ai',change)

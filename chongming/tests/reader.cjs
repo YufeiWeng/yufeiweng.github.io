@@ -86,11 +86,36 @@ async function read(browser,width,full=false,normal=false){
  assert.deepEqual(await page.evaluate(()=>[...ctx('desat').getImageData(102,227,1,1).data]),[163,163,163,255])
  await range('#fade',0)
  assert.deepEqual(await page.evaluate(()=>[...ctx('desat').getImageData(102,227,1,1).data]),[191,154,136,255])
+ // Check each swatch against its own image, including the new colors from interpolation.
+ assert.deepEqual(await page.evaluate(()=>{
+  const c=document.createElement('canvas').getContext('2d')
+  return ['start','tiny','up'].map((step,i)=>{
+   const patch=$('patch-'+step).querySelector('canvas')
+   const pixels=patch.getContext('2d')
+   const n=i===1?1:4,scale=patch.width/n
+   c.drawImage(pics[['cat-reference','cat-input','cat-linear'][i]],25*n,56*n,n,n,0,0,n,n)
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const color=pixels.getImageData((x+.5)*scale,(y+.5)*scale,1,1).data
+    if(!c.getImageData(x,y,1,1).data.every((v,k)=>v===color[k]))return false
+   }
+   return true
+  })
+ }),[true,true,true])
+ const current=()=>page.locator('.resize-flow .current').evaluateAll(list=>list.map(el=>el.id))
+ assert.deepEqual(await current(),['patch-start'])
+ await same('#size-label','原图 · 448 × 288 像素')
  await press('[data-res=tiny]')
  await page.waitForFunction(()=>document.querySelector('#smallcat').naturalWidth===112)
+ assert.deepEqual(await current(),['patch-tiny'])
+ await same('#size-label','小图 · 112 × 72 像素')
+ assert(await page.evaluate(()=>$('smallcat').src===$('modelinput').src))
  await press('[data-res=up]')
  await page.waitForFunction(()=>document.querySelector('#smallcat').naturalWidth===448)
+ assert.deepEqual(await current(),['patch-up'])
+ assert(await page.evaluate(()=>$('smallcat').src===media['cat-linear']))
  await press('[data-res=check]')
+ assert.deepEqual(await current(),['patch-start','patch-up'])
+ await same('#res-compare .bare','看整张照片')
  async function drag(host){
   const slider=host+' input'
   const r=await coord(slider)
@@ -102,6 +127,10 @@ async function read(browser,width,full=false,normal=false){
   await press(host+' button')
  }
  await drag('#res-compare')
+ await press('[data-res=start]')
+ assert(await page.isHidden('#res-compare input'))
+ assert(await page.evaluate(()=>$('smallcat').src===media['cat-reference']))
+ await check()
  const tiles=page.locator('#blockstage .tile')
  assert.deepEqual(await page.locator('.quad i').allTextContents(),['0','255','0','255','0','0','255','255'])
  assert.deepEqual(await tiles.allTextContents(),['?','?'])
@@ -114,9 +143,19 @@ async function read(browser,width,full=false,normal=false){
  await press('#jdetail');await press('#jref')
  assert.equal(await text('#jtag'),'参照 · 质量 95')
  await press('#jnow');await same('#jtag','当前 · 质量 9')
+ await same('#ai-compare .lefttag','普通放大')
+ await same('#ai-compare .righttag','AI 超分')
+ await same('#ai-compare .bare','看胡须特写')
  await drag('#ai-compare')
+ await press('#ai-compare .bare')
  await press('[data-ai=verify]')
+ await same('#ai-compare .bare','看整张照片')
+ await same('#ai-compare .lefttag','AI 超分')
  await same('#ai-compare .righttag','原图')
+ assert.equal(await page.inputValue('#ai-compare input'),'50')
+ await check()
+ await press('[data-ai=enhance]')
+ await same('#ai-compare .bare','看胡须特写')
  assert(await page.isHidden('#proof'))
  assert(await page.isHidden('#case-other'))
  assert.match(await page.innerText('#case-note'),/缩小时/)

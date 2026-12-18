@@ -119,9 +119,25 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border:2px solid var(
 #gmark{position:absolute;top:-4px;height:24px;width:5px;border:1px solid var(--bg);background:var(--red);transform:translateX(-50%)}
 #graynumber{color:var(--red)}
 #gray .slider input::-webkit-slider-runnable-track{background:linear-gradient(to right,#db714c,#bea440,#51a08e,#999,#575959)}
+.resize-steps{margin-top:20px;max-width:370px}
+.resize-steps figcaption{font-size:14px;margin-bottom:12px}
+.resize-flow{display:grid;grid-template-columns:1fr .63fr 1fr .63fr 1fr;text-align:center;align-items:start;--patch:clamp(58px,19cqi,72px);font-size:14px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.resize-flow canvas{width:var(--patch);margin:0 auto 9px;border-radius:4px}
+.resize-flow span{height:var(--patch);display:grid;align-content:center;justify-items:center;gap:5px}
+.resize-flow svg{width:90%;fill:none;stroke:currentColor;stroke-width:1.5}
+.resize-flow .current{color:var(--red);font-weight:600}
+.resize-flow .current canvas{outline:2px solid;outline-offset:3px}
+@container(max-width:326px){.resize-flow{font-size:13px}}
+.resize-demo{display:grid;grid-template-columns:minmax(0,1fr)}
+#res-compare:not([hidden]){display:contents}
+#res-compare .compare-foot{grid-row:3}
+#res-text{min-height:3.44em;text-wrap:pretty}
+#res-compare:not([hidden])~#res-text{margin-top:0}
 #res-stage{background:repeating-linear-gradient(0deg,var(--border) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,var(--border) 0 1px,transparent 1px 24px),var(--pale)}
-#smallcat{transition:transform .68s cubic-bezier(.35,0,.12,1)}
-#res-stage.tiny #smallcat{transform:scale(.25)}
+.res-picture{position:relative;width:100%;transition:transform .68s cubic-bezier(.35,0,.12,1)}
+#smallcat{width:100%}
+#res-spot{position:absolute;transform:translate(-50%,-50%);width:5.5%;aspect-ratio:1;border:1.5px solid white;border-radius:50%;box-shadow:0 0 0 1px #16161266}
+#res-stage.tiny .res-picture{transform:scale(.25)}
 #res-stage.tiny #size-label{background:var(--ink);color:var(--bg)}
 .opening .sublead .kicker span{font:italic 21px Georgia,serif}
 .compare{--cut:50%;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -136,7 +152,6 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border:2px solid var(
 .compare-foot{display:flex;justify-content:space-between;align-items:center;margin:2px 0 0;gap:6px}
 .compare-foot .bare{font-size:14px}
 .compare-foot+.actions{margin-top:0}
-#res-compare:not([hidden])+.actions{margin-top:0}
 .blockrow{margin-top:46px;padding-top:39px;border-top:1px solid var(--border)}
 .blockrow .lead p{font-size:16px}
 .block-demo{display:grid;gap:14px;width:min(100%,424px);margin:auto}
@@ -197,7 +212,16 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border:2px solid var(
 .byte-bars output{font-variant-numeric:tabular-nums;text-align:right;width:5.8em}
 #jpeg .photo img{transform-origin:0 0;transition:transform .35s ease}
 #jpeg .photo.detail img{transform:matrix(2.56,0,0,2.56,0,0) translate(-4.4642857%,-59.0277778%)}
+#ai .picked{margin-block:19px;line-height:1.8;font-size:14px}
+#ai .picked img{width:clamp(78px,27cqi,112px)}
+#ai .picked small{font-size:13px}
+#ai .picked strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.enlarge-methods{border-top:1px solid var(--border);padding-top:16px}
+.enlarge-methods p+p{margin-top:10px}
+.enlarge-methods strong{margin-right:.65em;color:var(--red);font-weight:600;white-space:nowrap}
 #ai-compare+.actions{margin-top:0}
+#aicaption{color:var(--body);text-wrap:pretty}
+.model-note{display:block;margin-top:4px;text-align:center;font-size:13px}
 #plate{scroll-margin-top:-13px}
 .case-story{align-items:start}
 .case-story .lead strong{font-weight:600;white-space:nowrap}
@@ -319,6 +343,12 @@ footer p{margin:10px 0;max-width:68em}
  small,figcaption,.caption{font-size:13px}
  .actions{gap:6px;margin-top:12px}
  .graycue,.byte-bars{margin-top:15px;max-width:none}
+ .resize-steps{margin:14px auto 0}
+ .resize-steps figcaption{text-align:center;font-size:13px}
+ #ai .picked{margin-block:12px}
+ .enlarge-methods{padding-top:11px}
+ .enlarge-methods p+p{margin-top:6px}
+ .model-note{font-size:12px}
  .blockrow{margin-top:26px;padding-top:25px}
  .flag{left:9px;top:9px;font-size:12px;padding:3px 8px}
  .compare .righttag{right:9px}
@@ -517,21 +547,31 @@ footer p{margin:10px 0;max-width:68em}
   <div class="spread">
    <div class="lead">
     <div class="kicker"><b><span>05</span>分辨率</b><small>照片的宽和高各有多少个像素。</small></div>
-    <h2>尺寸回来了，<br>胡须呢？</h2>
-    <p>先把照片缩小，再放回原来的尺寸。盯住左下方的白胡须。</p>
+    <h2>小图放大后，<br>胡须还清楚吗？</h2>
+    <p>在相册里用两指缩放，照片的像素数没变。把照片另存成小图，像素就少了。</p>
+    <figure class="resize-steps">
+     <figcaption>看白胡须附近的同一小块</figcaption>
+     <div class="resize-flow">
+      <div id="patch-start"><canvas width="128" height="128" role="img" aria-label="原图里，底下一排比上面几排亮"></canvas>原来 16 格</div>
+      <span>缩小<svg aria-hidden="true" viewBox="0 0 48 14"><path d="M1 7H46L40 1M46 7L40 13"/></svg></span>
+      <div id="patch-tiny"><canvas width="128" height="128" role="img" aria-label="缩小后只剩一格棕色"></canvas>合成 1 格</div>
+      <span>放大<svg aria-hidden="true" viewBox="0 0 48 14"><path d="M1 7H46L40 1M46 7L40 13"/></svg></span>
+      <div id="patch-up"><canvas width="128" height="128" role="img" aria-label="放大后有了十六格，原来那排亮格已经很难分辨"></canvas>算出 16 格</div>
+     </div>
+    </figure>
    </div>
-   <div class="experiment">
-    <div id="res-stage" class="photo scaled"><img id="smallcat" width="448" height="288" alt="缩小照片，再从小图放回原尺寸"><span class="flag" id="size-label"></span></div>
+   <div class="experiment resize-demo">
+    <div id="res-stage" class="photo"><div class="res-picture"><img id="smallcat" width="448" height="288" alt="Chelsea 的照片"><i id="res-spot" aria-hidden="true"></i></div><span class="flag" id="size-label"></span></div>
     <div id="res-compare" hidden></div>
-    <div class="actions"><button data-res="tiny">① 缩小</button><button data-res="up">② 放回原尺寸</button><button data-res="check">③ 对照原图</button></div>
-    <p class="caption" id="res-text" aria-live="polite"></p>
+    <div class="actions" role="group" aria-label="改变照片的像素数，再和原图比较"><button data-res="start">原图</button><button data-res="tiny">① 缩小</button><button data-res="up">② 放大</button><button data-res="check">③ 对照</button></div>
+    <p class="caption" id="res-text" aria-live="polite" aria-atomic="true"></p>
    </div>
   </div>
   <div id="averages">
    <div class="spread blockrow" id="blocks">
     <div class="lead">
      <h3>缩成一格，还分得清横竖吗？</h3>
-     <p>黑色是 0，白色是 255。把每组的 4 个数加起来，再除以 4，就是这组的平均值。</p>
+     <p>合成一格，该用什么颜色？先拿 4 格试试。黑是 0，白是 255。把 4 个数加起来再除以 4，就是平均值。</p>
     </div>
     <div class="experiment">
      <div class="block-demo" id="blockstage" role="group" aria-label="竖条和横条的灰度平均值"></div>
@@ -581,15 +621,20 @@ footer p{margin:10px 0;max-width:68em}
  <section id="ai">
   <div class="spread">
    <div class="lead">
-    <div class="kicker"><b><span>07</span>AI 超分辨率</b><small>放大图片时，推测并补上细节。</small></div>
-    <h2>胡须又回来了？</h2>
-    <p>猫眼清楚了。再用原图核对一下，胡须的位置也对吗？</p>
-    <div class="picked"><img id="modelinput" width="112" height="72" alt="输入给模型的小图"><div><small>模型只看到了这张图</small><br><strong>112 × 72 像素</strong></div></div>
+    <div class="kicker"><b><span>07</span>AI 超分辨率</b><small>用 AI 放大图片，推测缺失的细节。</small></div>
+    <h2>AI 能补回白胡须吗？</h2>
+    <p>放大那张小图时，新格子该填什么颜色？</p>
+    <div class="picked"><img id="modelinput" width="112" height="72" alt="两种方法用的同一张 Chelsea 小图"><div><small>同一张小图，宽和高各放大 4 倍</small><br><strong>112 × 72 → 448 × 288 像素</strong></div></div>
+    <div class="enlarge-methods">
+     <p><strong>普通放大</strong>用附近几格的颜色算出新颜色。离新格子越近，影响越大。</p>
+     <p><strong>AI 超分</strong>从大量图片中学到线条和纹理的规律，再根据小图推测胡须的位置和粗细。</p>
+    </div>
    </div>
    <div class="experiment">
     <div id="ai-compare"></div>
-    <div class="actions"><button data-ai="enhance">普通放大与 AI</button><button data-ai="verify">用原图核对</button></div>
-    <p class="caption" id="aicaption">Swin2SR ×4 真实输出，已预先计算。</p>
+    <div class="actions"><button data-ai="enhance">普通放大与 AI</button><button data-ai="verify">用原图核对胡须</button></div>
+    <p class="caption" id="aicaption" aria-live="polite"></p>
+    <small class="model-note">Swin2SR ×4 真实输出，已预先计算。</small>
    </div>
   </div>
   <div id="plate" class="blockrow" role="group" aria-labelledby="plate-question">
@@ -855,9 +900,7 @@ function grayMeans(){
  }
 }
 
-function colorMeans(){
- // Use the same 4 × 4 block that contains the whisker in the opening zoom.
- const x=whisker.x-whisker.x%4,y=whisker.y-whisker.y%4
+function colorMeans(x,y){
  const colors=Array.from({length:16},(_,i)=>sample({x:x+i%4,y:y+Math.floor(i/4)}))
  const channels=['红','绿','蓝']
  const sums=channels.map((_,k)=>colors.reduce((n,c)=>n+c[k],0))
@@ -1587,16 +1630,16 @@ function prepareGray(){
  }
 }
 // Each layer shows exactly the same crop, controlled by a keyboard-accessible slider.
-function compare(host,detail){
+function compare(host){
  const frame=document.createElement('div')
  frame.className='photo compare'
  frame.innerHTML='<canvas class="right" width="896" height="576"></canvas><canvas class="left" width="896" height="576"></canvas><span class="flag lefttag"></span><span class="flag righttag"></span><div class="divider"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5 M15 7l5 5-5 5"/></svg></span></div><input type="range" min="0" max="100" step="1" value="50">'
  const foot=document.createElement('div')
  foot.className='compare-foot'
- foot.innerHTML='<small>拖动分界线，比较同一处。</small><button class="bare"></button>'
+ foot.innerHTML='<small></small><button class="bare"></button>'
  host.replaceChildren(frame,foot)
  const bar=frame.querySelector('input'),a=frame.querySelector('.lefttag'),b=frame.querySelector('.righttag'),cropBtn=foot.querySelector('button')
- let pair
+ let pair,detail
  function slide(){
    const v=Number(bar.value)
    frame.style.setProperty('--cut',v+'%')
@@ -1614,46 +1657,67 @@ function compare(host,detail){
    aria(canvas,'label',title)
    write([a,b][i],title)
   }
-  write(cropBtn,detail?'看整张照片':'放大胡须')
+  write(foot.querySelector('small'),detail?'拖动分界线，看白胡须。':'把分界线拖过同一只猫眼。')
+  write(cropBtn,detail?'看整张照片':'看胡须特写')
   aria(bar,'label',a.textContent+'和'+b.textContent+'的左右对照')
   slide()
  }
  bar.oninput=slide
  cropBtn.onclick=()=>{detail=!detail;paint()}
- return (left,right)=>{
-  pair=[left,right];bar.value=50;paint()
+ return (left,right,crop)=>{
+  pair=[left,right];detail=crop;bar.value=50;paint()
  }
 }
 function resolution(){
  const compareHost=$('res-compare')
- const split=compare(compareHost,true)
- split(['cat-linear','小图放大'],['cat-reference','原图'])
+ const split=compare(compareHost)
  const stage=$('res-stage'),image=$('smallcat')
+ $('res-spot').style.left=(whisker.x+.5)/W*100+'%'
+ $('res-spot').style.top=(whisker.y+.5)/H*100+'%'
+ // Use the same spot as the color-averaging experiment. The new 4 × 4
+ // patch comes from the enlarged photo, including the influence of its neighbors.
+ const x=whisker.x-whisker.x%4,y=whisker.y-whisker.y%4
+ const frames={start:['cat-reference','原图'],tiny:['cat-input','小图'],up:['cat-linear','小图放大']}
+ for(const [key,[src]] of Object.entries(frames)){
+  const c=$('patch-'+key).querySelector('canvas').getContext('2d')
+  const scale=W/pics[src].naturalWidth,n=4/scale,side=c.canvas.width
+  c.imageSmoothingEnabled=false
+  c.drawImage(pics[src],x/scale,y/scale,n,n,0,0,side,side)
+  for(let i=1;i<n;i++){
+   const pos=i*side/n-2
+   c.clearRect(pos,0,4,side);c.clearRect(0,pos,side,4)
+  }
+ }
  let cur='start'
  function show(v){
   const previous=cur
   cur=v
   press('res',v)
   stage.hidden=v==='check';compareHost.hidden=v!=='check'
-  if(v==='check')split(['cat-linear','小图放大'],['cat-reference','原图'])
+  for(const key of Object.keys(frames)){
+   $('patch-'+key).classList.toggle('current',v==='check'?key!=='tiny':key===v)
+  }
+  if(v==='check')split(['cat-linear','小图放大'],['cat-reference','原图'],true)
   else{
-   if(v==='up'&&previous!=='tiny'&&!reduced.matches){
+   if(v==='up'&&previous!=='tiny'&&previous!=='up'&&!reduced.matches){
     stage.classList.add('tiny');void image.offsetWidth
    }
-   image.src=media[v==='start'?'cat-reference':v==='tiny'?'cat-input':'cat-linear']
+   const [src,label]=frames[v],pic=pics[src]
+   image.src=media[src]
+   image.alt=label+'，白圈标出照片左下方的白胡须'
    stage.classList.toggle('tiny',v==='tiny')
-   write($('size-label'),v==='start'?'原图 · 448 × 288':v==='tiny'?'小图 · 112 × 72':'小图放大 · 448 × 288')
+   write($('size-label'),label+' · '+pic.naturalWidth+' × '+pic.naturalHeight+' 像素')
   }
   write($('res-text'),{
-   start:'原图每行有 448 个像素，共 288 行。',
-   tiny:'宽和高都缩到原来的 1/4。原来 4 × 4 格的地方，只剩 1 格。',
-   up:'宽和高恢复了。胡须呢？点「对照原图」。',
-   check:'两张图都是 448 × 288。照片缩小时，那根白胡须变淡了。放回原尺寸，它还是很淡。'
+   start:'先点「缩小」减少像素，再点「放大」补出新像素。',
+   tiny:'每个 4 × 4 的方块都合成了 1 格。小图每行只剩 112 格，共 72 行。',
+   up:'又有 448 × 288 格了。新格子的颜色，是用小图里相邻几格的颜色算出来的。',
+   check:'两张图的像素一样多。缩小时变淡的白胡须，放大后还是很淡。'
   }[v])
  }
  connect('res',show);show('start')
  grayMeans()
- colorMeans()
+ colorMeans(x,y)
 }
 function jpeg(){
  // Always encode the original RGB buffer. Never transcode the previous result.
@@ -1690,13 +1754,13 @@ function jpeg(){
  refresh()
 }
 function ai(){
- const split=compare($('ai-compare'),false)
+ const split=compare($('ai-compare'))
  function change(which){
   const model=['cat-sr','AI 超分']
-  if(which==='verify')split(model,['cat-reference','原图'])
-  else split(['cat-linear','普通放大'],model)
+  if(which==='verify')split(model,['cat-reference','原图'],true)
+  else split(['cat-linear','普通放大'],model,false)
   press('ai',which)
-  write($('aicaption'),which==='verify'?'Swin2SR ×4 真实输出。AI 补出的细节，可能和原图有出入。':'Swin2SR ×4 真实输出，已预先计算。')
+  write($('aicaption'),which==='verify'?'原图里有几根细胡须，AI 没能补出来。它补出的细节也可能和原图不同。':'哪边的猫眼更清楚？再用原图核对，胡须也在原来的位置吗？')
  }
  $('modelinput').src=media['cat-input']
  change('enhance');connect('ai',change)

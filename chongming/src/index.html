@@ -102,21 +102,31 @@ if(location.pathname==='/chongming')history.replaceState(history.state,'','/chon
   <div class="spread">
    <div class="lead">
     <div class="kicker"><b><span>05</span>分辨率</b><small>照片的宽和高各有多少个像素。</small></div>
-    <h2>尺寸回来了，<br>胡须呢？</h2>
-    <p>先把照片缩小，再放回原来的尺寸。盯住左下方的白胡须。</p>
+    <h2>小图放大后，<br>胡须还清楚吗？</h2>
+    <p>在相册里用两指缩放，照片的像素数没变。把照片另存成小图，像素就少了。</p>
+    <figure class="resize-steps">
+     <figcaption>看白胡须附近的同一小块</figcaption>
+     <div class="resize-flow">
+      <div id="patch-start"><canvas width="128" height="128" role="img" aria-label="原图里，底下一排比上面几排亮"></canvas>原来 16 格</div>
+      <span>缩小<svg aria-hidden="true" viewBox="0 0 48 14"><path d="M1 7H46L40 1M46 7L40 13"/></svg></span>
+      <div id="patch-tiny"><canvas width="128" height="128" role="img" aria-label="缩小后只剩一格棕色"></canvas>合成 1 格</div>
+      <span>放大<svg aria-hidden="true" viewBox="0 0 48 14"><path d="M1 7H46L40 1M46 7L40 13"/></svg></span>
+      <div id="patch-up"><canvas width="128" height="128" role="img" aria-label="放大后有了十六格，原来那排亮格已经很难分辨"></canvas>算出 16 格</div>
+     </div>
+    </figure>
    </div>
-   <div class="experiment">
-    <div id="res-stage" class="photo scaled"><img id="smallcat" width="448" height="288" alt="缩小照片，再从小图放回原尺寸"><span class="flag" id="size-label"></span></div>
+   <div class="experiment resize-demo">
+    <div id="res-stage" class="photo"><div class="res-picture"><img id="smallcat" width="448" height="288" alt="Chelsea 的照片"><i id="res-spot" aria-hidden="true"></i></div><span class="flag" id="size-label"></span></div>
     <div id="res-compare" hidden></div>
-    <div class="actions"><button data-res="tiny">① 缩小</button><button data-res="up">② 放回原尺寸</button><button data-res="check">③ 对照原图</button></div>
-    <p class="caption" id="res-text" aria-live="polite"></p>
+    <div class="actions" role="group" aria-label="改变照片的像素数，再和原图比较"><button data-res="start">原图</button><button data-res="tiny">① 缩小</button><button data-res="up">② 放大</button><button data-res="check">③ 对照</button></div>
+    <p class="caption" id="res-text" aria-live="polite" aria-atomic="true"></p>
    </div>
   </div>
   <div id="averages">
    <div class="spread blockrow" id="blocks">
     <div class="lead">
      <h3>缩成一格，还分得清横竖吗？</h3>
-     <p>黑色是 0，白色是 255。把每组的 4 个数加起来，再除以 4，就是这组的平均值。</p>
+     <p>合成一格，该用什么颜色？先拿 4 格试试。黑是 0，白是 255。把 4 个数加起来再除以 4，就是平均值。</p>
     </div>
     <div class="experiment">
      <div class="block-demo" id="blockstage" role="group" aria-label="竖条和横条的灰度平均值"></div>
@@ -166,15 +176,20 @@ if(location.pathname==='/chongming')history.replaceState(history.state,'','/chon
  <section id="ai">
   <div class="spread">
    <div class="lead">
-    <div class="kicker"><b><span>07</span>AI 超分辨率</b><small>放大图片时，推测并补上细节。</small></div>
-    <h2>胡须又回来了？</h2>
-    <p>猫眼清楚了。再用原图核对一下，胡须的位置也对吗？</p>
-    <div class="picked"><img id="modelinput" width="112" height="72" alt="输入给模型的小图"><div><small>模型只看到了这张图</small><br><strong>112 × 72 像素</strong></div></div>
+    <div class="kicker"><b><span>07</span>AI 超分辨率</b><small>用 AI 放大图片，推测缺失的细节。</small></div>
+    <h2>AI 能补回白胡须吗？</h2>
+    <p>放大那张小图时，新格子该填什么颜色？</p>
+    <div class="picked"><img id="modelinput" width="112" height="72" alt="两种方法用的同一张 Chelsea 小图"><div><small>同一张小图，宽和高各放大 4 倍</small><br><strong>112 × 72 → 448 × 288 像素</strong></div></div>
+    <div class="enlarge-methods">
+     <p><strong>普通放大</strong>用附近几格的颜色算出新颜色。离新格子越近，影响越大。</p>
+     <p><strong>AI 超分</strong>从大量图片中学到线条和纹理的规律，再根据小图推测胡须的位置和粗细。</p>
+    </div>
    </div>
    <div class="experiment">
     <div id="ai-compare"></div>
-    <div class="actions"><button data-ai="enhance">普通放大与 AI</button><button data-ai="verify">用原图核对</button></div>
-    <p class="caption" id="aicaption">Swin2SR ×4 真实输出，已预先计算。</p>
+    <div class="actions"><button data-ai="enhance">普通放大与 AI</button><button data-ai="verify">用原图核对胡须</button></div>
+    <p class="caption" id="aicaption" aria-live="polite"></p>
+    <small class="model-note">Swin2SR ×4 真实输出，已预先计算。</small>
    </div>
   </div>
   <div id="plate" class="blockrow" role="group" aria-labelledby="plate-question">
