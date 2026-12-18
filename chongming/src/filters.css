@@ -29,17 +29,15 @@
 .spot-flow,.matrices,.measure,.sharp-rule,.editor{display:grid;align-items:center;gap:20px}
 .spot-flow,.matrices{margin:0 auto;max-width:404px;gap:14px;text-align:center}
 .spot-flow{grid-template-columns:1fr .63fr .61fr}
-.spot-flow figcaption,.matrices figcaption,.film-pair figcaption,.evidence figcaption,.compare-strips figcaption{margin-top:7px;text-align:center}
+.spot-flow figcaption,.matrices figcaption,.film-pair figcaption,.evidence figcaption{margin-top:7px;text-align:center}
 #spot-out{aspect-ratio:1;font-size:25px;font-weight:500}
 #spot-out.pending{opacity:.25}
 .flow-mark{font-size:14px;color:var(--muted);margin-bottom:34px}
 .flow-mark i{display:block;background:var(--muted);height:1px;position:relative;margin:8px 0}
 .flow-mark i:after{content:'';position:absolute;right:1px;top:-5px;width:10px;height:10px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
-#crop,#locator,#sharp-photo,.evidence canvas,.compare-strips canvas,.lab-view{width:100%;border-radius:7px}
+#crop,#sharp-photo,.evidence canvas,.lab-view{width:100%;border-radius:7px}
 #crop{cursor:crosshair;touch-action:none;user-select:none}
 #crop:active{cursor:grabbing}
-.mini-origin{display:grid;grid-template-columns:1fr 102px;gap:16px;align-items:center;margin-top:20px;max-width:340px}
-.targets{display:grid;gap:6px}
 .nudge-row{margin:7px 0 15px;justify-content:space-between;color:var(--muted);font-size:14px}
 .nudges{display:flex;gap:5px}
 .nudges button{color:var(--ink);font:20px/1 Arial,sans-serif;width:44px;padding:0}
@@ -47,7 +45,7 @@
 .calculation .math,.sharp-rule .math,#weight-eq{margin-top:5px}
 .swatch-change{display:flex;gap:10px;justify-content:center;align-items:center;color:var(--muted);font-size:18px;margin-top:12px}
 .swatch-change span{width:54px;aspect-ratio:1;font-size:17px}
-.film-pair,.evidence,.compare-strips{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.film-pair,.evidence{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .film-pair canvas{width:100%;border-radius:4px}
 #film-count{min-width:64px}
 #film-note{min-height:3.44em}
@@ -56,8 +54,6 @@
 #weight-kernel span{background:var(--jade-pale);color:var(--jade)}
 #weight-kernel span.focus-cell{color:#fff}
 #weight-sum{margin-top:4px}
-.compare-strips{margin-top:16px}
-.compare-strips b,#weight-caption{color:var(--ink);font-weight:500}
 .sharp-figure{position:relative}
 .sharp-rule{grid-template-columns:36% minmax(0,1fr);margin-top:21px;text-align:center}
 #cross .unused{color:var(--muted);background:var(--pale);opacity:.7}
@@ -107,8 +103,6 @@
  .nine span,.swatch-change span{font-size:15px}
  .math{font-size:18px}
  #sharp-eq{font-size:16px}
- .mini-origin{gap:10px;grid-template-columns:1fr 80px}
- .targets button{padding:5px}
 }
 @media(max-width:780px){
  .filters .guide{margin-top:6px}
@@ -121,9 +115,6 @@
  .spot-flow,.matrices{gap:9px}
  .flow-mark{font-size:13px}
  #spot-out{font-size:22px}
- .mini-origin{margin-top:13px;grid-template-columns:34% 1fr;max-width:none}
- .targets{display:flex;gap:5px}
- .targets button{flex:1;font-size:13px;padding:2px}
  .nudge-row{margin:5px 0 9px;font-size:13px;gap:4px}
  .nudges{gap:4px}
  .nudges button{width:40px}
@@ -131,7 +122,7 @@
  .calculation small{font-size:12px}
  .swatch-change{gap:6px;margin-top:8px}
  .swatch-change span{width:41px;font-size:14px}
- .film-pair,.evidence,.compare-strips{gap:8px}
+ .film-pair,.evidence{gap:8px}
  #film-count{font-size:15px;min-width:58px}
  #weight-eq{font-size:17px}
  .sharp-rule{grid-template-columns:37% 1fr;gap:10px;margin-top:14px}
@@ -171,4 +162,116 @@
  #lab .controls{padding:11px 10px}
  .targets button,.read-more{font-size:12px}
  #kernel button{font-size:16px}
+}
+
+/* A full-frame reference and two views of exactly the same patch. */
+.photo-study{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(30px,6vw,76px);align-items:center}
+.photo-study .lead{align-self:end}
+.photo-study .lead p{max-width:none}
+.photo-study .experiment{grid-area:1/2/3/3}
+.targets{display:flex;gap:7px;margin:16px 0 0}
+.targets button{flex:1;padding:6px 4px}
+.field-view{align-self:start;margin-top:16px;min-width:0}
+.field-photo,.sweep-plane{position:relative}
+.field-photo canvas,.sweep-plane canvas{width:100%;border-radius:8px;cursor:crosshair;touch-action:none;user-select:none}
+.field-photo canvas:active,.sweep-plane canvas:active{cursor:grabbing}
+.field-box{position:absolute;border:1.5px solid var(--yellow);box-shadow:0 0 0 1px #251b09,0 1px 5px #241c0a50;pointer-events:none}
+.field-photo .flag{top:11px;left:11px}
+.field-photo .field-diff{pointer-events:auto;right:11px;left:auto;background:var(--bg);color:var(--ink);min-height:37px;border-color:var(--border)}
+.field-diff[aria-pressed=true]{background:var(--yellow);color:#332109;border-color:transparent}
+.flags-low .field-photo .flag{top:auto;bottom:11px}
+.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.patch{line-height:1.45;display:block;min-width:0;padding:0;overflow:hidden;background:var(--pale);border:1px solid transparent;color:var(--body)}
+.patch canvas{width:100%}
+.patch span{display:block;padding:6px 2px;font-size:14px}
+.patch[aria-pressed=true]{background:var(--redpale);border-color:var(--red);color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.field-view figcaption{text-align:center;font-size:13px;margin-top:9px}
+.board-title{color:var(--ink);font-weight:600;font-size:17px}
+#window-board>.caption{margin:3px 0 15px;text-align:left}
+#weight-board>.apart{margin:0 auto 15px;max-width:404px}
+#weight-board .matrices{gap:10px}
+#weight-home{font-size:14px}
+#weight-sum{margin-top:17px}
+#weight-effect{color:var(--jade)}
+#weight-eq{text-wrap:balance}
+
+/* A 1:1 raster scan with linked input and output cursors. */
+#sweep{max-width:908px;margin:clamp(38px,5vw,60px) auto 0;padding-top:clamp(36px,4vw,54px);border-top:1px solid var(--border);text-align:center}
+#sweep h3{font-size:clamp(23px,2.25vw,28px);margin:0 auto 9px}
+.sweep-intro{max-width:40em;margin:auto;text-wrap:pretty}
+.sweep-modes{max-width:385px;margin:18px auto}
+.sweep-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sweep-pair figcaption{margin-bottom:8px}
+.sweep-plane{--mark:var(--yellow);isolation:isolate;border-radius:8px}
+.sweep-plane canvas{background:var(--pale)}
+.sweep-pair figure+figure .sweep-plane{--mark:#ef593c}
+#sweep-out{background-color:var(--pale);background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:9px 9px}
+.sweep-row,.sweep-point{pointer-events:none;position:absolute;top:var(--scan-y);transform:translateY(-50%)}
+.sweep-row{left:0;width:100%;height:1px;background:var(--mark);box-shadow:0 0 2px #131410ab;opacity:.75}
+.sweep-point{left:clamp(1px,var(--scan-x),calc(100% - 1px));width:clamp(15px,2vw,21px);aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid var(--mark);box-shadow:0 0 0 1px #171616c9,inset 0 0 0 1px #17161685}
+.sweep-pair figure:first-child .sweep-point{background:linear-gradient(to right,transparent 30%,var(--yellow) 30% 37%,transparent 37% 63%,var(--yellow) 63% 70%,transparent 70%),linear-gradient(transparent 30%,var(--yellow) 30% 37%,transparent 37% 63%,var(--yellow) 63% 70%,transparent 70%)}
+.sweep-pair figure+figure .sweep-point{width:11px;border:2px solid #fff;border-radius:50%;background:var(--mark);box-shadow:0 0 0 1px #16140e}
+#sweep.by-row .sweep-point,#sweep.complete .sweep-plane i{display:none}
+#sweep.by-row .sweep-row{height:2px;opacity:1}
+.sweep-tools{max-width:514px;margin:14px auto 0}
+#sweep-percent{min-width:54px}
+.sweep-position{font-size:14px;gap:16px;color:var(--muted);margin:4px 0}
+#sweep-where{margin-right:auto}
+.sweep-inspect{background:var(--pale);padding:18px;border-radius:10px}
+.sweep-sum{display:grid;grid-template-columns:1fr .24fr 1fr .24fr .55fr;gap:9px;align-items:center;max-width:400px;margin:auto}
+.sweep-sum>span{font:23px Georgia,serif;color:var(--muted)}
+.sweep-sum .nine span{font-size:15px}
+#sweep-kernel span{color:var(--jade);background:var(--jade-pale)}
+#sweep-kernel .negative{color:var(--red);background:var(--redpale)}
+#sweep-kernel .zero{color:var(--muted);background:var(--bg)}
+#sweep-value{font-size:19px;font-weight:500;display:grid;place-items:center;aspect-ratio:1;border-radius:5px}
+#sweep-note{margin-top:4px}
+#sweep.moving #sweep-nine span,#sweep.moving #sweep-value{color:transparent!important;transition:background-color .16s linear}
+#sweep.moving #sweep-value{box-shadow:inset 0 0 0 2px #ef593c}
+@media(max-width:980px){
+ .photo-study{column-gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr)}
+ .field-pair{gap:8px}
+ .patch span{font-size:13px}
+ #weight-board .matrices{gap:6px}
+}
+@media(max-width:780px){
+ .photo-study{grid-template-columns:minmax(0,1fr)}
+ .photo-study .experiment{grid-area:auto;margin-top:17px}
+ .targets{margin-top:12px}
+ .field-view{margin-top:12px}
+ .field-view figcaption{font-size:13px}
+ .field-photo .flag{left:9px;top:9px}
+ .field-photo .field-diff{right:9px;left:auto}
+ .flags-low .field-photo .flag{top:auto;bottom:9px}
+ .field-pair{margin-top:9px}
+ .field-box{border-width:1px}
+ #window-board>.caption{margin:2px 0 12px}
+ #weight-board>.apart{margin-bottom:9px}
+ #sweep{padding-top:28px;margin-top:30px}
+ #sweep h3,.sweep-intro{text-align:left}
+ .sweep-intro{font-size:15px}
+ .sweep-modes{margin:13px 0;max-width:none}
+ .sweep-pair{gap:16px}
+ .sweep-pair figcaption{font-size:13px;margin-bottom:6px}
+ .sweep-tools{margin-top:6px}
+ .sweep-position,.sweep-position button{font-size:13px}
+ .sweep-position{gap:10px}
+ .sweep-sum{gap:6px;grid-template-columns:1fr .17fr 1fr .17fr .5fr}
+ .sweep-sum .nine span{font-size:13px}
+ .sweep-inspect{padding:14px 12px}
+ #sweep-eq{margin-top:10px}
+ #sweep-value{font-size:16px}
+ #sweep-percent{min-width:47px;font-size:15px}
+}
+@media(max-width:375px){
+ .targets{gap:5px}
+ .board-title{font-size:15px}
+ .patch span,.field-view figcaption{font-size:12px}
+ .sweep-sum{gap:4px}
+ .sweep-sum>span{font-size:17px}
+ .sweep-position,.sweep-position button{font-size:12px}
+ .sweep-position{gap:5px}
+ .sweep-inspect{padding:12px 9px}
+ .sweep-sum .nine span{font-size:12px}
+ .sweep-sum .focus-cell{box-shadow:inset 0 0 0 1px #443115,inset 0 0 0 3px var(--yellow)}
 }

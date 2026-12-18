@@ -54,6 +54,8 @@ async function routes(browser){
   for(const [sel,suffix] of [['.project-card[href="./chongming/"]',''],['#ending .read-more','edges.html'],['.chapter-end [href="convolution.html"]','convolution.html'],['.chapter-end a','edges.html']]){
    await p.tap(sel);await p.waitForURL(host+'chongming/'+suffix);await ready(p)
   }
+  await p.goto(host+'chongming/convolution.html#sweep');await ready(p)
+  await p.waitForFunction(()=>Math.abs(document.querySelector('#sweep').getBoundingClientRect().top-74)<3)
   await p.goto(host+'chongming/convolution.html?from=moment#lab');await ready(p)
   await p.waitForFunction(()=>document.querySelector('#menu-count').textContent==='07 / 08')
   await p.setInputFiles('#pick',fixture);await p.waitForFunction(()=>document.querySelector('#result').width===288)
@@ -93,6 +95,8 @@ async function gestures(browser){
   await p.tap('#add-nine')
   await p.waitForFunction(()=>$('spot-note').textContent.includes('第 2 格'))
   await p.tap('#add-nine');assert.equal(await p.textContent('#add-nine'),'继续')
+  await swipe('#locator')
+  assert.match(await p.getAttribute('#locator','aria-label'),/第 359 列/)
   await swipe('#crop');assert.match(await p.textContent('#position'),/第 1[23] 列/)
   await p.locator('#scan-panel').scrollIntoViewIfNeeded()
   await p.tap('#run-film');await p.waitForFunction(()=>+$('cursor').value>1)
@@ -100,7 +104,25 @@ async function gestures(browser){
   const cursor=await p.inputValue('#cursor')
   await p.waitForTimeout(500);assert.equal(await p.inputValue('#cursor'),cursor)
   await p.tap('#run-film')
+  await swipe('#weight-photo')
+  assert.match(await p.textContent('#weight-point'),/第 359 列/)
+  await p.locator('#sweep').scrollIntoViewIfNeeded()
+  await p.tap('#sweep-play')
+  await p.waitForFunction(()=>+$('sweep-progress').value<448&&+$('sweep-progress').value>5)
+  await p.tap('#sweep-play')
+  const frozen=await p.inputValue('#sweep-progress')
+  await p.waitForTimeout(180)
+  assert.equal(await p.inputValue('#sweep-progress'),frozen)
+  await p.tap('#sweep-play')
+  await p.waitForFunction(v=>+$('sweep-progress').value>v,+frozen)
+  await swipe('#sweep-out')
+  assert.equal(await p.textContent('#sweep-play'),'继续')
+  assert.match(await p.textContent('#sweep-where'),/第 359 列/)
+  await swipe('#sweep-progress')
+  assert(+await p.inputValue('#sweep-progress')>96000)
+  await p.tap('#sweep-play')
   await p.locator('#kernel').scrollIntoViewIfNeeded()
+  await p.waitForFunction(()=>$('sweep-play').textContent==='继续')
   await p.waitForFunction(()=>$('run-film').textContent==='继续')
   await swipe('#number');await p.waitForFunction(()=>$('filter-tag').textContent==='自定义')
   await p.tap('#reveal');await p.waitForFunction(()=>$('b-label').textContent.includes('白胡须'))
@@ -109,9 +131,10 @@ async function gestures(browser){
  }finally{await p.close()}
 }
 // Compute the expected response from the unfiltered image, including every border.
-async function verifyFilter(p,key){
- const result=await p.evaluate(key=>{
-  const canvas=document.querySelector('#result'),w=canvas.width,h=canvas.height
+async function verifyFilter(p,key,id='result',parts=1){
+ const result=await p.evaluate(({key,id,parts})=>{
+  const canvas=document.getElementById(id),w=canvas.width,h=canvas.height
+  const count=id==='sweep-out'?+document.querySelector('#sweep-progress').value:w*h
   const original=document.createElement('canvas');original.width=w;original.height=h
   const c=original.getContext('2d')
   c.drawImage(source,0,0)
@@ -122,19 +145,23 @@ async function verifyFilter(p,key){
    return Math.round(.299*raw[i]+.587*raw[i+1]+.114*raw[i+2])
   }
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   if(y*w+x>=count){
+    if(out[4*(y*w+x)+3]!==0)return {x,y,reason:'unprocessed pixel already visible'}
+    continue
+   }
    const middle=sample(x,y),t=sample(x,y-1),b=sample(x,y+1),l=sample(x-1,y),r=sample(x+1,y)
    const difference=(middle-t)+(middle-b)+(middle-l)+(middle-r)
    let v=middle
    if(key==='sharpen')v+=difference
    if(key==='edge')v=Math.abs(difference)
    if(key==='emboss')v=128+2*(sample(x+1,y+1)-sample(x-1,y-1))+r-l+b-t
-   if(key==='blur')v=(t+b+l+r+middle+sample(x-1,y-1)+sample(x+1,y-1)+sample(x-1,y+1)+sample(x+1,y+1))/9
+   if(key==='blur')v=(t+b+l+r+parts*middle+sample(x-1,y-1)+sample(x+1,y-1)+sample(x-1,y+1)+sample(x+1,y+1))/(parts+8)
    v=Math.max(0,Math.min(255,Math.round(v)))
    const i=4*(y*w+x)
    if(v!==out[i]||v!==out[i+1]||v!==out[i+2]||out[i+3]!==255)return {key,x,y,v,actual:out[i]}
   }
   return true
- },key)
+ },{key,id,parts})
  assert.equal(result,true,JSON.stringify(result))
 }
 async function exercise(browser,width){
@@ -177,6 +204,16 @@ async function exercise(browser,width){
   const nine=()=>p.locator('#real-nine span').evaluateAll(els=>els.map(el=>+el.textContent))
   assert.deepEqual(await nine(),[118,119,117,163,163,165,128,124,114])
   assert.equal(await text('#real-eq'),'1211 ÷ 9 ≈ 135')
+  assert.equal(await text('#sample-before'),'原图 · 灰度 163')
+  assert.equal(await text('#sample-caption'),'平滑后 · 灰度 135')
+  const exhaustive=width===390||width===1280
+  if(exhaustive)await verifyFilter(p,'plain','locator')
+  await tap('#sample-view .patch:last-child')
+  if(exhaustive)await verifyFilter(p,'blur','locator')
+  await tap('#sample-view .field-diff')
+  assert.equal(await text('#sample-view .field-mode'),'两图差异')
+  assert(await p.evaluate(()=>{const c=ctx('locator').getImageData(102,227,1,1).data;return c[0]>c[1]&&c[1]>c[2]}))
+  await tap('#sample-view .patch:first-child')
   await tap('[data-step=right]')
   assert.equal((await nine())[4],165)
   await p.focus('#crop');await p.keyboard.press('ArrowLeft')
@@ -188,8 +225,50 @@ async function exercise(browser,width){
   await tap('#backstep');assert.equal(await text('#film-count'),'17 / 35')
   await tap('#nextstep');await tap('#run-film')
   assert.equal(await text('#film-count'),'35 / 35')
+  assert.equal(await text('#weight-eq'),'(1048 + 163 × 8) ÷ 16 = 147')
+  assert.equal(await text('#weight-caption'),'中间 8 份 · 灰度 147')
+  if(exhaustive)await verifyFilter(p,'blur','weight-photo',8)
+  await tap('#weight-view .patch:first-child')
+  if(exhaustive)await verifyFilter(p,'blur','weight-photo')
+  await range('#weight',1)
   assert.equal(await text('#weight-eq'),'(1048 + 163 × 1) ÷ 9 ≈ 135')
-  await range('#weight',8);assert.equal(await text('#weight-eq'),'(1048 + 163 × 8) ÷ 16 = 147')
+  assert.equal(await text('#sweep-value'),'135')
+  await tap('#weight-view .field-diff');assert.match(await text('#weight-view figcaption'),/完全相同/)
+  await range('#weight',8)
+  assert.match(await text('#weight-view figcaption'),/金色/)
+  await tap('#weight-view .field-diff')
+  await p.focus('#weight-photo');await p.keyboard.press('ArrowRight')
+  assert.equal(await text('#weight-point'),'第 228 行 · 第 104 列')
+  await tap('#weight-home')
+  assert.equal(await text('#weight-eq'),'(1048 + 163 × 8) ÷ 16 = 147')
+  assert.equal(await text('#sweep-value'),'147')
+  if(exhaustive)await verifyFilter(p,'blur','sweep-out',8)
+  await tap('#sweep-next')
+  assert.equal(await p.inputValue('#sweep-progress'),'101800')
+  await tap('#sweep-back')
+  assert.equal(await text('#sweep-eq'),'2352 ÷ 16 = 147')
+  await tap('[data-sweep=edge]')
+  assert.equal(await text('#sweep-value'),'81')
+  await tap('#sweep-end');assert.equal(await text('#sweep-percent'),'100%')
+  if(exhaustive)await verifyFilter(p,'edge','sweep-out')
+  assert.equal(await text('#sweep-value'),'2')
+  assert.match(await text('#sweep-note'),/−2 记作 2/)
+  await tap('#sweep-play')
+  assert.equal(await p.inputValue('#sweep-progress'),'1')
+  await tap('#sweep-play')
+  assert.equal(await p.inputValue('#sweep-progress'),'449')
+  await p.focus('#sweep-in');await p.keyboard.press('ArrowRight')
+  assert.equal(await p.inputValue('#sweep-progress'),'450')
+  await range('#sweep-progress',448)
+  if(exhaustive)await verifyFilter(p,'edge','sweep-out')
+  assert.equal(await text('#sweep-value'),'4')
+  assert.equal(await text('#sweep-where'),'第 1 行 · 第 448 列')
+  await tap('[data-sweep=smooth]')
+  await tap('#sweep-end')
+  if(exhaustive)await verifyFilter(p,'blur','sweep-out',8)
+  await tap('#sweep-hair')
+  assert.equal(await text('#sweep-value'),'147')
+  await layout(p)
   for(const [key,value] of [['plain',163],['edge',81],['sharpen',244]]){
    await tap('[data-sharp='+key+']')
    assert((await text('#sharp-tag')).endsWith(String(value)))

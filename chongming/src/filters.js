@@ -62,7 +62,7 @@ function shades(list,values){
  })
 }
 function tile(x,y){
- return kernelOnes.map((_,i)=>gray.data[(y+Math.floor(i/3)-1)*W+x+i%3-1])
+ return kernelOnes.map((_,i)=>gray.data[clamp(y+Math.floor(i/3)-1,0,H-1)*W+clamp(x+i%3-1,0,W-1)])
 }
 function meanLabel(sum,n){
  return sum+' ÷ '+n+(sum%n?' ≈ ':' = ')+Math.round(sum/n)
@@ -175,8 +175,10 @@ function noisyPoint(){
  offscreen($('spot-nine'),pause)
  reduced.addEventListener?.('change',pause);paint()
 }
-function sampling(){
- const c=ctx('crop'),loc=ctx('locator'),list=cells('real-nine')
+function sampling(average){
+ const c=ctx('crop'),list=cells('real-nine')
+ const photo=fieldView('sample',0,pickPoint)
+ photo.images(gray,average,'原图','平滑后',12)
  const presets={hair:whisker,eye:{x:164,y:101},coat:{x:134,y:169}}
  let base,px=7,py=4
  const step=48,cols=15,rows=9
@@ -184,6 +186,7 @@ function sampling(){
  function render(){
   const x=base.x-7+px,y=base.y-4+py
   const values=tile(x,y),sum=total(values)
+  photo.focus(x,y)
   c.imageSmoothingEnabled=false
   c.drawImage(grayImage,base.x-7,base.y-4,cols,rows,0,0,cols*step,rows*step)
   c.lineWidth=1;c.strokeStyle='#ffffff40'
@@ -211,14 +214,15 @@ function sampling(){
    button.disabled=px+dx<1||px+dx>13||py+dy<1||py+dy>7
   }
  }
- function pickRegion(key){
-  base=presets[key];px=7;py=4
-  loc.drawImage(source,0,0)
-  for(const [lw,color] of [[10,'#39270b'],[5,'#ffda59']]){
-   loc.lineWidth=lw;loc.strokeStyle=color
-   loc.strokeRect(base.x-7,base.y-4,15,9)
-  }
+ function pickPoint(x,y,key=''){
+  x=clamp(x,1,W-2);y=clamp(y,1,H-2)
+  base={x:clamp(x,7,W-8),y:clamp(y,4,H-5)}
+  px=x-base.x+7;py=y-base.y+4
   press('target',key);render()
+ }
+ function pickRegion(key){
+  const {x,y}=presets[key]
+  pickPoint(x,y,key)
  }
  function move(x,y){px=clamp(x,1,13);py=clamp(y,1,7);render()}
  function pressKey(key){const [dx,dy]=deltas[key];move(px+dx,py+dy)}
@@ -292,33 +296,6 @@ function slideDemo(){
  const pause=()=>manual(input.value)
  offscreen(left.canvas,pause);reduced.addEventListener?.('change',pause)
  show()
-}
-function weightDemo(){
- const window=tile(whisker.x,whisker.y),other=total(window)-window[4]
- const values=cells('weight-values'),weights=cells('weight-kernel')
- shades(values,window)
- values[4].classList.add('focus-cell')
- const slider=$('weight')
- function strip(id,img){
-  const c=ctx(id)
-  c.imageSmoothingEnabled=false
-  c.drawImage(img,whisker.x-22,whisker.y-7,45,16,0,0,360,128)
-  c.lineWidth=2;c.strokeStyle='#ffda59';c.strokeRect(174,54,12,12)
- }
- function show(){
-  const n=+slider.value,div=8+n,k=kernelOnes.slice()
-  k[4]=n
-  onSlide('weight',n)
-  weights.forEach((el,i)=>{write(el,k[i]);el.classList.toggle('focus-cell',i===4)})
-  weights[4].style.background='hsl(174 32% '+(50-2.7*n)+'%)'
-  const sum=other+n*window[4]
-  write($('weight-sum'),'周围八格合计 '+other+'，中间算 '+n+' 份，共 '+div+' 份。')
-  write($('weight-eq'),'('+other+' + '+window[4]+' × '+n+') ÷ '+div+(sum%div?' ≈ ':' = ')+Math.round(sum/div))
-  strip('weighted-hair',paintMono(transform(gray,{k,div})))
-  write($('weight-caption'),'中间 '+n+' 份 · '+Math.round(sum/div))
- }
- strip('equal-hair',paintMono(transform(gray,rules.blur)))
- slider.oninput=show;show()
 }
 function sharper(){
  const boxes=cells('cross'),v=tile(whisker.x,whisker.y),c=ctx('sharp-photo')
@@ -399,9 +376,10 @@ async function filters(){
  source=makeCanvas(W,H)
  source.getContext('2d').drawImage(cat,0,0)
  gray=monoOf(source);grayImage=paintMono(gray)
- noiseDemo();noisyPoint();sampling();slideDemo();weightDemo();sharper();filterLab();conclusion()
+ const average=transform(gray,rules.blur)
+ noiseDemo();noisyPoint();sampling(average);slideDemo();weightDemo(average);sharper();filterLab();conclusion()
  const dest=$(location.hash.slice(1))
- if(dest?.matches('section'))dest.scrollIntoView()
+ if(dest?.matches('section, #sweep'))dest.scrollIntoView()
  document.body.dataset.ready='1'
 }
 filters()

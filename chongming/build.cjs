@@ -17,7 +17,7 @@ function chapter(file,keys,scripts,style=''){
 }
 const text=chapter('index',modes,['means','plate','story'])
 const edges=chapter('edges',['cat-reference'],['edges','edge-art'],'edges.css')
-const filters=chapter('convolution',['cat-reference'],['filters','filter-lab'],'filters.css')
+const filters=chapter('convolution',['cat-reference'],['filters','filter-views','filter-lab'],'filters.css')
 // These standalone pages are served directly at /chongming/ by the static site.
 const pages={
  'index.html':text,
