@@ -1102,8 +1102,8 @@ function windowDemo(){
   write($('right-score'),Math.round(right));write($('down-score'),Math.round(down))
   write($('sum-score'),Math.round(right+down))
   const yes=right+down>150
-  const note=mode==='lower'?'窗框下移，跟着检查新位置。':''
-  write($('corner-answer'),note+(yes?'超过 150，找到了左上角。':'横线的端点也让竖线图亮了一点，但没凑够 150 分。'))
+  const note=mode==='lower'?'这次把完整的窗框往下移两格。新位置的得分':''
+  write($('corner-answer'),note+(yes?'超过 150，找到了左上角。':'横线的端点也让竖线图亮了一点，但合计没有超过 150 分。'))
   $('corner-answer').classList.toggle('hit',yes)
  }
  connect('window',paint);paint('joined')
