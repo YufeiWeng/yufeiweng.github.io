@@ -1,0 +1,24 @@
+.pretraining .journal{border-radius:12px;overflow:hidden;text-align:center;background:var(--pale)}
+.pretraining .journal svg{width:100%}
+.pretraining .journal .mini{margin:12px 0}
+.pretraining .journal .tokens{justify-content:center;gap:4px}
+.pretraining .journal .caption{padding:0 12px;margin:14px 0}
+.pretraining .journal .token{padding:8px 5px;font-size:clamp(14px,4vw,19px);min-width:25px}
+.pretraining .journal .hidden-word{background:var(--shade);color:var(--muted)}
+.pretraining .tickets{margin:16px 0 9px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.pretraining .tickets span{display:grid;place-items:center;background:var(--sea);color:var(--jade);border-radius:4px;min-height:44px;font-size:clamp(14px,3vw,20px);font-weight:600}
+.pretraining .tickets span.shrimp{background:var(--redpale);color:var(--red)}
+.pretraining #target,.pretraining .gap{color:var(--red)}
+.pretraining #legend,.pretraining #allocation{margin:13px 0;font-weight:600;flex-wrap:wrap;font-size:clamp(12px,3.7vw,16px);gap:5px}
+.pretraining .apart span:first-child{color:var(--jade)}
+.pretraining .apart span:nth-child(2){color:var(--red)}
+.pretraining #curve{display:block;width:100%;color:var(--muted)}
+.pretraining #fish-line{stroke:var(--jade)}
+.pretraining #shrimp-line{stroke:var(--red)}
+.pretraining #fish-dot{fill:var(--jade)}
+.pretraining #shrimp-dot{fill:var(--red)}
+.pretraining #logs{margin:16px 0 20px}
+.pretraining #logs .tickets{margin:5px 0 10px}
+.pretraining #logs .tickets span{min-height:30px;font-size:14px}
+.pretraining .meter{grid-template-columns:3.6em minmax(0,1fr) 4.2em}
+.pretraining #step-no{min-width:4em}

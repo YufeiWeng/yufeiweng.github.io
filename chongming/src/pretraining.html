@@ -1,0 +1,120 @@
+<section id="first" data-label="日记里的答案" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十一章</span>预训练</b><small>让模型先从大量文字中学会接着写。</small></div>
+  <h1>谁给模型出了<br>这么多道题？</h1>
+  <p>上一章，模型读完前面的词元，就能预测下一块。可它最初猜不准，谁来告诉它该接什么？</p>
+  <p class="guide">看这条喂猫记录，连续点「揭开下一块」。同一句话能出几道题？</p>
+ </div>
+ <figure class="lab">
+  <div class="journal">
+   <svg viewBox="0 0 480 158" aria-hidden="true">
+    <rect width="480" height="158" fill="#fae8c7"/>
+    <circle cx="383" cy="38" r="54" fill="#f7c76d"/>
+    <path d="M0 57q83-42 175 11t151 7 154-7v90H0" fill="#c2d9c8"/>
+    <path transform="translate(186 37) scale(.77 .7)" d="M375 18q-38 38-24 81m24-62q-21-41-50-30 6 31 50 30m-19 21q10-39 51-33-16 34-51 33m-6 9q-16-34-43-26 8 21 43 26m-1 13q17-23 46-15-19 21-46 15" fill="#4f8b71"/>
+    <path d="M0 100h480v58H0z" fill="#b5845e"/>
+    <path d="M0 104h480m-459 24h84m220-12h95M270 146h89" stroke="#e6b488" stroke-width="3" stroke-linecap="round"/>
+    <path d="M69 104Q69 89 82 65L79 19Q81 9 94 18L124 38Q148 32 173 38L201 18Q217 8 214 28L210 69Q223 89 217 104" fill="#e79951"/>
+    <path d="M88 25l28 18-22 11m113-29-28 18 22 11" fill="#f6c0a4"/>
+    <path d="M126 37l12 20-4-21m7-1 7 23 5-23m8 1-4 21 13-20M75 76l27 9-33 5m146-14-27 9 32 5" fill="#b05c36"/>
+    <path d="M102 102q5-30 45-22 40-8 44 22" fill="#fff1d8"/>
+    <g fill="none" stroke="#483328" stroke-width="3" stroke-linecap="round">
+     <path d="M111 69q9-11 16 0m43 0q9-11 16 0M146 85q1 11-10 6m10-6q0 11 11 6"/>
+     <path d="M112 86l-62-9m62 15-49 3m117-9 62-9m-62 15 49 3" stroke-width="2"/>
+    </g>
+    <path d="M138 77q8-4 16 0l-8 9" fill="#9b4d39"/>
+    <path d="M82 117q2-21 23-21t23 21m38 0q2-21 23-21t23 21" fill="#fff0d3"/>
+    <path d="M292 86h115l-13 49h-89" fill="#42776e"/><ellipse cx="350" cy="87" rx="58" ry="13" fill="#fff4de"/>
+    <ellipse cx="350" cy="87" rx="46" ry="8" fill="#295a55"/>
+    <text x="350" y="83" text-anchor="middle" font-family="Georgia,serif" font-size="55" font-weight="bold" fill="#983c27">?</text>
+    <path d="M341 117q8-10 19 0-10 10-19 0l-8 6v-12z" fill="#f5dbad"/>
+   </svg>
+   <p class="mini">小橘的日记　·　第一条</p>
+   <div class="tokens" id="line"></div>
+   <p id="prompt" class="caption" role="status"></p>
+  </div>
+  <div class="actions"><button id="restart">从头看</button><button class="solid" id="reveal">揭开下一块</button></div>
+  <p class="credit">虚构记录 · 教学用的小词表把这句话分成五块</p>
+ </figure>
+ <p class="take">这句话能出四道题，连句号也能当答案。直接拿原文的下一块做训练目标，就是一种自监督学习。</p>
+</section>
+<section id="chance" data-label="给答案分多少" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>训练目标</b><small>让模型给原文中的下一块分配更高的概率。</small></div>
+  <h2>押对了，<br>也有高下吗？</h2>
+  <p>假设只在鱼和虾之间选。你给鱼 60% 或 90%，最可能的答案都是鱼。如果日记里写的真是鱼，哪次预测更好？</p>
+  <p class="guide">把分给鱼的概率调到 90%，再点「吃虾那天」。这时，虾分到了多少？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-food="4">吃鱼那天</button><button data-food="5">吃虾那天</button></div>
+  <div class="readout">小橘今天吃了<span id="target"></span>。</div>
+  <div class="tickets" id="tickets" aria-hidden="true"></div>
+  <div class="apart" id="allocation"></div>
+  <div class="slider"><label for="fish">分给鱼</label><input id="fish" type="range" min="10" max="90" value="60" step="10"><output id="fish-pct" for="fish"></output></div>
+  <figcaption class="caption" id="target-note" role="status"></figcaption>
+  <p class="credit">两项简化演示 · 每格代表 10% 的概率</p>
+ </figure>
+ <p class="take">模型分给实际答案的概率越低，这道题的“损失”就越大。训练时，要把很多道题的损失合起来，再决定怎么调模型里的数。</p>
+</section>
+<section id="learning" data-label="回放 80 次更新" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>参数更新</b><small>训练时调的那些数，叫参数。</small></div>
+  <h2>鱼的概率第一次超过虾，<br>是在哪一步？</h2>
+  <p>我们真的训练了一个只有一层的 Transformer。小橘的 10 条记录里，8 次吃鱼、2 次吃虾。小白刚好相反。</p>
+  <p class="guide" id="play-help">点「回放训练」，看鱼的概率什么时候超过虾。没看清？点「回到起点」，再逐次点「下一步」。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="readout">小橘今天吃了<span class="gap">　？　</span></div>
+  <div id="legend" class="apart"></div>
+  <svg id="curve" viewBox="0 0 460 236" role="img" aria-label="横轴为更新步数，纵轴为预测概率">
+   <g stroke="currentColor" stroke-opacity=".19"><path d="M54 17H438M54 110H438M54 203H438"/></g>
+   <g fill="currentColor" font-size="15"><text x="3" y="22">100%</text><text x="11" y="115">50%</text><text x="20" y="208">0%</text><text x="50" y="228">0</text><text x="238" y="228">40</text><text x="401" y="228">80 步</text></g>
+   <g fill="none" stroke-width="4" stroke-linejoin="round"><polyline id="fish-line"/><polyline id="shrimp-line"/></g>
+   <circle id="fish-dot" r="6"/><circle id="shrimp-dot" r="6"/>
+  </svg>
+  <div class="slider"><label for="step">更新</label><input type="range" min="0" max="80" value="0" id="step"><output id="step-no" for="step"></output></div>
+  <div class="actions"><button id="reset">回到起点</button><button class="solid" id="train">回放训练</button><button id="next">下一步</button></div>
+  <div class="actions moments"><button data-jump="2">第 2 步</button><button data-jump="7">第 7 步</button><button data-jump="80">第 80 步</button></div>
+  <figcaption id="learning-note" class="caption" role="status"></figcaption>
+  <p class="credit"><a href="#sources">本站小模型训练实录</a> · 每次更新都用全部 20 句话、80 道题</p>
+ </figure>
+ <p class="take">第 2 步，鱼的概率第一次超过虾。到了第 7 步，虾又反超了。经过 80 步更新，鱼的概率接近八成。</p>
+</section>
+<section id="diary" data-label="换一批日记" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>训练数据</b><small>模型能学到什么，和它读过的文字有关。</small></div>
+  <h2>鱼和虾各记了十次，<br>换个猫名有区别吗？</h2>
+  <p>每批日记都有 20 条记录，吃鱼和吃虾各 10 条。我们只改猫名和食物的搭配，从相同的起点重新训练。</p>
+  <p class="guide">把小橘吃鱼的记录从 8 条改成 2 条。比较两只猫对应的概率，哪一个升高了？</p>
+ </div>
+ <figure class="lab panel">
+  <p class="mini">小橘的 10 条记录中，吃鱼的有几条？</p>
+  <div class="actions"><button data-corpus="0">8 条</button><button data-corpus="1">5 条</button><button data-corpus="2">2 条</button></div>
+  <div id="logs"></div>
+  <div class="mini">更新 80 步后，读到「小橘今天吃了」或「小白今天吃了」，接「鱼」的概率</div>
+  <div id="meals"></div>
+  <figcaption class="caption" id="diet-note" role="status"></figcaption>
+  <p class="credit">三次独立训练 · 每次只改记录中猫名和食物的搭配</p>
+ </figure>
+ <p class="take">训练让模型学到了这批文字里猫名和食物的搭配。它不知道真实的小猫今天吃了什么，也没学过怎么照顾猫。</p>
+</section>
+<section id="using" data-label="训练还是使用" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>推理</b><small>用学到的参数，根据输入做预测。</small></div>
+  <h2>只换个猫名，<br>模型就又学了一遍吗？</h2>
+  <p>这次只用第一批日记训练出的模型。那批记录里，小橘吃了 8 次鱼。</p>
+  <p class="guide">切到「小白」，再切回「小橘」。来回切换后，模型又更新了几次参数？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-cat="0">小橘</button><button data-cat="1">小白</button></div>
+  <div class="readout" id="finish"></div>
+  <div id="predict"></div>
+  <div class="reply" id="unchanged" role="status"></div>
+  <p class="credit">固定使用第一批记录训练到第 80 步的参数</p>
+ </figure>
+ <p class="take">许多语言模型先用大量文字练习预测下一个词元，这个阶段叫预训练。平常用模型接话时，参数通常固定。学会接话以后，怎样让它按你的要求回答，比如从一条留言里只挑出见面地点？</p>
+</section>
+<!--sources-->
+<p>本站用 PyTorch 在 CPU 上训练了一个教学模型。7 个词元，16 维向量，1 层 Transformer，2 个注意力头。随机初始化后从头训练，使用因果掩码遮住后文。三次都固定种子 42，AdamW 学习率 0.015，训练 80 步。网页只回放实测数据。</p>
+<p>每句从第二个词元起预测，四个位置可以并行计算。训练使用全部 7 个候选的交叉熵损失，80 个位置取平均后更新参数。第 02 节只说明一道题的概率和损失的关系。第 03 节的「其他」合计另外五个词元，百分比独立四舍五入。</p>
+<p>大型语言模型的预训练会读到丰富得多的文字，规模和任务也更多样。这组数字只描述这里的喂猫日记。参考 <a href="https://huggingface.co/learn/llm-course/chapter7/6?fw=pt" target="_blank" rel="noreferrer">Hugging Face 从头训练因果语言模型</a>、<a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noreferrer">nanoGPT</a>、<a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noreferrer">Transformer Explainer</a>。插画、语料和可视化由本站制作。</p>
