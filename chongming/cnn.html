@@ -874,10 +874,14 @@ function setRange(slider,n,desc){
 }
 // A bounded illustration can be scrubbed, stepped through, or interrupted.
 // The animation advances only while its controls are in view.
-function player({button,slider,render,ms,startText,replay,auto=false}){
+function player({button,slider,render,ms,startText,replay,auto=false,idleLabel}){
  const end=()=>Number(slider.max)
  let step=Number(slider.value),playing=false,frame,started=0,from=0,seen=false
- const name=()=>write(button,playing?'暂停':step===end()?replay:step&&!reduced.matches?'继续':startText)
+ function name(){
+  if(playing)return write(button,'暂停')
+  if(idleLabel)return write(button,idleLabel(step===end(),reduced.matches))
+  write(button,step===end()?replay:step&&!reduced.matches?'继续':startText)
+ }
  function pause(){
   cancelAnimationFrame(frame);playing=false;name()
  }
@@ -908,7 +912,7 @@ function player({button,slider,render,ms,startText,replay,auto=false}){
   else if(auto&&!seen&&!reduced.matches&&!document.hidden)toggle()
  },{threshold:.2}).observe(slider)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
- reduced.addEventListener?.('change',()=>{if(reduced.matches)pause()})
+ reduced.addEventListener?.('change',()=>{if(reduced.matches)pause();else if(idleLabel)name()})
  paint(step)
  return {seek}
 }

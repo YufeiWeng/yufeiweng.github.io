@@ -799,10 +799,14 @@ function setRange(slider,n,desc){
 }
 // A bounded illustration can be scrubbed, stepped through, or interrupted.
 // The animation advances only while its controls are in view.
-function player({button,slider,render,ms,startText,replay,auto=false}){
+function player({button,slider,render,ms,startText,replay,auto=false,idleLabel}){
  const end=()=>Number(slider.max)
  let step=Number(slider.value),playing=false,frame,started=0,from=0,seen=false
- const name=()=>write(button,playing?'暂停':step===end()?replay:step&&!reduced.matches?'继续':startText)
+ function name(){
+  if(playing)return write(button,'暂停')
+  if(idleLabel)return write(button,idleLabel(step===end(),reduced.matches))
+  write(button,step===end()?replay:step&&!reduced.matches?'继续':startText)
+ }
  function pause(){
   cancelAnimationFrame(frame);playing=false;name()
  }
@@ -833,7 +837,7 @@ function player({button,slider,render,ms,startText,replay,auto=false}){
   else if(auto&&!seen&&!reduced.matches&&!document.hidden)toggle()
  },{threshold:.2}).observe(slider)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
- reduced.addEventListener?.('change',()=>{if(reduced.matches)pause()})
+ reduced.addEventListener?.('change',()=>{if(reduced.matches)pause();else if(idleLabel)name()})
  paint(step)
  return {seek}
 }
@@ -1155,7 +1159,11 @@ function slices(){
   write($('plane-note'),distance?'距第 12 层 '+distance+' 毫米。'+hint:
    labels?'圆圈提示公开标注的结节中心位置，不表示边界。':'这一层最靠近标注中心。点「看标注」核对位置。')
  }
- const play=player({button:$('plane-play'),slider,render:show,ms:305,startText:'播放',replay:'重播'})
+ function idleLabel(last,skipMotion){
+  if(skipMotion)return last?'回首层':'到末层'
+  return last?'重播':'播放'
+ }
+ const play=player({button:$('plane-play'),slider,render:show,ms:305,idleLabel})
  $('prev-plane').onclick=()=>play.seek(current-1)
  $('next-plane').onclick=()=>play.seek(current+1)
  $('to-center').onclick=()=>{labels=mark.hidden;play.seek(11)}

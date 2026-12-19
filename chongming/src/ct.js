@@ -129,7 +129,11 @@ function slices(){
   write($('plane-note'),distance?'距第 12 层 '+distance+' 毫米。'+hint:
    labels?'圆圈提示公开标注的结节中心位置，不表示边界。':'这一层最靠近标注中心。点「看标注」核对位置。')
  }
- const play=player({button:$('plane-play'),slider,render:show,ms:305,startText:'播放',replay:'重播'})
+ function idleLabel(last,skipMotion){
+  if(skipMotion)return last?'回首层':'到末层'
+  return last?'重播':'播放'
+ }
+ const play=player({button:$('plane-play'),slider,render:show,ms:305,idleLabel})
  $('prev-plane').onclick=()=>play.seek(current-1)
  $('next-plane').onclick=()=>play.seek(current+1)
  $('to-center').onclick=()=>{labels=mark.hidden;play.seek(11)}
