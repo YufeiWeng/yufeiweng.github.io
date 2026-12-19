@@ -4,11 +4,11 @@
 
 ## 从哪一章开始
 
-用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html`、下表中的页面或 `ct.html`。十二章及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
+用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html`、下表中的页面或 `ct.html`。十三章及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
 
 正式入口为 `/chongming/`。直接访问 `/chongming` 时，脚本会补上末尾的斜线，使相对链接指向正确的章节。
 
-### 第八至十二章 · 从合影到看图问答
+### 第八至十三章 · 从合影到看图定位
 
 | 章节 | 可做的实验 | 本地重现脚本 |
 | --- | --- | --- |
@@ -17,10 +17,13 @@
 | [第十章 · Transformer 与注意力](attention.html) | 改变可见范围，查看 24 层、每层 14 个头的权重 | `tools/attention.py` |
 | [第十一章 · 图文对齐与 CLIP](clip.html) | 从 512 维向量计算图文相似度，检查候选和条纹方向的影响 | `tools/clip.py` |
 | [第十二章 · VLM 工作原理](multimodal.html) | 切换取景和提问，点选视觉位置，逐步回放实际回答 | `tools/multimodal.py` |
+| [第十三章 · 视觉定位](grounding.html) | 点猫、按坐标画框、切换文字与模型、放大核对位置关系 | `tools/grounding.py` |
 
 课程目录由 `course.cjs` 生成。公共页面、样式和控件放在 `src/reading.*`。各章的 HTML 片段、CSS、JS 和 `media` 里的预计算 JSON 使用同名文件。执行 `node build.cjs` 会更新站点的独立 HTML。页面不请求推理服务，打开页面无需 Python、模型或网络。
 
 如需重算数据，使用 Python 3.12、PyTorch 2.6.0 CPU、Transformers 4.57.6、Pillow 11.3.0、NumPy 1.26.4。第八和十二章用 [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct)，第九和十章用 [Qwen2.5-0.5B 基础版](https://huggingface.co/Qwen/Qwen2.5-0.5B)，第十一章用 [Chinese-CLIP ViT-B/16](https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16)。版本号见各脚本或其导入的前一章脚本。模型文件留在站点外。按章序运行 `python -B tools/vlm.py /path/to/checkpoint` 等命令，每次传对应模型的本地目录。第八章从已有 JSON 读取问题，第十二章会核对其中三条原答。脚本更新同名 JSON，提交前应对比原数据，检查文案与数值是否仍然一致。硬件、精度和依赖版本会影响输出。
+
+第十三章沿用第六章的 `media/detection.json` 和第八章的 Qwen3-VL，另需 [Grounding DINO Tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)。用 `python -B tools/grounding.py /path/to/qwen /path/to/dino` 从 `media/grounding.json` 中读取问题、重算并写回。同一张未标注的图分别输入模型，输出坐标在页面上叠加。重新选图或换模型时需逐项复核解读、框的位置、分数门槛和对照结果。
 
 ### 第七章《图像分割》
 
@@ -193,7 +196,7 @@ node tests/reading.cjs
 
 第七章用 15 种模拟宽度检查布局，逐张核对解码后的分数图摘要和导出的 PNG 像素。另测键盘、触屏、深色模式、减弱动画、取消过渡、分数边界、跨章导航和分享链接。WebView 及微信真机上的长按保存尚待实测。
 
-第八到十二章共用 `tests/reading.cjs`，可追加单章文件名（不含扩展名），例如 `node tests/reading.cjs attention`。脚本核对 15 种宽度的布局、触摸操作、明暗模式、动画和减少动态效果、跨章引用、模型数据和关键实验。
+第八到十三章共用 `tests/reading.cjs`，可追加单章文件名（不含扩展名），例如 `node tests/reading.cjs attention`。脚本核对 15 种宽度的布局、触摸操作、明暗模式、动画和减少动态效果、跨章引用、模型数据和关键实验。
 
 ## 素材和边界
 

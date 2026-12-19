@@ -1,0 +1,104 @@
+<section id="first" data-label="听描述，找只猫" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十三章</span>视觉定位</b><small>根据一句描述，在图里找出对应的人或物。</small></div>
+  <h1>花盆后面的猫，<br>AI 能指给你看吗？</h1>
+  <p>上一章，AI 数出了院子里的三只猫。现在，朋友想看其中一只。听完朋友的描述，你和 AI 会选中同一只吗？</p>
+  <p class="guide">点一下你找到的猫，再看黄框落在哪里。也可以用图下的按钮选。</p>
+ </div>
+ <figure class="lab">
+  <div class="clue apart"><strong id="clue"></strong><button id="another">换一句 ↻</button></div>
+  <canvas id="hunt" width="1152" height="768" role="img" aria-label="院子里从左到右有橘猫、灰白猫和黑白猫。右侧的花盆挡住了黑白猫的一部分。可以点图或用下方按钮选猫。"></canvas>
+  <div class="actions"><button data-cat="0">左边那只</button><button data-cat="1">中间那只</button><button data-cat="2">右边那只</button></div>
+  <figcaption id="match-note" class="caption" role="status"></figcaption>
+  <p class="credit"><a href="#sources">Qwen3-VL-2B 实测回放</a> · AI 生成的合影 · 你的选择只留在本页</p>
+ </figure>
+ <p class="take">我们请 AI 用四个数回答。网页根据这四个数，在合影上画出了黄框。</p>
+</section>
+<section id="coordinates" data-label="四个数画一个框" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>相对坐标</b><small>按比例表示一个点在图中的位置。</small></div>
+  <h2>四个数，<br>怎么变成一个框？</h2>
+  <p>回到花盆后面的猫。我们把图的宽和高各分成 1000 份。两把尺都从左上角的 0 开始，一把向右量，一把向下量。</p>
+  <p class="guide">图上的竖线标出了框的左边界。接着点「上」「右」「下」，看两个绿点怎样标出框的左上角和右下角。</p>
+ </div>
+ <figure class="lab">
+  <div class="rulers">
+   <div class="sheet">
+    <span class="zero">0</span><span class="end-x">1000</span><span class="end-y">1000</span>
+    <span id="scale-x"></span><span id="scale-y" hidden></span>
+    <canvas id="plot" width="1152" height="768" role="img" aria-label="用横向和纵向的刻度在合影上定位"></canvas>
+   </div>
+  </div>
+  <div class="actions digits"><button data-side="0">左 <b></b></button><button data-side="1">上 <b></b></button><button data-side="2">右 <b></b></button><button data-side="3">下 <b></b></button></div>
+  <figcaption id="draw-note" class="caption" role="status"></figcaption>
+  <div class="actions"><button class="solid" id="trace">播放画框</button><button id="finish">看完整的框</button></div>
+ </figure>
+ <p class="take">头两个数定左上角，后两个数定右下角。整张图在手机上缩小了，按同样的比例量，框还是落在那只猫身上。</p>
+</section>
+<section id="phrases" data-label="换句话，换个目标" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>位置关系</b><small>用一个物体的位置，帮人找到另一个。</small></div>
+  <h2>找猫，还是找花盆？</h2>
+  <p>「黑白猫」说的是毛色。「花盆后面的那只猫」没提颜色，却也能让人认出它。如果改成找「黑白猫前面的花盆」，黄框会移到哪里？</p>
+  <p class="guide">切换三种说法。留意黄框里的主角，再看看哪几个数变了。</p>
+ </div>
+ <figure class="lab">
+  <div class="actions"><button data-phrase="black">黑白猫</button><button data-phrase="behind">花盆后的猫</button><button data-phrase="pot">猫前的花盆</button></div>
+  <canvas id="relation" width="1152" height="768" role="img" aria-label="合影上的黄框随描述变化"></canvas>
+  <div class="phrase-result well">
+   <canvas id="cutout" width="184" height="184" role="img" aria-label="黄框内的局部图"></canvas>
+   <div><div id="request"></div><span id="reply-box" class="mini"></span></div>
+  </div>
+  <figcaption id="relation-note" class="caption" role="status"></figcaption>
+  <p class="credit">三次都给 Qwen3-VL 看整张合影 · 小图按回答裁出</p>
+ </figure>
+ <p class="take">按位置找猫时，花盆是线索。反过来找花盆时，猫就成了线索。</p>
+</section>
+<section id="methods" data-label="三种模型怎么找" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>定位方法</b><small>有的模型从固定类别里选，有的还能读你的描述。</small></div>
+  <h2>都会画框，<br>都能听懂要求吗？</h2>
+  <p>第六章用的 YOLOX 认得「猫」。可要是想找木门，或者只要花盆后面的那只猫，光有「猫」这个类别就不够了。</p>
+  <p class="guide">先选「花盆后的猫」，再切换图下的三个模型。留意 Grounding DINO 框住了哪一只。再试试找木门。</p>
+ </div>
+ <figure class="lab">
+  <div class="actions"><button data-aim="cats">所有猫</button><button data-aim="door">木门</button><button data-aim="behind">花盆后的猫</button></div>
+  <canvas id="comparison" width="1152" height="768" role="img" aria-label="同一张图上三个模型的定位结果"></canvas>
+  <div class="actions engines"><button data-engine="yolo">YOLOX-s</button><button data-engine="dino">Grounding DINO</button><button data-engine="qwen">Qwen3-VL</button></div>
+  <div class="reply"><span class="mini" id="model-input"></span><span id="model-method"></span></div>
+  <figcaption id="model-note" class="caption" role="status"></figcaption>
+  <p class="credit">同一张合影 · 三种模型分别实测 · <a href="#sources">查看实测条件</a></p>
+ </figure>
+ <p class="take">能按文字画框，也可能只找对了「猫」，却没找对「花盆后面」的那一只。</p>
+</section>
+<section id="evidence" data-label="找到了，再核对" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>核对证据</b><small>框里有猫，还得看它和花盆的位置关系。</small></div>
+  <h2>猫钻进花盆了吗？</h2>
+  <p>开头的实验里，Qwen3-VL 找对了花盆后面的猫。现在，朋友说「快看，花盆里面有只猫！」我们把「后面」换成「里面」，再让它找一次。</p>
+  <p class="guide">对比两次回答。放大看看猫爪踩在哪里，哪句话有图为证？</p>
+ </div>
+ <figure class="lab">
+  <div class="tagged">
+   <canvas id="check-photo" width="1152" height="768" role="img" aria-label="两次回答的框都在右侧黑白猫的位置"></canvas>
+   <button id="zoom" class="zoom" aria-pressed="false">放大看猫爪</button>
+  </div>
+  <div class="checks">
+   <div><span>花盆<strong>后面</strong>的那只猫</span><span id="out-back" class="mini"></span></div>
+   <div><span>花盆<strong>里面</strong>的那只猫</span><span id="out-in" class="mini"></span></div>
+  </div>
+  <div class="actions"><button data-check="both">两句都有依据</button><button data-check="back">只有「后面」</button></div>
+  <figcaption class="caption" id="check-note" role="status">两组坐标完全一样，所以两个黄框重合了。</figcaption>
+ </figure>
+ <p class="take">拿到 AI 的框，先看它圈住了什么，再逐一核对描述里的条件，看看原图里有没有相应的证据。</p>
+ <details class="deeper"><summary>如果让它找花盆后面的狗呢？</summary>
+  <p>这次 Qwen3-VL 没给坐标，原话是「<strong id="dog-answer"></strong>」。我们要求它找不到时返回空列表 <code>[]</code>。它判断对了，却没按要求的格式回答。</p>
+ </details>
+</section>
+<!--sources-->
+<p>这张院落合影由本站用 AI 生成，第六章也用过。各模型都收到未加标记的完整合影。点、刻度、黄框和局部放大由网页绘制。模型在 CPU 上预先运行，页面离线回放精选的实测结果。输入语言、问题格式和筛选规则各不相同，这张图上的表现不能用来给模型排名。</p>
+<p><a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct" target="_blank" rel="noreferrer">Qwen3-VL-2B-Instruct</a>（Apache 2.0）沿用第十二章的设置，输入缩放到 576 × 384 像素，每次单独提问，每一步选概率最高的词元。按<a href="https://github.com/QwenLM/Qwen3-VL/blob/main/cookbooks/2d_grounding.ipynb" target="_blank" rel="noreferrer">官方二维定位示例</a>使用 0 到 1000 的相对坐标。四个数按左、上、右、下排列，横坐标除以 1000 再乘以图宽，纵坐标同理乘以图高。动画演示网页怎样画框。</p>
+<p>第四节的 <a href="https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox" target="_blank" rel="noreferrer">YOLOX-s</a>（Apache 2.0）复用<a href="detection.html">第六章</a>的猫检测结果，保留至少 25 分的框，按重叠比例大于 50% 去重。固定的 <a href="https://github.com/Megvii-BaseDetection/YOLOX/blob/main/yolox/data/datasets/coco_classes.py" target="_blank" rel="noreferrer">80 个类别</a>里没有门，切换到木门时显示这一限制。</p>
+<p><a href="https://huggingface.co/IDEA-Research/grounding-dino-tiny" target="_blank" rel="noreferrer">Grounding DINO Tiny</a>（Apache 2.0）每次接收一条英文提示，输入图为 1200 × 800 像素。按<a href="https://github.com/IDEA-Research/GroundingDINO" target="_blank" rel="noreferrer">项目说明</a>，每个候选框都和提示中的各个词元比较，只取最高匹配分。900 个候选框中，得分超过 0.35 的都会显示。这个分数不能当成整句话说对的概率。</p>
+<p>教学设计参考 <a href="https://aclanthology.org/D14-1086/" target="_blank" rel="noreferrer">ReferItGame 的描述与点选实验</a>和<a href="https://zh.d2l.ai/chapter_computer-vision/bounding-box.html" target="_blank" rel="noreferrer">《动手学深度学习》的边界框示例</a>。下方保留了 Qwen3-VL 的原答，坐标范围是 0 到 1000。单个目标的提问只替换目标描述。YOLOX-s 和 Grounding DINO 的框已换算成 1536 × 1024 原图上的像素坐标，括号内是匹配分。</p>
+<div id="observations" class="sources-data"></div>

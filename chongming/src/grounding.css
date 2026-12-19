@@ -1,0 +1,55 @@
+.grounding .clue{gap:8px;margin:0 0 8px;font:600 clamp(16px,2.5vw,20px)/1.55 var(--serif);color:var(--ink)}
+.grounding .clue button{white-space:nowrap;font:500 14px/1.4 var(--sans);background:var(--pale);border:0;color:var(--red)}
+.grounding #hunt{cursor:crosshair;touch-action:manipulation}
+.grounding .rulers{padding:31px 3px 5px 43px}
+.grounding .sheet{position:relative;isolation:isolate}
+.grounding #plot{border-radius:0 6px 6px 6px}
+.grounding .sheet:before,.grounding .sheet:after{position:absolute;content:"";opacity:.8}
+.grounding .sheet:before{bottom:100%;left:0;right:0;height:7px;border-bottom:1px solid var(--muted);background:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 5%)}
+.grounding .sheet:after{right:100%;top:0;bottom:0;width:7px;border-right:1px solid var(--muted);background:repeating-linear-gradient(to bottom,var(--muted) 0 1px,transparent 1px 5%)}
+.grounding .sheet span{position:absolute;font-size:12px;color:var(--muted);line-height:20px}
+.grounding .sheet .zero{right:calc(100% + 8px);bottom:100%}
+.grounding .end-x{right:0;bottom:calc(100% + 8px)}
+.grounding .end-y{right:calc(100% + 9px);bottom:0}
+.grounding #scale-x,.grounding #scale-y{font-weight:650;font-size:13px;color:var(--red);background:var(--redpale);border-radius:5px;padding:1px 4px;z-index:1}
+.grounding #scale-x{bottom:calc(100% + 6px);transform:translateX(-50%)}
+.grounding #scale-y{right:calc(100% + 7px);transform:translateY(-50%)}
+.grounding .digits{margin-top:10px}
+.grounding .digits button{line-height:1.3;background:var(--pale);border-color:transparent;color:var(--muted);font-size:13px}
+.grounding .digits button[aria-pressed=true]{background:var(--redpale);color:var(--red);border-color:var(--red)}
+.grounding .digits b{display:block;font:600 20px/1.4 var(--sans)}
+.grounding .phrase-result{display:flex;align-items:center;gap:14px;margin-top:12px;padding-block:10px}
+.grounding #request strong{color:var(--red)}
+.grounding #cutout{width:19%;max-width:76px;border-radius:0}
+.grounding #reply-box{color:var(--jade);font-size:15px}
+.grounding .engines button{white-space:nowrap;font-size:14px}
+.grounding .engines [data-engine=dino]{flex:1.6}
+.grounding .engines [data-engine=qwen]{flex:1.2}
+.grounding .reply{min-height:5.5em}
+.grounding .tagged .zoom{position:absolute;left:9px;top:9px;background:#192320e8;color:#fffefa;font-size:14px;border-color:#fffefa80;padding-inline:12px}
+.grounding .checks{margin-top:12px}
+.grounding .checks>div{display:flex;justify-content:space-between;gap:4px 12px;align-items:center;flex-wrap:wrap;font-size:15px;padding:6px 0}
+.grounding .checks>div+div{border-top:1px solid var(--border)}
+.grounding .checks strong{color:var(--red)}
+.grounding .checks .mini{font-size:14px;color:var(--jade)}
+.grounding .sources-data{border-top:1px solid var(--border);padding:12px 0}
+.grounding .sources-data div{margin-top:6px;overflow-wrap:anywhere;white-space:pre-wrap;tab-size:2}
+.grounding .sources-data b{color:var(--jade);margin-right:10px}
+@media(max-width:480px){
+ .grounding .clue button{padding-inline:9px}
+ .grounding .engines button{font-size:13px}
+ .grounding .checks>div{font-size:14px}
+ .grounding .checks .mini{font-size:13px}
+ .grounding #reply-box{font-size:14px}
+}
+@media(max-width:430px),(min-width:781px) and (max-width:870px){
+ .grounding .end-x{right:-2px;font-size:11px}
+ .grounding #scale-x{transform:translateX(-94%)}
+ .grounding #scale-x:after{content:"";border-right:2px solid var(--red);height:7px;position:absolute;top:100%;left:calc(94% - 1px)}
+}
+@media(max-width:360px){
+ .grounding .engines button{font-size:12px;white-space:normal}
+ .grounding .clue{font-size:15px}
+ .grounding .checks>div{font-size:13px;gap:0 4px}
+ .grounding .checks .mini{font-size:12px}
+}

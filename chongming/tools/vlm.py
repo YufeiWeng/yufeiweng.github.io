@@ -22,11 +22,11 @@ model = Qwen3VLForConditionalGeneration.from_pretrained(
 
 
 @torch.inference_mode()
-def predict(image, q):
+def predict(image, q, *, max_new_tokens=90):
     msg = [{'role': 'user', 'content': [{'type': 'image'}, {'type': 'text', 'text': q}]}]
     text = p.apply_chat_template(msg, tokenize=False, add_generation_prompt=True)
     inputs = p(text=[text], images=[image], return_tensors='pt')
-    out = model.generate(**inputs, max_new_tokens=90, do_sample=False, top_k=None,
+    out = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False, top_k=None,
                          top_p=None, temperature=None, return_dict_in_generate=True,
                          output_logits=True)
     ids = out.sequences[0, inputs.input_ids.shape[1]:].tolist()

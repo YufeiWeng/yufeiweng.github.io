@@ -5,6 +5,104 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
 const widths=[320,360,375,390,414,430,451,476,525,768,781,820,990,1280,1440]
 const route='https://reader.test/chongming/'
 const chapters={
+ async grounding({p,select,tap,value,data}){
+  const {qwen,dino,yolo,cut}=data
+  const photo=fs.readFileSync(path.join(__dirname,'..','media','courtyard.webp'))
+  assert.equal(require('node:crypto').createHash('sha256').update(photo).digest('hex'),data.imageSha256)
+  const detection=JSON.parse(read('media/detection.json'))
+  assert.deepEqual(yolo,[0,2,detection.candidates.findIndex(row=>row.box[2]<500)].map(i=>detection.candidates[i].box))
+  assert.equal(cut,.35)
+  for(const v of Object.values(dino))assert(v.hits.every(hit=>hit.score>cut))
+  const answer=k=>k==='cats'?JSON.parse(qwen[k].a.split('\n').slice(1,-1).join('\n')).map(row=>row.bbox_2d):JSON.parse(qwen[k].a)
+  const normalized=a=>a.map(v=>v/1000)
+  const pixels=a=>a.map((v,i)=>v/(i%2?detection.height:detection.width))
+  // Verify all four borders at the expected image positions, independent of labels.
+  const checkFrame=async(id,box)=>{
+   const ok=await p.evaluate(({id,box})=>{
+    const c=document.getElementById(id).getContext('2d'),{width:w,height:h}=c.canvas
+    const [l,t,r,b]=box.map((v,i)=>v*(i%2?h:w)),x=(l+r)/2,y=(t+b)/2
+    return [[l,y],[r,y],[x,t],[x,b]].every(([u,v])=>{
+     const [red,green,blue]=c.getImageData(Math.min(w-1,u),Math.min(h-1,v),1,1).data
+     return red===255&&green===223&&blue===99
+    })
+   },{id,box})
+   assert(ok,id+' '+JSON.stringify(box))
+  }
+  for(const [k,n] of [['behind',2],['orange',0],['middle',1]]){
+   assert((await value('clue')).includes(qwen[k].q.slice(5).split('。')[0]))
+   await select('cat',(n+1)%3)
+   assert.match(await value('match-note'),/黄框外/)
+   await select('cat',n)
+   assert.match(await value('match-note'),/黄框内/)
+   await checkFrame('hunt',normalized(answer(k)))
+   await tap('#another')
+   assert.equal(await p.locator('[data-cat][aria-pressed=true]').count(),0)
+  }
+  await tap('#hunt')
+  assert.match(await value('match-note'),/黄框外/)
+  await p.locator('[data-cat="2"]').press('Enter')
+  assert.match(await value('match-note'),/黄框内/)
+  assert.deepEqual(await p.locator('[data-side] b').allTextContents(),answer('behind').map(String))
+  for(const i of [0,1,2,3]){
+   await select('side',i)
+   assert.equal(Number(await value('scale-x')),answer('behind')[i>=2?2:0])
+   if(i)assert.equal(Number(await value('scale-y')),answer('behind')[i===3?3:1])
+  }
+  await checkFrame('plot',normalized(answer('behind')))
+  await select('side',0);await tap('#trace')
+  if(await p.evaluate(()=>reduced.matches)){
+   for(const n of [1,2,3,0]){
+    assert.equal(await p.locator('[data-side][aria-pressed=true]').getAttribute('data-side'),String(n))
+    assert.equal(await value('trace'),n===3?'回到第一步':'下一步')
+    if(n===3)await checkFrame('plot',normalized(answer('behind')))
+    if(n)await tap('#trace')
+   }
+   await tap('#finish')
+  }else{
+   await p.waitForTimeout(100)
+   assert(await p.evaluate(()=>{
+    const canvas=document.getElementById('plot'),before=canvas.toDataURL()
+    document.getElementById('trace').click()
+    return before===canvas.toDataURL()
+   }))
+   const paused=await value('draw-note')
+   await p.waitForTimeout(1600)
+   assert.equal(await value('draw-note'),paused)
+   await tap('#trace');await tap('#finish')
+  }
+  await checkFrame('plot',normalized(answer('behind')))
+  for(const k of ['black','behind','pot']){
+   await select('phrase',k)
+   assert.equal(await value('reply-box'),qwen[k].a)
+   await checkFrame('relation',normalized(answer(k)))
+  }
+  assert.deepEqual(answer('black').map((v,i)=>v-answer('behind')[i]),[0,1,0,0])
+  for(const [k,n] of [['cats',3],['door',1],['behind',1]]){
+   await select('aim',k)
+   for(const model of ['yolo','dino','qwen']){
+    await select('engine',model)
+    const boxes=model==='yolo'?(k==='door'?[]:yolo.map(pixels)):model==='dino'?dino[k].hits.map(x=>pixels(x.box)):(k==='cats'?answer(k):[answer(k)]).map(normalized)
+    assert.equal(boxes.length,model==='yolo'?k==='door'?0:3:n)
+    for(const b of boxes)await checkFrame('comparison',b)
+    if(k==='door'&&model==='yolo')assert.match(await value('model-note'),/类别表里没有/)
+    if(model==='dino')assert((await value('model-input')).includes(dino[k].q))
+   }
+  }
+  assert.equal(qwen.behind.q.replace('后面','里面'),qwen.inside.q)
+  assert.equal(qwen.inside.a,qwen.behind.a)
+  assert.equal(await value('out-in'),qwen.inside.a)
+  assert.equal(await value('out-back'),qwen.behind.a)
+  assert.equal(await value('dog-answer'),qwen.dog.a)
+  await checkFrame('check-photo',normalized(answer('behind')))
+  for(const k of ['both','back']){
+   await select('check',k)
+   assert.match(await value('check-note'),/石板/)
+   assert.equal(await p.locator('#zoom').getAttribute('aria-pressed'),'true')
+   await tap('#zoom')
+  }
+  const log=await value('observations')
+  for(const row of Object.values(qwen))assert(log.includes(row.a))
+ },
  async multimodal({p,select,tap,range,value,data}){
   const {runs,samples}=data,original=JSON.parse(read('media/vlm.json'))
   for(const [i,j] of [[0,0],[3,1],[4,3]]){
