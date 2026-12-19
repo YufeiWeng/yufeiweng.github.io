@@ -609,8 +609,8 @@ footer p{margin:10px 0;max-width:68em}
   <div class="lead">
    <div class="kicker"><b><span>02</span>训练</b><small>对照答案，一次次调整小表里的数。</small></div>
    <h2>谁来填这九个数？</h2>
-   <p>认猫的网络里也有第三章学过的小表，叫卷积核。先教一张表找横线。我们只给目标，横线得 100 分，另外两张得 0 分。</p>
-   <p class="guide">白格算 1，黑格算 0。把白格对应的数加起来，就是这张图的分数。</p>
+   <p>认猫的网络里也有第三章学过的小表，叫卷积核。先教一张表找横线。我们只给目标，横线得 100 分，竖线图和全白图各得 0 分。</p>
+   <p class="guide">白格算 1，黑格算 0。把白格对应的数加起来，就是这张图的分数。训练用小数，表里的数和得分分别取整。把画面上的整数相加，有时会和得分相差几分。</p>
    <p class="guide">点「学一轮」。分数低于目标，电脑就往上调白格对应的数。高了就往下调。</p>
   </div>
   <div class="lab panel">
@@ -632,7 +632,7 @@ footer p{margin:10px 0;max-width:68em}
    <p class="caption" id="train-note" aria-live="polite"></p>
    <details class="more"><summary>第一轮为什么加 10？</summary>
     <p>开始时，小表全是 0。目标图少了 100 分。每个白格都参与了加法，于是给对应的数各补上差距的十分之一。三个 10 加起来，下一次就得 30 分。</p>
-    <p>全白图也跟着拿了 30 分，比目标多了。下一轮，它会让九格各减 3。每张图提出的改动一起算。训练用小数，画面里的数分别取整，偶尔会差 1 分。</p>
+    <p>全白图也跟着拿了 30 分，比目标多了。只看全白图，下一轮九格都要减 3。三张图的调整要合在一起算。比如中心那格，要找的线要求加 7，另一条线要求减 1，全白图要求减 3，合起来就从 10 变成了 13。</p>
    </details>
   </div>
  </section>
@@ -664,7 +664,7 @@ footer p{margin:10px 0;max-width:68em}
   <div class="lead">
    <div class="kicker"><b><span>04</span>叠层</b><small>上一层的几张特征图，成为下一层的输入。</small></div>
    <h2>一横一竖，<br>一定是个窗角吗？</h2>
-   <p>先看窗框左上角。第一层用两张小表分别找横线和竖线。第二层从窗角出发，往右看一格，再往下看一格。</p>
+   <p>先看窗框左上角。第一层用两张小表分别找横线和竖线。第二层对准同一个窗角，在横线图上看右边一格，在竖线图上看下边一格，把两格的得分加起来。</p>
    <p class="guide">让竖边断开一截。两条线还在，原来的窗角还在吗？</p>
   </div>
   <figure class="lab panel corner-lab">
@@ -685,7 +685,7 @@ footer p{margin:10px 0;max-width:68em}
   <div class="field-lab spread">
    <div class="lead">
     <h3>一次只看九格，<br>怎么能看得更远？</h3>
-    <p>第一层的一格能看到原图的 3 × 3 格。第二层再看第一层相邻的九格。它们看到的范围有重叠，合起来正好是 5 × 5 格。</p>
+    <p>现在换一种叠法，每层都用 3 × 3 的小表。第一层的一格能看到原图的 3 × 3 格。第二层再看第一层相邻的九格。它们看到的范围有重叠，合起来正好是 5 × 5 格。</p>
     <p class="guide">金框圈出中心一点可能用到的范围，也叫「感受野」。白色虚线是上一层的范围。</p>
    </div>
    <figure class="lab">
@@ -723,7 +723,7 @@ footer p{margin:10px 0;max-width:68em}
    <div class="kicker"><b><span>06</span>分类</b><small>让候选答案按得分排队。</small></div>
    <h2>开头的 98.7%，<br>是怎么算出来的？</h2>
    <p>最后有 1,000 张图，对应 1,000 个类别。这个网络把每张图的数取平均，再把这一千个数换成总和为 100% 的得分。</p>
-   <p class="guide">里面有五种家猫。我们把这五项加起来，看看遮挡前后，哪一项变化最大。</p>
+   <p class="guide">把五类家猫的得分加起来。遮住胡须或眼睛后，哪一类排第一？家猫总分又变了多少？</p>
   </div>
   <figure class="lab panel scores">
    <div class="choices" role="group" aria-label="选择对应输入"><button data-split="0"><canvas width="224" height="224" aria-hidden="true"></canvas>原图</button><button data-split="1"><canvas width="224" height="224" aria-hidden="true"></canvas>遮胡须</button><button data-split="2"><canvas width="224" height="224" aria-hidden="true"></canvas>遮眼睛</button></div>
@@ -1236,7 +1236,7 @@ function classification(){
   press('split',String(i))
   write($('total'),sum.toFixed(2)+'%')
   const note=i===0?'「埃及猫」一项占 47.06%。五项合计约 98.72%，保留一位小数就是 98.7%。':
-   '单项第一名换成了「'+labels[best]+'」。模型给出的品种会变，家猫总分仍然很高。'
+   '单项第一名换成了「'+labels[best]+'」。五类家猫的总分仍然很高。'
   write($('split-note'),note)
  }
  connect('split',k=>paint(+k));paint(0)

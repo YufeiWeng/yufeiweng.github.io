@@ -103,7 +103,7 @@ function classification(){
   press('split',String(i))
   write($('total'),sum.toFixed(2)+'%')
   const note=i===0?'「埃及猫」一项占 47.06%。五项合计约 98.72%，保留一位小数就是 98.7%。':
-   '单项第一名换成了「'+labels[best]+'」。模型给出的品种会变，家猫总分仍然很高。'
+   '单项第一名换成了「'+labels[best]+'」。五类家猫的总分仍然很高。'
   write($('split-note'),note)
  }
  connect('split',k=>paint(+k));paint(0)
