@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>AI 怎么找肺结节？ · 医生版 · 重明</title>
+<title>AI 怎么找肺结节？ · 医学影像 · 重明</title>
 <meta name="description" content="在同一组胸部 CT 上翻看 3D RetinaNet 的真实检测结果，从传统图像处理、三维卷积、候选框去重到阅片复核，介绍开源模型和商业产品的公开功能。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgY2xhc3M9ImxvZ28iIGFyaWEtaGlkZGVuPSJ0cnVlIiBjb2xvcj0iIzk4M2UzMCIgZmlsbD0iY3VycmVudENvbG9yIj4KICA8c3R5bGU+QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtzdmc6cm9vdHtjb2xvcjojZmZhYjk2fX08L3N0eWxlPgogIDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTAgMTBDOS41IDIxIDIxIDI1IDM0IDIyQzQ4IDE4LjggNTcgMjQuMSA2NCAzNUM1NSAzMS4yIDUzIDM4IDQ2IDQzQzMyIDUzIDIyIDQyIDkgNDhRMTUuNCAzOCAyMyAzMUMxMyAzMSA2IDI1LjUgMCAxMFoKICAgIE0xNy45IDQxUTM4IDE4LjcgNTUgMzAuN0M0MCA0Ny41IDMyLjQgNDMgMTcuOSA0MVoiLz4KICA8cGF0aCBkPSJNMCAyNVE3IDMzLjUgMTcgMzNRNiA0MSAwIDI1WiIvPgogIDxjaXJjbGUgY3g9IjMxLjgiIGN5PSIzNy41IiByPSIzLjgiLz4KICA8Y2lyY2xlIGN4PSI0Mi4xIiBjeT0iMzMuMyIgcj0iMy44Ii8+Cjwvc3ZnPgo="><style>:root{color-scheme:light;--bg:#fffefa;--ink:#20211f;--body:#383b3b;--muted:#666967;--border:#e1e0d9;--pale:#f5f4ee;--shade:#ebeae3;--red:#983e30;--redpale:#f5eae4;--serif:'Noto Serif SC','Songti SC','Noto Serif CJK SC','STSong',SimSun,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191a19;--ink:#f6f5ee;--body:#e0ded4;--muted:#b1b3af;--border:#444644;--pale:#262825;--shade:#383a37;--red:#ffab96;--redpale:#3a2a26}
@@ -601,14 +601,14 @@ footer p{margin:10px 0;max-width:68em}
   <nav>
    <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
    <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
-   <div id="toc" hidden><div class="menu-title apart">医生版　肺结节检测<small id="menu-count">01 / 06</small></div>
+   <div id="toc" hidden><div class="menu-title apart">专题一　肺结节检测<small id="menu-count">01 / 06</small></div>
     <a href="#first">核对三处提示</a>
     <a href="#density">传统方法怎么初筛</a>
     <a href="#learn">三维网络怎样画框</a>
     <a href="#merge">候选框怎样去重</a>
     <a href="#review">分数门槛与漏检</a>
     <a href="#models">开源模型与商业产品</a>
-    <a class="chapter-link" href="ct.html">大众版　看懂 CT</a>
+    <a class="chapter-link" href="ct.html">看懂胸部 CT</a>
     <a class="chapter-link" href="detection.html">视觉入门　目标检测</a>
    </div>
   </nav>
@@ -617,9 +617,9 @@ footer p{margin:10px 0;max-width:68em}
 </header>
 <main>
  <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
- <div class="editions" role="navigation" aria-label="选择胸部 CT 版本">
-  <a href="ct.html"><b>大众版</b>看懂 CT</a>
-  <a href="ct-doctor.html" aria-current="page"><b>医生版</b>AI 找结节</a>
+ <div class="editions" role="navigation" aria-label="选择胸部 CT 主题">
+  <a href="ct.html"><b>看懂胸部 CT</b></a>
+  <a href="ct-doctor.html" aria-current="page"><b>AI 怎么找肺结节</b></a>
  </div>
  <section class="spread opening" id="first">
   <div class="lead">
@@ -650,7 +650,8 @@ footer p{margin:10px 0;max-width:68em}
   </figure>
   <p class="take">A、B、C 旁的数字是检测分数。分数越高，模型认为这处越像结节。检测分数不代表恶性概率。</p>
   <details class="deeper"><summary>怎样核对这三处提示？</summary>
-   <p>本例与大众版来自同一次扫描。我们根据公开标注选取了演示范围。模型只读入影像。运行结束后，我们再将检测框的中心与公开标注对照。这里的第 41 层对应大众版第 12 层。</p>
+   <p>本页和「看懂胸部 CT」用的是同一次扫描的影像。两页截取的范围不同，各自从第 1 层开始编号。本页的第 41 层对应另一页的第 12 层。</p>
+   <p>我们根据公开标注选取了演示范围。模型只读入影像。运行结束后，我们再将检测框的中心与公开标注对照。</p>
    <p>在 LUNA16 中，同一处病灶须经 4 位读片者中至少 3 位标为直径不小于 3 毫米的结节，才纳入参考标准。本例只有一处符合。按这项评测的位置匹配规则，检测中心落在参考结节的半径内就算匹配。</p>
    <p id="distance"></p>
    <p>按 LUNA16 规则，匹配不到参考结节的提示还要分两种。落在指定忽略区域的提示不计分，其余计为假阳性。这里仅核对阳性参考标注，没有对整套扫描评分。缺少匹配标注也不能直接说明该处在临床上没有结节。</p>
@@ -784,7 +785,7 @@ footer p{margin:10px 0;max-width:68em}
   </div>
   <p class="limits-note">两份美国文件都要求 CT 扫描视野覆盖双肺。使用这两款产品时，医生还须结合原始 CT 序列阅片。这里仅介绍文件所述版本的辅助功能，不推断内部网络结构或其他地区的适用范围。本页未运行或比较这两款产品。</p>
  </section>
- <div class="chapter-end"><a class="read-more" href="ct.html#slices">大众版 · 看结节的三维切面</a><a class="read-more" href="#first">回到开头 ↑</a></div>
+ <div class="chapter-end"><a class="read-more" href="ct.html#slices">跟着肺结节翻片</a><a class="read-more" href="#first">回到开头 ↑</a></div>
 </main>
 <footer>
 <p>本页为教学演示，不能用于诊断、筛查或制定治疗方案。资料核对于 2026 年 12 月。</p>
