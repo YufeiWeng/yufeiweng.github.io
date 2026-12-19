@@ -645,7 +645,7 @@ footer p{margin:10px 0;max-width:68em}
    <div class="kicker"><b><span>01</span>肺结节检测</b><small>标出值得复核的位置。</small></div>
    <h1>AI 怎么找到<br>肺结节？</h1>
    <p>我们围绕一个已标注的肺结节，截取了连续 80 层胸部 CT。开源模型 3D RetinaNet 在这块局部影像中提示了三处。哪一处与公开标注吻合？</p>
-   <p class="guide">选 A、B 或 C，翻看右图的相邻层。再依次点「模型框」和「核对标注」，留意右图层号的变化。</p>
+   <p class="guide">先选 A，翻看右图的相邻层。依次点「模型框」和「核对标注」，留意右图的层号。再核对 B 和 C。</p>
   </div>
   <figure class="lab">
    <div class="actions choices" role="group" aria-label="选择提示位置，数字为检测分数">
@@ -681,7 +681,7 @@ footer p{margin:10px 0;max-width:68em}
    <div class="kicker"><b><span>02</span>传统视觉方法</b><small>先用规则找出候选区域。</small></div>
    <h2>只按密度筛，<br>能排除血管吗？</h2>
    <p>回到 A，先试试传统方法。我们只保留 CT 值达到阈值的像素，再把上下左右相连的像素归为一片。</p>
-   <p class="guide">拖动阈值。什么时候两片连成了一片？什么时候细小的分支消失了？</p>
+   <p class="guide">慢慢调低阈值，看图中央的青色区域什么时候和上方的细枝连在一起。再调高阈值，看哪些细枝消失了。</p>
   </div>
   <figure class="lab">
    <div class="duo">
