@@ -37,6 +37,17 @@ async function layout(p){
     .filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>el.id||el.outerHTML.slice(0,66))])
  assert.deepEqual(broken,[0])
 }
+async function checkRound(p,n){
+ const groups=await p.locator('#clusters .box-count').evaluateAll(grids=>grids.map(grid=>[
+  grid.querySelectorAll('i').length,
+  grid.querySelectorAll('.saved').length,
+  grid.querySelectorAll('.crossed').length
+ ]))
+ assert.deepEqual(groups,[18,12,8].map((size,i)=>i<n?[size,1,size-1]:[size,0,0]))
+ assert.equal(await p.isDisabled('#prev-round'),n===0)
+ assert.equal(await p.isDisabled('#step'),n===3)
+ if(n)assert((await p.textContent('#nms-note')).includes(trace.candidates[trace.kept[n-1]].score.toFixed(3)))
+}
 async function chapter(browser){
  const p=await browser.newPage({viewport:{width:390,height:844},locale:'zh-CN',hasTouch:true,isMobile:true,offline:true,reducedMotion:'reduce'})
  const errors=[]
@@ -92,11 +103,20 @@ async function chapter(browser){
    assert(await p.isEnabled('#regress'))
   }
   assert.equal(await txt('#clusters'),'A · 18 框B · 12 框C · 8 框')
+  await checkRound(p,0)
   for(const [n,dropped,left] of [[1,17,20],[2,28,8],[3,35,0]]){
    await p.tap('#step')
    assert.deepEqual([+(await txt('#kept')),+(await txt('#removed')),+(await txt('#pending'))],[n,dropped,left])
+   await checkRound(p,n)
+   assert.equal(await p.locator('#clusters').evaluate(el=>el.getAnimations({subtree:true}).length),0)
   }
   assert(await p.isDisabled('#step'));await p.tap('#restart');assert.equal(await txt('#pending'),'38')
+  await checkRound(p,0)
+  for(let i=0;i<3;i++)await p.tap('#step')
+  for(const n of [2,1,0]){
+   await p.tap('#prev-round')
+   await checkRound(p,n)
+  }
   for(const [v,n] of [[.02,3],[.05,3],[.06,2],[.75,2],[.76,1],[.99,1],[1,0],[.5,2]]){
    await input(p,'#limit',v)
    assert.equal(((await txt('#visible-boxes')).match(/显示/g)||[]).length,n)
@@ -145,6 +165,16 @@ async function links(browser){
    await p.goto(site+'ct-doctor.html?from=wx#'+id);await ready(p)
    const {y}=await p.locator('#'+id).boundingBox()
    assert(y>=0&&y<150,id+' top '+y)
+   if(id==='merge'){
+    const motion=await p.evaluate(()=>{
+     $('step').click()
+     const running=$('clusters').getAnimations({subtree:true}).length
+     $('prev-round').click()
+     return [running,$('clusters').getAnimations({subtree:true}).length]
+    })
+    assert(motion[0]>0&&motion[1]===0)
+    await checkRound(p,0)
+   }
   }
   assert(await p.locator('#sources').evaluate(e=>e.open))
   await p.click('#contents');await p.click('#toc a[href="ct.html"]');await ready(p)

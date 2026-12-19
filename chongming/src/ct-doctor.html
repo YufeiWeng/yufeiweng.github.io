@@ -126,23 +126,25 @@
  </section>
  <section class="spread" id="merge">
   <div class="lead">
-   <div class="kicker"><b><span>04</span>去重</b><small>保留高分框，去掉高度重叠的框。</small></div>
-   <h2>38 个框，<br>怎么变成了 3 个？</h2>
-   <p>每轮先留下得分最高的框，再去掉与它重叠过多的其他框。对剩下的框重复这个过程，叫作非极大值抑制（NMS）。</p>
-   <p class="guide">逐轮去重。注意每轮留下了哪个框，又去掉了多少个。</p>
+   <div class="kicker"><b><span>04</span>去重</b><small>减少同一处的重复提示。</small></div>
+   <h2>38 个框，<br>怎么只留了 3 个？</h2>
+   <p>这 38 个候选框里，得分最高的 3 个都圈住了 A。只留它们，B 和 C 就没有提示了。</p>
+   <p>试试分轮筛选。每轮先从待处理的框里留下得分最高的一个，再划掉和它重叠过多的框。</p>
+   <p class="guide">每格代表一个框。先看 A 下方的 18 格。</p>
   </div>
   <figure class="lab">
    <div class="trio" id="clusters"></div>
-   <div class="key"><span>待处理</span><span>已保留</span></div>
-   <div class="tally"><span>已保留 <b id="kept"></b></span><span>已去掉 <b id="removed"></b></span><span>待处理 <b id="pending"></b></span></div>
-   <div class="actions"><button id="restart">重来</button><button class="solid" id="step">去重一轮</button></div>
-   <figcaption id="nms-note" class="caption" aria-live="polite"></figcaption>
+   <div class="tally"><span><i class="saved" aria-hidden="true"></i>已保留 <b id="kept"></b></span><span><i class="crossed" aria-hidden="true"></i>已划掉 <b id="removed"></b></span><span><i aria-hidden="true"></i>待处理 <b id="pending"></b></span></div>
+   <div id="nms-note" class="caption" role="status" aria-atomic="true"></div>
+   <div class="actions"><button id="restart">重来</button><button id="prev-round">上一轮</button><button class="solid" id="step">看第一轮</button></div>
    <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16</a> · 三维框投影</p>
   </figure>
-  <p class="take">去重比较的是两个框占据的空间。相邻病灶的框如果重叠过多，也可能只剩一个。</p>
-  <details class="deeper"><summary>怎样衡量重叠程度？</summary>
-   <p>把两个框相交的体积除以它们合起来的体积，得到三维交并比（IoU）。本例中，交并比大于 0.22 时，模型就去掉得分较低的框。图上只显示框在横断面上的投影，计算时还要看它们在垂直于横断面的方向上重叠了多少。</p>
+  <p class="take">留下的 3 个框标出了 3 处需要复核的位置。仅凭这些框，不能确定有几个结节。</p>
+  <details class="deeper"><summary>重叠多少才会被划掉？</summary>
+   <p>这种逐轮去重的方法叫非极大值抑制（NMS）。图上只画出了三维框在横断面上的投影。实际计算时，把两个框相交的体积除以它们合起来的体积，就得到三维交并比（IoU）。算合起来的体积时，重叠部分只算一次。</p>
+   <p>在这个例子里，每轮都把其余的框与本轮留下的框逐一比较，交并比大于 0.22 的就划掉。</p>
    <p id="iou-example"></p>
+   <p>相邻病灶的框如果重叠过多，也可能只剩一个。</p>
   </details>
  </section>
  <section class="spread" id="review">

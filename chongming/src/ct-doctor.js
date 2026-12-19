@@ -203,28 +203,53 @@ function suppress(){
   rounds.push(group)
  }
  const panels=trio('clusters')
+ // Separate the projected boxes for counting only, after NMS has determined the rounds.
+ rounds.forEach((group,i)=>{
+  const grid=document.createElement('div')
+  grid.className='box-count'
+  aria(grid,'hidden',true)
+  group.forEach((_,j)=>{
+   const box=document.createElement('i')
+   box.style.animationDelay=j*36+'ms'
+   grid.append(box)
+  })
+  panels[i].canvas.parentElement.append(grid)
+  panels[i].grid=grid
+ })
  let step=0
  function show(n){
   step=n
   let dropped=0
   rounds.forEach((group,i)=>{
-   const {canvas,caption}=panels[i]
+   const {canvas,caption,grid}=panels[i]
+   for(const [j,box] of [...grid.children].entries())box.className=i>=n?'':j?'crossed':'saved'
    region(canvas,i)
    if(i<n){
     dropped+=group.length-1
-    mark(canvas,i,group[0].box);caption('留 1 框')
+    mark(canvas,i,group[0].box);caption(group.length+' → 1 框')
    }else{
     for(const item of group)mark(canvas,i,item.box,'#6bffdfae',true)
     caption(group.length+' 框')
    }
   })
-  write($('kept'),n);write($('removed'),dropped);write($('pending'),trace.candidates.length-n-dropped)
-  $('restart').disabled=!n;$('step').disabled=n===rounds.length
-  write($('step'),n===rounds.length?'去重完成':'去重一轮')
-  write($('nms-note'),!n?'同一处有很多框叠在一起。先从得分最高的框开始。':
-   '第 '+n+' 轮保留 '+letters[n-1]+'（'+score(n-1)+'），去掉 '+(rounds[n-1].length-1)+' 个重叠框。'+(n===3?'最终留下 3 处提示。':''))
+  const left=trace.candidates.length-n-dropped
+  write($('kept'),n);write($('removed'),dropped);write($('pending'),left)
+  $('restart').disabled=$('prev-round').disabled=!n
+  $('step').disabled=!left
+  write($('step'),left?'第 '+(n+1)+' 轮 · 看 '+letters[n]:'去重完成')
+  const result=n?letters[n-1]+' 处保留 1 个框（'+score(n-1)+'），划掉 '+(rounds[n-1].length-1)+' 个。':
+   left+' 个框里，得分最高的在 A（'+score(0)+'）。'
+  const note=[
+   '第一轮，B 和 C 的框也会被划掉吗？',
+   'B、C 的框与黄框不重叠。剩下的最高分在 B。',
+   '剩下的 '+left+' 个框都在 C。',
+   'A、B、C 各留 1 个框。'
+  ]
+  write($('nms-note'),result+'\n'+note[n])
  }
- write($('iou-example'),'例如，第 03 节的前两个初始框经过调整后，三维交并比约为 '+overlap(trace.candidates[0].box,trace.candidates[4].box).toFixed(2)+'，所以第一轮就去掉了其中得分较低的预测框。')
+ const other=trace.candidates[4]
+ write($('iou-example'),'第 03 节中，初始框 1 和初始框 2 调整后得到的两个预测框，交并比约为 '+overlap(sites[0].box,other.box).toFixed(2)+'，超过了 0.22。第一轮留下得分 '+score(0)+' 的框，划掉得分 '+other.score.toFixed(3)+' 的框。B 处得分 '+score(1)+' 的框虽然分数更低，却和留下的框没有重叠，所以能进入下一轮。')
+ $('prev-round').onclick=()=>show(step-1)
  $('restart').onclick=()=>show(0);$('step').onclick=()=>show(step+1)
  show(0)
 }

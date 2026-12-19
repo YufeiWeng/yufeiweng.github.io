@@ -554,6 +554,24 @@ footer p{margin:10px 0;max-width:68em}
 .key span+span:before{border-top:2px solid #ffdb5f}
 .trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .trio span{display:block;text-wrap:balance}
+#clusters{align-items:start;color:var(--body)}
+.box-count{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:88%;max-width:111px;margin:7px auto 0}
+#merge i{display:block;position:relative;aspect-ratio:1;border:1px solid var(--jade);border-radius:3px;background:var(--sea)}
+#merge .saved{background:#ffdb5f;border-color:#976b11}
+#merge .saved:before{content:'';position:absolute;top:14%;left:34%;width:26%;height:50%;border:solid #362c16;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#merge .crossed{background:var(--pale);border-color:var(--border)}
+#merge .crossed:before{content:'';position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:var(--muted);transform:rotate(-45deg)}
+#merge .tally span{display:flex;align-items:center;gap:3px}
+#merge .tally i{width:14px}
+#nms-note{white-space:pre-line;min-height:3.44em}
+@media(prefers-reduced-motion:no-preference){
+ .box-count .saved{animation:keep-box .35s ease-out}
+ .box-count .crossed{animation:cross-box .18s backwards}
+ .box-count .crossed:before{animation:draw-slash .18s backwards;animation-delay:inherit}
+ @keyframes keep-box{50%{transform:scale(1.28)}}
+ @keyframes cross-box{from{background:var(--sea);border-color:var(--jade)}}
+ @keyframes draw-slash{from{transform:rotate(-45deg) scaleX(0)}}
+}
 #step{flex:2}
 #models .lead p{max-width:44em}
 .catalog{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,60px);margin-top:24px}
@@ -709,23 +727,25 @@ footer p{margin:10px 0;max-width:68em}
  </section>
  <section class="spread" id="merge">
   <div class="lead">
-   <div class="kicker"><b><span>04</span>去重</b><small>保留高分框，去掉高度重叠的框。</small></div>
-   <h2>38 个框，<br>怎么变成了 3 个？</h2>
-   <p>每轮先留下得分最高的框，再去掉与它重叠过多的其他框。对剩下的框重复这个过程，叫作非极大值抑制（NMS）。</p>
-   <p class="guide">逐轮去重。注意每轮留下了哪个框，又去掉了多少个。</p>
+   <div class="kicker"><b><span>04</span>去重</b><small>减少同一处的重复提示。</small></div>
+   <h2>38 个框，<br>怎么只留了 3 个？</h2>
+   <p>这 38 个候选框里，得分最高的 3 个都圈住了 A。只留它们，B 和 C 就没有提示了。</p>
+   <p>试试分轮筛选。每轮先从待处理的框里留下得分最高的一个，再划掉和它重叠过多的框。</p>
+   <p class="guide">每格代表一个框。先看 A 下方的 18 格。</p>
   </div>
   <figure class="lab">
    <div class="trio" id="clusters"></div>
-   <div class="key"><span>待处理</span><span>已保留</span></div>
-   <div class="tally"><span>已保留 <b id="kept"></b></span><span>已去掉 <b id="removed"></b></span><span>待处理 <b id="pending"></b></span></div>
-   <div class="actions"><button id="restart">重来</button><button class="solid" id="step">去重一轮</button></div>
-   <figcaption id="nms-note" class="caption" aria-live="polite"></figcaption>
+   <div class="tally"><span><i class="saved" aria-hidden="true"></i>已保留 <b id="kept"></b></span><span><i class="crossed" aria-hidden="true"></i>已划掉 <b id="removed"></b></span><span><i aria-hidden="true"></i>待处理 <b id="pending"></b></span></div>
+   <div id="nms-note" class="caption" role="status" aria-atomic="true"></div>
+   <div class="actions"><button id="restart">重来</button><button id="prev-round">上一轮</button><button class="solid" id="step">看第一轮</button></div>
    <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16</a> · 三维框投影</p>
   </figure>
-  <p class="take">去重比较的是两个框占据的空间。相邻病灶的框如果重叠过多，也可能只剩一个。</p>
-  <details class="deeper"><summary>怎样衡量重叠程度？</summary>
-   <p>把两个框相交的体积除以它们合起来的体积，得到三维交并比（IoU）。本例中，交并比大于 0.22 时，模型就去掉得分较低的框。图上只显示框在横断面上的投影，计算时还要看它们在垂直于横断面的方向上重叠了多少。</p>
+  <p class="take">留下的 3 个框标出了 3 处需要复核的位置。仅凭这些框，不能确定有几个结节。</p>
+  <details class="deeper"><summary>重叠多少才会被划掉？</summary>
+   <p>这种逐轮去重的方法叫非极大值抑制（NMS）。图上只画出了三维框在横断面上的投影。实际计算时，把两个框相交的体积除以它们合起来的体积，就得到三维交并比（IoU）。算合起来的体积时，重叠部分只算一次。</p>
+   <p>在这个例子里，每轮都把其余的框与本轮留下的框逐一比较，交并比大于 0.22 的就划掉。</p>
    <p id="iou-example"></p>
+   <p>相邻病灶的框如果重叠过多，也可能只剩一个。</p>
   </details>
  </section>
  <section class="spread" id="review">
@@ -1112,28 +1132,53 @@ function suppress(){
   rounds.push(group)
  }
  const panels=trio('clusters')
+ // Separate the projected boxes for counting only, after NMS has determined the rounds.
+ rounds.forEach((group,i)=>{
+  const grid=document.createElement('div')
+  grid.className='box-count'
+  aria(grid,'hidden',true)
+  group.forEach((_,j)=>{
+   const box=document.createElement('i')
+   box.style.animationDelay=j*36+'ms'
+   grid.append(box)
+  })
+  panels[i].canvas.parentElement.append(grid)
+  panels[i].grid=grid
+ })
  let step=0
  function show(n){
   step=n
   let dropped=0
   rounds.forEach((group,i)=>{
-   const {canvas,caption}=panels[i]
+   const {canvas,caption,grid}=panels[i]
+   for(const [j,box] of [...grid.children].entries())box.className=i>=n?'':j?'crossed':'saved'
    region(canvas,i)
    if(i<n){
     dropped+=group.length-1
-    mark(canvas,i,group[0].box);caption('留 1 框')
+    mark(canvas,i,group[0].box);caption(group.length+' → 1 框')
    }else{
     for(const item of group)mark(canvas,i,item.box,'#6bffdfae',true)
     caption(group.length+' 框')
    }
   })
-  write($('kept'),n);write($('removed'),dropped);write($('pending'),trace.candidates.length-n-dropped)
-  $('restart').disabled=!n;$('step').disabled=n===rounds.length
-  write($('step'),n===rounds.length?'去重完成':'去重一轮')
-  write($('nms-note'),!n?'同一处有很多框叠在一起。先从得分最高的框开始。':
-   '第 '+n+' 轮保留 '+letters[n-1]+'（'+score(n-1)+'），去掉 '+(rounds[n-1].length-1)+' 个重叠框。'+(n===3?'最终留下 3 处提示。':''))
+  const left=trace.candidates.length-n-dropped
+  write($('kept'),n);write($('removed'),dropped);write($('pending'),left)
+  $('restart').disabled=$('prev-round').disabled=!n
+  $('step').disabled=!left
+  write($('step'),left?'第 '+(n+1)+' 轮 · 看 '+letters[n]:'去重完成')
+  const result=n?letters[n-1]+' 处保留 1 个框（'+score(n-1)+'），划掉 '+(rounds[n-1].length-1)+' 个。':
+   left+' 个框里，得分最高的在 A（'+score(0)+'）。'
+  const note=[
+   '第一轮，B 和 C 的框也会被划掉吗？',
+   'B、C 的框与黄框不重叠。剩下的最高分在 B。',
+   '剩下的 '+left+' 个框都在 C。',
+   'A、B、C 各留 1 个框。'
+  ]
+  write($('nms-note'),result+'\n'+note[n])
  }
- write($('iou-example'),'例如，第 03 节的前两个初始框经过调整后，三维交并比约为 '+overlap(trace.candidates[0].box,trace.candidates[4].box).toFixed(2)+'，所以第一轮就去掉了其中得分较低的预测框。')
+ const other=trace.candidates[4]
+ write($('iou-example'),'第 03 节中，初始框 1 和初始框 2 调整后得到的两个预测框，交并比约为 '+overlap(sites[0].box,other.box).toFixed(2)+'，超过了 0.22。第一轮留下得分 '+score(0)+' 的框，划掉得分 '+other.score.toFixed(3)+' 的框。B 处得分 '+score(1)+' 的框虽然分数更低，却和留下的框没有重叠，所以能进入下一轮。')
+ $('prev-round').onclick=()=>show(step-1)
  $('restart').onclick=()=>show(0);$('step').onclick=()=>show(step+1)
  show(0)
 }

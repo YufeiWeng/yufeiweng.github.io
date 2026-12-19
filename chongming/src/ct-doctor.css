@@ -23,6 +23,24 @@
 .key span+span:before{border-top:2px solid #ffdb5f}
 .trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .trio span{display:block;text-wrap:balance}
+#clusters{align-items:start;color:var(--body)}
+.box-count{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:88%;max-width:111px;margin:7px auto 0}
+#merge i{display:block;position:relative;aspect-ratio:1;border:1px solid var(--jade);border-radius:3px;background:var(--sea)}
+#merge .saved{background:#ffdb5f;border-color:#976b11}
+#merge .saved:before{content:'';position:absolute;top:14%;left:34%;width:26%;height:50%;border:solid #362c16;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#merge .crossed{background:var(--pale);border-color:var(--border)}
+#merge .crossed:before{content:'';position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:var(--muted);transform:rotate(-45deg)}
+#merge .tally span{display:flex;align-items:center;gap:3px}
+#merge .tally i{width:14px}
+#nms-note{white-space:pre-line;min-height:3.44em}
+@media(prefers-reduced-motion:no-preference){
+ .box-count .saved{animation:keep-box .35s ease-out}
+ .box-count .crossed{animation:cross-box .18s backwards}
+ .box-count .crossed:before{animation:draw-slash .18s backwards;animation-delay:inherit}
+ @keyframes keep-box{50%{transform:scale(1.28)}}
+ @keyframes cross-box{from{background:var(--sea);border-color:var(--jade)}}
+ @keyframes draw-slash{from{transform:rotate(-45deg) scaleX(0)}}
+}
 #step{flex:2}
 #models .lead p{max-width:44em}
 .catalog{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,60px);margin-top:24px}
