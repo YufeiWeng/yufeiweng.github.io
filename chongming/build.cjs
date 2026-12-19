@@ -25,6 +25,9 @@ const cnn=chapter('cnn',['cat-reference','cnn-input'],['player','cnn-train','cnn
  .replace('/*observations*/{}',()=>read('media/cnn.json').trim())
 const detection=chapter('detection',['courtyard'],['player','detection'],'lesson.css')
  .replace('/*measurements*/{}',()=>read('media/detection.json').trim())
+const segmentation=chapter('segmentation',['courtyard'],['postcard','segmentation'],'lesson.css')
+ .replace('/*segStyle*/',()=>read('src/segmentation.css'))
+ .replace('/*masks*/{}',()=>read('media/segmentation.json').trim())
 const editions=read('src/ct-editions.css')
 const ct=chapter('ct',[],['player','ct-volume','ct'],'lesson.css')
  .replace('/*editions*/',()=>editions)
@@ -42,6 +45,7 @@ const pages={
  'features.html':features,
  'cnn.html':cnn,
  'detection.html':detection,
+ 'segmentation.html':segmentation,
  'ct.html':ct,
  'ct-doctor.html':doctor,
  'plate.html':text.replace('<body>','<body data-start="shirts">'),

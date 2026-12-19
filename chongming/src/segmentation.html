@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>怎么把橘猫单独抠出来？ · 图像分割 · 重明</title>
+<meta name="description" content="从一张三只猫的合影出发，亲手修改蒙版，试试按颜色选猫，再用 Mask R-CNN 的真实结果制作透明贴纸和山水明信片。">
+<!--icon--><style>/*styles*//*segStyle*/</style>
+</head>
+<body class="lesson segmentation">
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">视觉入门</span>
+  <span class="location" id="location">图像分割</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden><div class="menu-title apart">第七章　图像分割<small id="menu-count">01 / 07</small></div>
+    <a href="#first">把橘猫贴进山水画</a>
+    <a href="#mask">补上猫耳尖</a>
+    <a href="#color-rule">只挑橘色行吗</a>
+    <a href="#network">模型怎样画蒙版</a>
+    <a href="#ear">耳尖去哪儿了</a>
+    <a href="#separate">分清三只猫</a>
+    <a href="#studio">做一张猫咪明信片</a>
+    <a class="chapter-link" href="detection.html">← 第六章　目标检测</a>
+    <a class="chapter-link" href="cnn.html">第五章　卷积神经网络</a>
+    <a class="chapter-link" href="features.html">第四章　特征</a>
+    <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积</a>
+    <a class="chapter-link" href="edges.html">第二章　边缘</a>
+    <a class="chapter-link" href="index.html">第一章　像素</a>
+    <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <section id="first" class="spread opening">
+  <div class="lead">
+   <div class="kicker"><b><span>第七章</span>图像分割</b><small>逐个像素判断，哪里是猫，哪里是背景。</small></div>
+   <h1>怎么把橘猫<br>单独抠出来？</h1>
+   <p>想把院子里的橘猫贴进山水画。上一章学会了给猫画框，可沿着框剪下来，木门和石阶也跟来了。</p>
+   <p class="guide">切到「按框裁」，再试试「沿轮廓抠」。留意猫耳朵旁边的木门。</p>
+  </div>
+  <figure class="lab">
+   <canvas class="postcard" id="cover" width="1200" height="800" role="img" aria-label="同一只橘猫在院子里、连背景一起裁下、单独贴进山水画的对比"></canvas>
+   <div class="actions" role="group" aria-label="选择抠图方式"><button data-cut="source">原图</button><button data-cut="box">按框裁</button><button data-cut="mask">沿轮廓抠</button></div>
+   <figcaption class="caption" id="cut-note" aria-live="polite"></figcaption>
+   <p class="credit">院落为生成图 · <a href="#sources">Mask R-CNN 实测与素材来源</a></p>
+  </figure>
+ </section>
+ <section class="spread" id="mask">
+  <div class="lead">
+   <div class="kicker"><b><span>02</span>蒙版</b><small>一张标明哪些像素要留下的图。</small></div>
+   <h2>猫耳尖少了一格</h2>
+   <p>先把猫简化成一幅像素画。蒙版和原图一格对一格。白格写 1，留下原来的颜色。黑格写 0，把这一格变透明。</p>
+   <p class="guide">点两处黄框，补回左边的耳尖，再去掉多出来的蓝天。</p>
+  </div>
+  <figure class="lab panel">
+   <div class="mask-board">
+    <div><div id="bits" role="group" aria-label="8 行 8 列蒙版。方向键移动，空格切换 0 和 1"></div><span>蒙版 · 点格子改数字</span></div>
+    <div class="sprites"><canvas id="sprite" width="160" height="160" role="img" aria-label="蓝天下的像素猫原图"></canvas><span>原图</span>
+    <canvas class="checks" id="sprite-cut" width="160" height="160" role="img" aria-label="按蒙版抠出的像素猫，棋盘格表示透明"></canvas><span>抠图结果</span></div>
+   </div>
+   <div class="actions"><button id="fix-ear">切换耳尖</button><button id="fix-sky">切换蓝天</button><button id="reset-bits">重来</button></div>
+   <figcaption class="caption" id="mask-note" role="status"></figcaption>
+  </figure>
+  <p class="take">改动蒙版上的一格，抠图结果就跟着变一格。原图始终没动。</p>
+ </section>
+ <section class="spread" id="color-rule">
+  <div class="lead">
+   <div class="kicker"><b><span>03</span>按颜色选</b><small>留下和样本颜色接近的像素。</small></div>
+   <h2>只挑橘色，<br>能选出整只猫吗？</h2>
+   <p>这张合影有一百多万个像素。一个个填太慢了，试试让电脑选出颜色和 1 号点接近的像素。没选中的地方会变暗。</p>
+   <p class="guide">慢慢向右拖动滑块。墙上的 2 号点和条纹上的 3 号点，哪个先被选中？</p>
+  </div>
+  <figure class="lab">
+   <canvas id="color-map" width="1152" height="768" role="img" aria-label="选中的像素保留原色，其余变暗。三个圆点标出橘毛、墙面和条纹"></canvas>
+   <div id="probes"></div>
+   <div class="slider"><label for="tolerance">容许色差</label><input type="range" id="tolerance" min="0" max="90" value="12"><output for="tolerance" id="tolerance-value"></output></div>
+   <div class="actions"><button data-tol="12">挑得严</button><button data-tol="30">放宽一点</button><button data-tol="60">挑得宽</button></div>
+   <figcaption class="caption" id="color-note" role="status"></figcaption>
+  </figure>
+  <p class="take">墙上的 2 号点比条纹上的 3 号点更接近样本的颜色。光看颜色，容易选进一部分墙，也容易漏掉一部分猫毛。</p>
+  <details class="deeper"><summary>这里的色差怎么算？</summary>
+   <p id="rgb-note"></p><p>这是方便动手试的一种规则。它没有考虑人的眼睛对不同颜色的敏感程度。</p>
+  </details>
+ </section>
+ <section class="spread" id="network">
+  <div class="lead">
+   <div class="kicker"><b><span>04</span>像素打分</b><small>分数越高，模型越倾向于把这个像素判为猫的一部分。</small></div>
+   <h2>模型怎样画蒙版？</h2>
+   <p>光看颜色不够，还能看线条和纹理。Mask R-CNN 这个模型先找到猫，再利用卷积网络提取的特征，判断框里哪些地方属于这只猫。</p>
+   <p class="guide">依次点「逐格打分」和「铺回原图」。猫耳朵和两耳之间的空隙，哪里的分数高？</p>
+  </div>
+  <figure class="lab">
+   <canvas id="pipeline" width="1152" height="768" role="img" aria-label="橘猫的预测框、模型输出的 28 乘 28 格分数和铺回原图的分数图"></canvas>
+   <div class="ramp"><span>低分</span><i></i><span>高分</span></div>
+   <div class="actions"><button data-stage="0">找位置</button><button data-stage="1">逐格打分</button><button data-stage="2">铺回原图</button></div>
+   <figcaption class="caption" id="stage-note" role="status"></figcaption>
+  </figure>
+  <details class="deeper"><summary>这些分数是怎么学出来的？</summary>
+   <p>训练图片里，每只猫可见的部分都有人标出来。训练时，模型把预测和标注对照。把猫耳朵算成背景，或把背景算成猫，都会产生误差。训练算法根据误差反复调整模型的参数。</p>
+   <p>这个模型有一条分支专门预测蒙版。它从特征图中取出与检测框对应的区域，整理到固定大小。我们展示的是「猫」这一类的 28 × 28 个分数，以及映射回照片后的结果。把小图放大时，邻近格子的分数会一起参与计算。</p>
+  </details>
+ </section>
+ <section class="spread" id="ear">
+  <div class="lead">
+   <div class="kicker"><b><span>05</span>像素门槛</b><small>达到门槛的像素才留下。</small></div>
+   <h2>耳尖怎么变圆了？</h2>
+   <p>有了分数，就能给原图的每个像素填上 0 或 1，得到一张蒙版。假设门槛是 50，得 50 分的像素留下，得 49 分的就变透明。</p>
+   <p class="guide">先点「宽松 · 10」，再把门槛慢慢调到 90。放大图的两个白圈里，哪个像素先变透明？</p>
+  </div>
+  <figure class="lab">
+   <canvas id="threshold-view" width="1152" height="720" role="img" aria-label="左侧为橘猫抠图全貌，右侧为同一只猫的耳尖放大图"></canvas>
+   <div class="pair-tally" id="points"><span id="wood-point"></span><span id="tip-point"></span></div>
+   <div class="slider"><label for="limit">像素门槛</label><input type="range" min="10" max="90" value="50" id="limit"><output for="limit" id="limit-value"></output></div>
+   <div class="actions"><button data-limit="10">宽松 · 10</button><button data-limit="50">适中 · 50</button><button data-limit="90">严格 · 90</button></div>
+   <figcaption id="ear-note" class="caption" role="status"></figcaption>
+  </figure>
+  <p class="take">门槛太高，耳尖上的一些像素也被去掉了，轮廓就变圆了。上一章的门槛决定显示哪只猫的框，这次的门槛决定留下哪些像素。</p>
+ </section>
+ <section class="spread" id="separate">
+  <div class="lead">
+   <div class="kicker"><b><span>06</span>分清个体</b><small>同样是猫，也能分出是哪一只。</small></div>
+   <h2>只想要花盆后面那只</h2>
+   <p>如果只问「哪里有猫」，三只猫都能涂成同一种颜色。可要给黑白猫单独做贴纸，还得知道哪些像素属于它。</p>
+   <p class="guide">先看「所有猫」，再点「分开看」，最后选「黑白猫」。留意它挨着花盆的那一边。</p>
+  </div>
+  <figure class="lab">
+   <canvas id="groups" width="1152" height="768" role="img" aria-label="三只猫共用一种标记，或各用一种标记。也可点选图里的猫"></canvas>
+   <div class="actions"><button data-group="all">所有猫</button><button data-group="each">分开看</button></div>
+   <div class="actions"><button data-group="0">橘猫</button><button data-group="1">灰白猫</button><button data-group="2">黑白猫</button></div>
+   <figcaption class="caption" id="group-note" role="status"></figcaption>
+   <p class="credit">从这里起，像素门槛固定为 50 分。选「所有猫」时，三张蒙版合成一张。</p>
+  </figure>
+  <p class="take">给像素标上类别，叫语义分割。把同一类里的每个个体也分出来，叫实例分割。</p>
+ </section>
+ <section class="spread" id="studio">
+  <div class="lead">
+   <div class="kicker"><b><span>07</span>做张贴纸</b><small>蒙版上标着 0 的地方，贴纸上就是透明的。</small></div>
+   <h2>给谁寄张猫咪明信片？</h2>
+   <p>选一只猫，给它换个地方。看看黑白猫。原来被花盆挡住的部分，抠图后也看不到。</p>
+   <p class="guide">拖动猫，或轻点画面摆放。透明贴纸只保存抠图结果，明信片还会带上山水画。</p>
+  </div>
+  <figure class="lab">
+   <canvas class="postcard" id="card" width="1200" height="800" role="group" tabindex="0" aria-label="猫咪明信片，方向键移动猫，按 Home 恢复猫的位置"></canvas>
+   <div class="actions" role="group" aria-label="选猫"><button data-cat="0">橘猫</button><button data-cat="1">灰白猫</button><button data-cat="2">黑白猫</button></div>
+   <div class="actions" role="group" aria-label="换风景"><button data-land="0">青山</button><button data-land="1">暮色</button><button id="reset-card">全部复位</button></div>
+   <div class="actions"><button id="sticker">保存透明贴纸</button><button class="solid" id="save-card">保存明信片</button></div>
+   <figcaption class="caption" id="card-note" role="status"></figcaption>
+   <p class="credit">像素门槛固定为 50 分 · 图片在本机生成，不上传</p>
+   <div id="export" hidden>
+    <img id="output" alt="生成的图片">
+    <div class="actions"><a class="read-more" id="download">下载 PNG ↓</a><button id="close-export">收起</button></div>
+   </div>
+  </figure>
+ </section>
+ <div class="chapter-end"><a href="detection.html#hide" class="read-more">← 上一章《目标检测》</a><a href="#first" class="read-more">回到开头 ↑</a></div>
+</main>
+<footer><details id="sources"><summary>院落图、模型和参考资料</summary>
+<p>三只猫的院落图由本站用 OpenAI 图像生成工具创作，与第六章相同。山水画、像素猫和蒙版练习由本站绘制。第 03 节的颜色规则为教学实验，不能代表所有传统分割方法。</p>
+<p>本章使用 <a href="https://docs.pytorch.org/vision/0.21/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn_v2.html" target="_blank" rel="noreferrer">TorchVision 0.21 的 Mask R-CNN ResNet-50 FPN V2</a>（COCO_V1 权重）。检测框和蒙版分数由模型在本地预先计算。选取检测分数至少为 0.5 的三个猫实例，按从左到右排列。第六章使用 YOLOX-s，两个模型的框会有差别。</p>
+<p>用于显示的蒙版分数乘 100 后取整数部分。这里的分数表示模型的倾向，不能直接当成准确率。分数图和抠图来自实际输出，切换过程、配色和标记用于讲解。贴纸按蒙版直接抠取，明信片另加白边。胡须、毛尖和被挡住的地方都可能不完整。</p>
+<p>教学参考 <a href="https://zh.d2l.ai/chapter_computer-vision/semantic-segmentation-and-dataset.html" target="_blank" rel="noreferrer">《动手学深度学习》语义分割和数据集</a>、<a href="https://cs231n.stanford.edu/slides/2025/lecture_9.pdf" target="_blank" rel="noreferrer">Stanford CS231n 第 9 课</a>、<a href="https://openaccess.thecvf.com/content_iccv_2017/html/He_Mask_R-CNN_ICCV_2017_paper.html" target="_blank" rel="noreferrer">He 等的 Mask R-CNN 论文</a>。</p>
+</details></footer>
+<script>/*engine*/</script>
+</body></html>

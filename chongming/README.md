@@ -1,12 +1,18 @@
-# 重明 · 视觉入门 v0.11
+# 重明 · 视觉入门 v0.12
 
 [重明](https://yweng.dev/chongming/) 延续同一根白胡须，带读者从像素、边缘走到滤镜、卷积与特征。第一章观察混色、灰度、分辨率、JPEG 压缩与 AI 超分辨率。第二章观察相邻像素的明暗差和颜色差，再把照片变成线稿。第三章从给照片去噪出发，动手调出模糊、锐化、边缘与浮雕。第二、三章的实验可以用本机照片。第四章从两处相同的边缘值出发，画几笔试试手写规则会在哪里认错。第五章训练一张找线的小表，再逐层观察真实卷积神经网络处理同一张猫照时的反应。
 
 ## 从哪一章开始
 
-用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html` 或 `ct.html`。六章及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
+用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html` 或 `ct.html`。七章及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
 
 正式入口为 `/chongming/`。直接访问 `/chongming` 时，脚本会补上末尾的斜线，使相对链接指向正确的章节。
+
+### 第七章《图像分割》
+
+[把院子里的猫贴进山水画](segmentation.html)。从矩形裁剪和沿轮廓抠图的差别出发，修改 8 × 8 像素猫的蒙版，比较简单的颜色规则和实例分割模型。分数图、逐像素门槛、三只猫的蒙版和贴纸共用一份实测结果。用「所有猫」合并三个实例，说明只关心类别时得到的选区。山水画和白边由浏览器绘制，透明贴纸仅导出蒙版选中的原图像素。
+
+运行网站只需构建后的 HTML。复现实测数据时，使用 PyTorch 2.6.0、TorchVision 0.21.0 CPU 版、NumPy 和 Pillow。从 [TorchVision 的模型说明](https://docs.pytorch.org/vision/0.21/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn_v2.html)核对版本，另存[官方权重文件](https://download.pytorch.org/models/maskrcnn_resnet50_fpn_v2_coco-73cbd019.pth)，运行 `python tools/segmentation.py /path/to/maskrcnn_resnet50_fpn_v2_coco-73cbd019.pth`。脚本核对输入及权重摘要，取出检测分数达到 0.5 的猫，记录橘猫的 28 × 28 格分数和三只猫对应原图的逐像素分数。分数乘 100 后向下取整，以连续值的重复次数和数值存入 `media/segmentation.json`。网页不含模型权重。
 
 ### 第六章《目标检测》
 
@@ -163,11 +169,14 @@ node tests/convolution.cjs
 node tests/features.cjs
 node tests/cnn.cjs
 node tests/detection-ct.cjs
+node tests/segmentation.cjs
 ```
 
 默认测试直接载入打包后的 HTML 并关闭网络。前四章用 14 种模拟屏宽，第五章加测 476 像素，一共覆盖 320 至 1440 CSS 像素。320、390、768、820、1280 和 1440 逐项测试。第一章核对放大镜、定位、颜色读取、添加光、灰度、尺寸对照、合并、压缩、条纹和发图选择。第二章核对两章切换、原图与灰度值、门槛临界值、方向、等灰度色、阴影、本机处理、清除及 PNG 文件。第三章对照原图逐像素核算四种滤镜，验证平均、滑窗、权重、锐化、私人照片的本地处理与清除，检查小节链接及三章跳转。第四章复算所有像素的连续长度，测试方向切换、触屏绘制、撤销、插画初始画面和四章跳转。第五章检查训练更新、照片上的真实数值、窗角组合、感受野、12 个通道、触控遮挡、分类结果和五章跳转。另测触控滑动、动画中断和减少动态效果。尚未完成微信及 iOS 真机验证。
 
 第六章与医学影像专题的测试覆盖 15 种视口，检查拖框、分数门槛、去重、遮挡、调窗、各层灰度值、标记显隐及跨篇跳转。
+
+第七章用 15 种模拟宽度检查布局，逐张核对解码后的分数图摘要和导出的 PNG 像素。另测键盘、触屏、深色模式、减弱动画、取消过渡、分数边界、跨章导航和分享链接。WebView 及微信真机上的长按保存尚待实测。
 
 ## 素材和边界
 
