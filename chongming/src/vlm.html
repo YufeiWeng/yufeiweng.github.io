@@ -1,0 +1,83 @@
+<section id="first" data-label="问一张合影" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第八章</span>初识 VLM</b><small>视觉语言模型（VLM）能结合图片和文字回答问题。</small></div>
+  <h1>这三只猫，<br>真是一家吗？</h1>
+  <p>上次我们把猫做成了贴纸。现在把同一张图交给一个能看图的 AI。它数得清猫，也能认出谁是谁的妈妈吗？</p>
+  <p class="guide">先问数量，再问位置，最后点「问关系」。哪些回答能直接从图里核实？</p>
+ </div>
+ <figure class="lab">
+  <canvas id="portrait" width="1152" height="768" role="img" aria-label="左边的橘猫坐着，中间的灰白猫趴在台阶上，右边的黑白猫从花盆后探出头"></canvas>
+  <div class="actions"><button data-ask="0">问数量</button><button data-ask="1">问位置</button><button data-ask="3">问关系</button></div>
+  <div class="exchange" aria-live="polite"><p id="question"></p><div class="reply"><span class="mini">模型原答 · 请对照图片核实</span><span id="answer"></span></div></div>
+  <figcaption id="fact" class="caption"></figcaption>
+  <p class="credit">生成的院落图 · <a href="#sources">Qwen3-VL-2B 离线实测</a> · 标记由本站添加</p>
+ </figure>
+</section>
+<section id="evidence" data-label="分清观察和猜测" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>画面依据</b><small>一句话里，有些细节看得见，有些需要猜。</small></div>
+  <h2>哪只猫看起来最放松？</h2>
+  <p>这次模型还给了理由。我们从回答里挑出了三处。哪些是观察，哪些是推测。</p>
+  <p class="guide">逐个点选这三种说法，对照图片核实。</p>
+ </div>
+ <figure class="lab">
+  <canvas id="rest" width="1000" height="540" role="img" aria-label="放大台阶上的灰白猫，看它的前爪和身体"></canvas>
+  <div class="reply"><span class="mini">模型原答</span><span id="rest-answer"></span></div>
+  <div class="actions"><button data-claim="0">在石阶上</button><button data-claim="1">身体舒展</button><button data-claim="2">看起来最放松</button></div>
+  <figcaption id="why" class="caption" role="status"></figcaption>
+ </figure>
+ <p class="take">姿势给了我们线索。「看起来放松」是有依据的推测，三只猫各自的感受还得另找证据。</p>
+</section>
+<section id="retry" data-label="换个问法再试" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>提示词</b><small>告诉模型你想问什么、希望它怎么回答。</small></div>
+  <h2>要求它只说能证实的，<br>它还会猜吗？</h2>
+  <p>回到开头的亲缘关系。我们重新开了一次对话，图片没变，只把问题说得更仔细。</p>
+  <p class="guide">切换两种问法。两次回答把三只猫说成了什么关系？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-prompt="3">原来的问法</button><button data-prompt="4">要求只说能证实的</button></div>
+  <p class="prompt" id="prompt-question"></p>
+  <div class="reply"><span class="mini">模型原答 · 缺少画面依据</span><span id="prompt-answer"></span></div>
+  <figcaption id="prompt-note" role="status" class="caption"></figcaption>
+ </figure>
+ <p class="take">图里看不出亲缘关系，模型却给出了具体的家谱。这种把没有依据的内容当成事实说出来的现象，常被称为「幻觉」。</p>
+</section>
+<section id="jobs" data-label="画框、抠图还是问答" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>任务与输出</b><small>同一张图，可以得到位置、轮廓或一句话。</small></div>
+  <h2>还需要前两章的模型吗？</h2>
+  <p>假如你想给黑白猫做贴纸，一句「它在花盆后面」还少了什么？</p>
+  <p class="guide">切换三种结果。哪一种能帮你沿着猫的轮廓剪开，把花盆留在外面？</p>
+ </div>
+ <figure class="lab">
+  <canvas id="tools-view" width="1152" height="768" role="img" aria-label="对比三只猫的检测框、黑白猫的分割蒙版和看图问答"></canvas>
+  <div class="actions"><button data-job="0">目标检测</button><button data-job="1">实例分割</button><button data-job="2">看图问答</button></div>
+  <figcaption id="job-note" class="caption" role="status"></figcaption>
+  <p class="credit">框和蒙版来自上章的 Mask R-CNN · 问答来自 Qwen3-VL</p>
+ </figure>
+ <details class="deeper"><summary>怎么根据任务和开销选方法？</summary>
+  <p>如果机位固定，只想知道画面有没有变化，可以先比较相邻两帧的像素。光线一变也会触发提醒。想知道哪里有猫，可以试专门的检测器。</p>
+  <p>如果问题经常换，能用文字提问的模型更灵活。这次用的视觉语言模型有约 21 亿个参数，按每个参数 2 字节算，光存放权重就需要约 4.3 GB，运行时还要额外内存。生成长回答还需要更多计算。</p>
+  <p>实际速度和费用受模型、图片大小、硬件及计费方式影响。比较准确性时，要在同一批图上做同一件事。</p>
+ </details>
+</section>
+<section id="poem" data-label="给照片配两句诗" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>创作</b><small>给照片配诗时，可以有意加入想象。</small></div>
+  <h2>如果请它写首诗呢？</h2>
+  <p>想把这张合影做成明信片，给它配两句七言诗怎么样？写图注时要说得有凭有据，写诗时却可以让猫做个梦。</p>
+  <p class="guide">翻开诗句，再切到「核对画面」。哪些词是你能在图里找到的？</p>
+ </div>
+ <figure class="lab">
+  <div class="poem-photo"><img id="verse-photo" width="1536" height="1024" alt="院子里的三只猫和花盆"><div id="verse"></div></div>
+  <div class="actions"><button data-verse="0">看照片</button><button data-verse="1">翻开诗句</button><button data-verse="2">核对画面</button></div>
+  <figcaption id="verse-note" class="caption" role="status"></figcaption>
+ </figure>
+ <p class="take">看图说事得有依据，写诗可以发挥想象。模型又是怎样一步步写出这些话的？</p>
+</section>
+<!--sources-->
+<p>院落图由本站使用 OpenAI 图像生成工具创作，没有可查的猫咪家谱。第 04 节的框与蒙版来自<a href="segmentation.html#sources">第七章的同图实测</a>。本页讲的是这些示例的输出，有些视觉语言模型还支持定位等其他任务。</p>
+<p>本站用 <a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct" target="_blank" rel="noreferrer">Qwen3-VL-2B-Instruct</a>（Apache 2.0）在 CPU 上预先计算，每个问题单独输入同一张图。模型看到 576 × 384 像素，生成时每步选得分最高的词元。按钮切换已保存的原答，不会在线调用模型。几次问答无法代表总体准确率。</p>
+<p id="extra-prompts"></p>
+<p>参考 <a href="https://visualqa.org/" target="_blank" rel="noreferrer">VQA 看图问答</a>、<a href="https://arxiv.org/abs/2305.10355" target="_blank" rel="noreferrer">POPE 物体幻觉研究</a>和<a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noreferrer">Qwen3-VL 技术报告</a>。题目、核对和插图标记由本站设计。</p>

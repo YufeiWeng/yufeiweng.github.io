@@ -51,6 +51,7 @@ const pages={
  'plate.html':text.replace('<body>','<body data-start="shirts">'),
  'average.html':text.replace('<body>','<body data-start="averages">')
 }
+require('./course.cjs')(pages,chapter,read)
 for(const [name,html] of Object.entries(pages)){
  fs.writeFileSync(path.join(__dirname,name),html)
 }

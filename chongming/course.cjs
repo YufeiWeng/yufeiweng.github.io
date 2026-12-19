@@ -1,0 +1,30 @@
+// New chapters share the existing reader layout. Only built lessons appear in navigation.
+const first=['index','edges','convolution','features','cnn','detection','segmentation']
+const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二']
+const lessons=[
+ {slug:'vlm',name:'初识 VLM',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']},
+]
+module.exports=function addReadings(pages,chapter,read){
+ const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
+ const number=item=>'第'+nums[all.indexOf(item)]+'章'
+ const link=item=>'<a class="chapter-link" href="'+item.slug+'.html">'+number(item)+'　'+item.name+' →</a>'
+ const join=items=>items.join('\n    ')
+ for(const key in pages)pages[key]=pages[key].replace('<!--reading-links-->',join(lessons.map(link)))
+ for(const item of lessons){
+  const {slug,images,records}=item,i=all.indexOf(item)
+  const prev=all[i-1],next=all[i+1]
+  const [sections,sources]=read('src/'+slug+'.html').split('<!--sources-->')
+  const toc=Array.from(sections.matchAll(/<section id="([\w-]+)" data-label="([^"]+)"/g),m=>'<a href="#'+m[1]+'">'+m[2]+'</a>')
+  if(!sources||!toc.length||toc.length!==sections.match(/<section /g).length)throw Error('Missing section or source for '+slug)
+  const links=join([...toc,...all.slice(0,i).reverse().map(link),...all.slice(i+1).map(link)])
+  const navigation='<a href="'+prev.slug+'.html" class="read-more">← 上一章《'+prev.name+'》</a>'+
+   (next?'<a class="read-more" href="'+next.slug+'.html">'+next.name+' <span>→</span></a>':'<a class="read-more" href="#first">回到开头 ↑</a>')
+  const fields={...item,number:number(item),links,navigation,sections,sources}
+  const data=Object.fromEntries(records.map(key=>[key,JSON.parse(read('media/'+key+'.json'))]))
+  pages[slug+'.html']=chapter('reading',images,['reading',slug],'lesson.css')
+   .replace(/{{(\w+)}}/g,(_,k)=>fields[k])
+   .replace('/*readingStyles*/',()=>read('src/reading.css')+read('src/'+slug+'.css'))
+   .replace('/*records*/{}',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
+ }
+}

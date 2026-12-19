@@ -1,0 +1,80 @@
+// Standalone/offline, no remote services. Optional argument selects one chapter.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
+const widths=[320,360,375,390,414,430,451,476,525,768,781,820,990,1280,1440]
+const route='https://reader.test/chongming/'
+const chapters={
+ async vlm({p,select,value,data}){
+  assert.equal(data.parameters,2127532032)
+  for(const k of [1,3,0]){
+   await select('ask',k)
+   assert.equal(await value('question'),data.answers[k].q)
+   assert.equal(await value('answer'),data.answers[k].a)
+  }
+  await select('claim',2);assert.match(await value('why'),/推测/)
+  await select('prompt',4);assert.equal(await value('prompt-answer'),data.answers[4].a)
+  await select('job',1)
+  assert(await p.evaluate(()=>ctx('tools-view').getImageData(940,393,1,1).data[1]>155))
+  await select('job',2);assert((await value('job-note')).includes(data.answers[1].a))
+  for(const i of [1,2,1,0]){
+   await select('verse',i)
+   assert.equal(await value('verse'),i?data.answers[5].a:'')
+   assert.equal(await p.locator('#verse mark').count(),+(i===2))
+  }
+ },
+}
+async function check(browser,slug){
+ const file=read(slug+'.html'),data=JSON.parse(read('media/'+slug+'.json'))
+ assert(file.includes(JSON.stringify(data).replace(/</g,'\\u003c')))
+ assert(!file.includes('{{')&&!file.includes('<!--reading-links-->'))
+ const issues=[]
+ const p=await browser.newPage({hasTouch:true,viewport:{width:390,height:860},reducedMotion:'reduce'})
+ p.setDefaultTimeout(4500)
+ p.on('pageerror',e=>issues.push(e.message))
+ p.on('console',m=>{if(m.type()==='error')issues.push(m.text().slice(0,100))})
+ await p.route('**/*',r=>{
+  if(r.request().url()===route+slug+'.html')return r.fulfill({body:file,contentType:'text/html'})
+  issues.push(r.request().url().slice(0,100));return r.abort()
+ })
+ await p.goto(route+slug+'.html')
+ await p.waitForSelector('body[data-ready="1"]')
+ const value=id=>p.locator('#'+id).textContent()
+ const tap=s=>p.locator(s).tap()
+ const select=async (k,v)=>{
+  const s='[data-'+k+'="'+v+'"]'
+  await tap(s)
+  assert.equal(await p.locator(s).getAttribute('aria-pressed'),'true')
+ }
+ const range=async(id,v)=>p.locator('#'+id).evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input'))},v)
+ const run=()=>chapters[slug]({p,value,tap,select,range,data})
+ assert.equal(await p.locator('section').count(),5)
+ assert.equal(await p.locator('#toc a[href^="#"]').count(),5)
+ await tap('#contents');await p.keyboard.press('Escape');assert(await p.locator('#toc').isHidden())
+ await run()
+ await p.evaluate(()=>document.querySelectorAll('details').forEach(x=>x.open=true))
+ for(const width of widths){
+  await p.setViewportSize({width,height:812})
+  const overflow=await p.evaluate(()=>{
+   const els=[document.documentElement,...document.querySelectorAll('header,main,section,.lab,button,.lead,.tokens,.meter,.actions,.chapter-end')]
+   return els.filter(e=>e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.id||e.className||e.textContent.slice(0,10),e.clientWidth,e.scrollWidth])
+  })
+  assert.deepEqual(overflow,[],slug+' '+width+' '+JSON.stringify(overflow))
+ }
+ await tap('#theme');assert.equal(await p.locator('html').getAttribute('data-theme'),'dark')
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ await run()
+ const links=await p.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')))
+ for(const link of links){
+  if(link.startsWith('#'))assert.equal(await p.locator(link).count(),1)
+  if(/^[a-z-]+\.html/.test(link))assert(fs.existsSync(path.join(__dirname,'..',link.split('#')[0])))
+ }
+ assert.deepEqual(issues,[])
+ await p.close()
+ console.log(slug,'OK',widths.length,'widths, light/dark, touch, offline, sources, lesson-specific interactions')
+}
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--no-proxy-server']})
+ try{for(const slug of process.argv[2]?[process.argv[2]]:Object.keys(chapters))await check(browser,slug)}
+ finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

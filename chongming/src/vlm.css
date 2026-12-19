@@ -1,0 +1,11 @@
+.vlm #question,.vlm .prompt{margin-top:14px;font-size:16px;font-weight:600;color:var(--ink)}
+.vlm .poem-photo{position:relative}
+.vlm #verse{position:absolute;inset:0;padding:4% 0;text-align:center;background:linear-gradient(#18211ed9,transparent 52%);font:600 clamp(18px,4.7vw,25px)/1.6 var(--serif);color:white;white-space:pre-line;border-radius:9px;text-shadow:0 1px 6px #111}
+.vlm #verse:empty{display:none}
+.vlm #verse mark{background:none;color:#ffe37e}
+.vlm .prompt{min-height:3.5em}
+.vlm #retry .reply{min-height:9em}
+.vlm .exchange{text-align:left}
+.vlm #retry button:last-child{flex:1.5}
+@media(prefers-reduced-motion:no-preference){.vlm #verse:not(:empty){animation:ink-in .55s both}@keyframes ink-in{from{opacity:0;transform:translateY(6px)}}}
+.vlm [data-claim="2"]{flex:1.4}
