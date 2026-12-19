@@ -49,10 +49,10 @@ function drawingPad(){
   $('blank').disabled=!picture.data.some(Boolean)
   write($('draw-count'),count+' 段')
   write($('draw-note'),!enabled.size?'选一个方向，看看哪些笔画会亮起来。':
-   $('blank').disabled?'拖动画一条细线，或点「重画小猫」。':
+   $('blank').disabled?'选「画笔」画一条细线，或点「重画小猫」。':
    !count?'暂时没找到。换个方向或把门槛调低试试。':
    '线条相交或变粗，两侧也会亮起来，金线就可能断开。')
-  aria(canvas,'label','像素画板，找到 '+count+' 段。方向键移动，空格或回车落笔。'+(keyboard?'第 '+(cursor.y+1)+' 行第 '+(cursor.x+1)+' 列。':''))
+  aria(canvas,'label','像素画板，找到 '+count+' 段。方向键移动，空格或回车'+(tool==='pen'?'画一格':'擦一格')+'。'+(keyboard?'第 '+(cursor.y+1)+' 行第 '+(cursor.x+1)+' 列。':''))
  }
  function remember(data){
   if(data.some((v,i)=>v!==picture.data[i]))undo.push(data)
@@ -106,7 +106,7 @@ function drawingPad(){
   enabled.clear();enabled.add('h');press('line','h');paint()
  }
  $('restart').onclick=reset
- connect('tool',v=>{tool=v;press('tool',v)})
+ connect('tool',v=>{tool=v;press('tool',v);paint()})
  connect('line',key=>{
   if(enabled.has(key))enabled.delete(key);else enabled.add(key)
   all('[data-line]').forEach(b=>aria(b,'pressed',enabled.has(b.dataset.line)))

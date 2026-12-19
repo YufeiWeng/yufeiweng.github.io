@@ -74,7 +74,7 @@ function compareAcross(){
    $(id).classList.toggle('yes',delta>=gap)
    write($(id),sample[1]+' − '+n+' = '+(delta<0?'−'+(-delta):delta)+(delta>=gap?' ✓':' ×'))
   }
-  write($('triplet-note'),lines.hits[i]?'两边都相差至少 15，记下'+(key==='hair'?'乙':'甲')+'这一格。':'下面的 163 比中间的 119 还亮。这一格不记。')
+  write($('triplet-note'),lines.hits[i]?'中间比上下两格都至少亮 15，记下'+(key==='hair'?'乙':'甲')+'这一格。':'下面的 163 比中间的 119 还亮。这一格不记。')
  }
  connect('pick',show);show('hair')
 }
@@ -130,7 +130,7 @@ function countAlong(){
    const i=offset(targets[j])+col-8,g=field.data,mid=g[i],high=Math.max(g[i-W],g[i+W])
    box(c,col*54+3,56,48,158,jade,4)
    const line=(j?'乙':'甲')+' · 上 '+g[i-W]+'，中 '+mid+'，下 '+g[i+W]+'。'
-   const why=mid<high?'中间比旁边暗。':mid===high?'中间和一侧一样亮。':
+   const why=mid<high?'上下两格中，至少有一格比中间亮。':mid===high?'中间和一侧一样亮。':
     lines.hits[i]?'两边都至少暗 15，够亮。':'有一边只暗了 '+(mid-high)+'，差不到 15。'
    write($('trace-note'),line+why)
   }
