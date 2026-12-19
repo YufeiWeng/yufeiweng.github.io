@@ -108,7 +108,7 @@ function noiseDemo(){
   frame.style.setProperty('--split',split.value+'%')
   $('tag-before').hidden=percent<26
   $('tag-after').hidden=percent>73
-  aria(split,'valuetext','左边原图占 '+split.value+'%')
+  aria(split,'valuetext','左边加了噪点的照片占 '+split.value+'%')
  }
  function halt(pause=false){
   cancelAnimationFrame(raf);active=false;last=0;paused=pause
