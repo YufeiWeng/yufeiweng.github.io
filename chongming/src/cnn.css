@@ -1,0 +1,161 @@
+.neural{--jade:#16665c;--mint:#c8e7dd;--coral:#f4cec0;font-variant-numeric:tabular-nums}
+[data-theme=dark] .neural{--jade:#98e8d9;--mint:#23564b;--coral:#643b30}
+.neural .spread{row-gap:14px}
+.neural .opening{padding:clamp(30px,3.3vw,48px) 0}
+.neural .opening .lead{padding:0}
+.neural .guide{font-size:15px;margin-top:13px;color:var(--muted)}
+.neural .opening .guide{color:var(--red)}
+.lab{min-width:0}
+.neural .lab canvas,.neural .lab img{width:100%;border-radius:8px;user-select:none}
+.neural .caption{font-size:14px;text-wrap:balance;min-height:3.44em;margin-top:10px}
+.credit{color:var(--muted);font-size:13px;line-height:1.6;text-align:center;text-wrap:balance}
+.neural .take{font-size:18px;grid-column:1/-1;margin-top:10px}
+.neural .slider output{color:var(--red);white-space:nowrap;font-size:14px}
+.mask-lab{width:min(100%,424px);justify-self:center}
+.mask-photo{position:relative;isolation:isolate}
+.mask-photo canvas{touch-action:none;cursor:grab;-webkit-touch-callout:none}
+.mask-photo canvas:active{cursor:grabbing}
+.score-tag{color:#fffdf5;position:absolute;left:14px;top:14px;padding:6px 12px;background:#142728e8;backdrop-filter:blur(7px);border-radius:6px;pointer-events:none;font-size:15px}
+.score-tag strong{color:#9ef2dc;margin-left:6px;font:600 20px/1.5 var(--sans)}
+.mask-lab .slider{margin-top:4px}
+.mask-lab .slider+.caption{margin-top:0;min-height:1.72em;margin-bottom:4px}
+.panel{padding:22px;background:var(--pale);border-radius:12px}
+.switch{display:flex;gap:7px}
+.switch button{min-width:78px}
+.learn-head{font-size:15px}
+.lesson-board{display:grid;grid-template-columns:1fr 1.02fr;align-items:center;gap:clamp(24px,4vw,44px);margin:20px 0 6px}
+.kernel-box{text-align:center}
+.nine{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);aspect-ratio:1;gap:3px}
+#weights{max-width:186px;margin:auto}
+#weights span{display:grid;place-items:center;border-radius:5px;font-size:19px;background:color-mix(in srgb,var(--mint) var(--mix),var(--bg));color:var(--jade);font-weight:600}
+#weights .subtract{background:color-mix(in srgb,var(--coral) var(--mix),var(--bg));color:var(--red)}
+.legend{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:7px;font-size:13px;color:var(--muted)}
+.legend i{width:12px;height:12px;display:inline-block;border-radius:2px;background:var(--jade)}
+.legend i+i{margin-left:6px;background:var(--red)}
+.exercises{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 7px;align-items:center;text-align:center;justify-items:center}
+.exercises strong{font-size:19px;color:var(--jade)}
+.nine.sample9{width:100%;max-width:51px;gap:1px;background:#939997;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.sample9 i{background:#203037}
+.sample9 .light{background:white}
+.sample9.target{box-shadow:0 0 0 2px var(--pale),0 0 0 4px var(--jade)}
+.more{margin-top:8px;border-top:1px solid var(--border);font-size:14px}
+.more summary{color:var(--red);padding:10px 0 0;min-height:40px}
+.more p{margin:8px 0}
+.neural .select-scan{margin-top:0;margin-bottom:12px}
+.scan-pair,.stage-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scan-pair figcaption,.stage-pair figcaption,.corner-strip figcaption{text-align:center;margin-top:6px}
+#scan-photo,#scan-map{cursor:crosshair;touch-action:pan-y}
+.scan-detail{margin-top:11px;padding:14px 12px}
+.signal{justify-content:center;margin-top:12px;font-size:14px;gap:14px}
+.signal strong{font-size:18px;min-width:2.4em;text-align:center}
+.signal strong:last-child{color:var(--jade)}
+.gate{position:relative;display:inline-grid;text-align:center;font-size:12px;padding-bottom:3px;border-bottom:1px solid var(--muted);min-width:52px;color:var(--muted)}
+.gate:after{content:'';position:absolute;right:0;bottom:-1px;border-top:1px solid;width:8px;transform:rotate(35deg);transform-origin:right}
+.corner-strip,.corner-sum,.stages,.views,.choices{display:flex;gap:10px;align-items:center}
+.corner-strip figure,.stages button,.views button,.choices button{flex:1;min-width:0}
+.corner-sum{margin:19px auto 10px;max-width:86%;justify-content:space-between;color:var(--muted);text-align:center}
+.corner-sum strong,.corner-sum span{display:block;font-size:14px}
+.corner-sum strong{color:var(--ink);font-size:23px}
+#right-score{color:var(--jade)}
+#down-score{color:var(--red)}
+.corner-sum b{font-weight:400;font-size:21px}
+#corner-answer{border-top:1px solid var(--border);font-size:15px;text-align:center;color:var(--red);padding-top:10px}
+#corner-answer.hit{color:var(--jade)}
+.stages{gap:6px;margin-top:14px}
+.stages button{padding:7px 2px}
+#walk{min-width:81px}
+#channels{min-width:76px}
+.views{margin-top:6px}
+.views button{display:flex;align-items:center;gap:9px;padding:6px;font-size:14px;justify-content:center}
+.views button[aria-pressed=true],.choices button[aria-pressed=true]{border-color:var(--jade);background:var(--mint);color:var(--jade)}
+.neural .views canvas{width:44%;max-width:62px;border-radius:4px}
+#stage-note{margin-bottom:3px}
+.choices{gap:10px;margin-bottom:18px}
+.choices button{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px;padding:7px}
+.neural .choices canvas{max-width:100px;border-radius:4px}
+#breakdown>div{display:grid;grid-template-columns:6em minmax(20px,1fr) 4.6em;align-items:center;gap:8px;font-size:15px;margin-top:6px}
+#breakdown i{height:9px;background:var(--shade);border-radius:3px;overflow:hidden}
+#breakdown b{display:block;height:100%;background:var(--jade);transition:width .32s}
+#breakdown span:last-child{text-align:right}
+#breakdown .best{color:var(--jade);font-weight:600}
+#breakdown>div:last-child{color:var(--muted)}
+#breakdown>div:last-child b{background:var(--muted)}
+.score-total{padding-top:12px;border-top:1px solid var(--border);margin-top:14px}
+.score-total strong{font-size:22px;color:var(--jade)}
+.answer-line{display:grid;grid-template-columns:1.55fr 1fr;margin-top:12px;line-height:1.55;align-items:start}
+.answer-line div{display:grid}
+.answer-line div:last-child{text-align:right}
+#winner{font-size:17px;color:var(--ink)}
+#remain{font-size:18px;color:var(--jade)}
+.close-note{padding:42px 0;max-width:34em;margin:auto;text-wrap:pretty}
+.close-note h3{text-align:center}
+.neural .chapter-end{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border)}
+@media(max-width:980px){
+ .neural .spread{column-gap:36px}
+ .panel{padding:16px}
+ .neural .guide{font-size:14px}
+ .lesson-board{gap:22px}
+ .views button{gap:5px;font-size:13px}
+ .neural .read-more{font-size:14px}
+ .neural .caption{font-size:13px}
+}
+@media(max-width:780px){
+ .neural .opening{padding:26px 0 31px}
+ .neural .guide{margin-top:7px}
+ .neural .take{font-size:16px;text-align:left;margin-top:0}
+ .neural .slider,.neural .slider output,.credit{font-size:13px}
+ .credit{font-size:12px}
+ .score-tag{padding:5px 10px;font-size:14px;left:10px;top:10px}
+ .score-tag strong{font-size:17px}
+ .more{font-size:13px}
+ .neural .actions button,.switch button,.stages button,.neural .solid,.choices button{font-size:14px}
+ .neural .lab .caption{margin-top:6px}
+ .mask-lab .slider+.caption{margin-top:0}
+ #weights span{font-size:16px}
+ .exercises{gap:9px 4px}
+ .exercises strong{font-size:16px}
+ .exercises small{font-size:12px}
+ .scan-pair,.stage-pair,.corner-strip,.views,.choices{gap:7px}
+ .signal{gap:10px;font-size:13px}
+ .signal strong{font-size:16px}
+ .corner-sum{margin-top:12px}
+ .corner-sum strong{font-size:20px}
+ .corner-sum span,#corner-answer{font-size:14px}
+ .views button{flex-direction:column}
+ .neural .views canvas{width:100%;max-width:74px}
+ .choices button{padding:5px}
+ #breakdown>div{font-size:14px}
+ .close-note{padding:28px 0;font-size:15px}
+ .close-note h3{text-align:left}
+}
+@media(max-width:475px){.neural .location{display:none}.neural .series{margin-right:auto}}
+@media(max-width:365px){
+ .panel{padding:12px}
+ .switch button{min-width:54px;padding:6px 8px}
+ .lesson-board{gap:14px}
+ #weights span,.exercises span{font-size:14px}
+ .legend,.scan-pair figcaption,.corner-strip figcaption,.stage-pair figcaption,.views button,.neural .slider output{font-size:12px}
+ .neural .actions button,.stages button,.neural .solid,.choices button,.neural .read-more{font-size:13px}
+ .neural .slider,.signal{gap:6px}
+ .signal .gate{min-width:40px}
+ .corner-sum{max-width:100%}
+ #breakdown>div{font-size:13px}
+ #winner,#remain{font-size:15px}
+}
+.neural #difference{min-width:8.3em}
+.neural #epoch-num{min-width:3.2em}
+.field-lab{grid-column:1/-1;border-top:1px solid var(--border);padding-top:38px;margin-top:26px}
+.field-lab h3{font-size:clamp(22px,2vw,26px)}
+#field-extent{min-width:8.1em}
+#field-play{min-width:82px}
+#breakdown>div{grid-template-columns:6em minmax(20px,1fr) 5.1em}
+@media(max-width:780px){
+ .field-lab{padding-top:25px;margin-top:14px}
+ .neural .lead h2{font-size:clamp(23px,6.5vw,26px)}
+ .neural #layers h2 br,.neural #scores h2 br{display:inline}
+ .neural #field-play{min-width:68px;padding-inline:9px}
+}
+@media(max-width:365px){
+ .neural #combine h2 br,.neural #apply h2 br{display:inline}
+ .neural .slider input[type=range]{min-width:0}
+}

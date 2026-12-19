@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>遮住胡须，还认得猫吗？ · 卷积神经网络 · 重明</title>
+<meta name="description" content="移动灰条，看看电脑还认不认得 Chelsea。自己训练一个卷积核，再看真正的卷积神经网络怎样从一张照片算出分类得分。">
+<!--icon--><style>/*styles*/</style>
+</head>
+<body class="neural">
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">视觉入门</span>
+  <span class="location" id="location">卷积神经网络</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden><div class="menu-title apart">第五章　卷积神经网络<small id="menu-count">01 / 07</small></div>
+    <a href="#first">遮住胡须，还认得猫吗</a><a href="#train">教一张小表找线</a><a href="#apply">拿照片试一试</a><a href="#combine">两条线怎样拼成窗角</a><a href="#layers">跟着照片逐层看</a><a href="#scores">家猫得分从哪里来</a><a href="#cover">让电脑改口</a>
+    <a class="chapter-link" href="features.html#context">← 第四章　特征</a>
+    <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积</a>
+    <a class="chapter-link" href="edges.html">第二章　边缘</a>
+    <a class="chapter-link" href="index.html">第一章　像素</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <section id="first" class="spread opening">
+  <div class="lead">
+   <div class="kicker"><b><span>第五章</span>卷积神经网络</b><small>从例子中学会找线索，再一层层组合起来。</small></div>
+   <h1>遮住胡须，<br>还认得猫吗？</h1>
+   <p>在相册里搜「猫」，电脑凭什么能找到 Chelsea？上章我们教它找白线。要是把白胡须遮住呢？</p>
+   <p class="guide">遮胡须和遮眼睛，哪次得分降得更多？</p>
+  </div>
+  <figure class="lab mask-lab">
+   <div class="mask-photo" id="band-photo">
+    <canvas width="224" height="224" id="band-view" role="img" aria-label="Chelsea 的正方形照片"></canvas>
+    <div class="score-tag">家猫得分 <strong id="cat-value"></strong></div>
+   </div>
+   <div class="actions" role="group" aria-label="遮挡位置"><button data-band="-1">原图</button><button data-band="160">遮胡须</button><button data-band="52">遮眼睛</button></div>
+   <div class="slider"><label for="band">移动灰条</label><input type="range" min="-1" max="160" value="-1" id="band"><output id="difference" for="band"></output></div>
+   <figcaption id="band-note" aria-live="polite" class="caption"></figcaption>
+   <div class="credit">SqueezeNet 1.1 预先实测 · 家猫五类得分之和</div>
+  </figure>
+ </section>
+ <section id="train" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>02</span>训练</b><small>对照答案，一次次调整小表里的数。</small></div>
+   <h2>谁来填这九个数？</h2>
+   <p>认猫的网络里也有第三章学过的小表，叫卷积核。先教一张表找横线。我们只给目标，横线得 100 分，另外两张得 0 分。</p>
+   <p class="guide">白格算 1，黑格算 0。把白格对应的数加起来，就是这张图的分数。</p>
+   <p class="guide">点「学一轮」。分数低于目标，电脑就往上调白格对应的数。高了就往下调。</p>
+  </div>
+  <div class="lab panel">
+   <div class="learn-head apart"><span>教它找什么？</span><div class="switch" role="group" aria-label="训练目标"><button data-goal="h">横线</button><button data-goal="v">竖线</button></div></div>
+   <div class="lesson-board">
+    <div class="kernel-box">
+     <div class="nine" id="weights" role="img" aria-label="卷积核"></div>
+     <div class="legend"><i></i>加分 <i></i>扣分</div>
+    </div>
+    <div class="exercises">
+     <small>例子</small><small>目标</small><small>得分</small>
+     <div class="nine sample9" id="ex-h" role="img" aria-label="横线"></div><span id="goal-h"></span><strong id="guess-h"></strong>
+     <div class="nine sample9" id="ex-v" role="img" aria-label="竖线"></div><span id="goal-v"></span><strong id="guess-v"></strong>
+     <div class="nine sample9" id="ex-w" role="img" aria-label="全白"></div><span id="goal-w"></span><strong id="guess-w"></strong>
+    </div>
+   </div>
+   <div class="slider"><label for="epoch">训练进度</label><input type="range" id="epoch" value="0" min="0" max="24"><output id="epoch-num" for="epoch"></output></div>
+   <div class="actions"><button id="step">学一轮</button><button class="solid" id="learn">连续学</button><button id="clear-weights">从头来</button></div>
+   <p class="caption" id="train-note" aria-live="polite"></p>
+   <details class="more"><summary>第一轮为什么加 10？</summary>
+    <p>开始时，小表全是 0。目标图少了 100 分。每个白格都参与了加法，于是给对应的数各补上差距的十分之一。三个 10 加起来，下一次就得 30 分。</p>
+    <p>全白图也跟着拿了 30 分，比目标多了。下一轮，它会让九格各减 3。每张图提出的改动一起算。训练用小数，画面里的数分别取整，偶尔会差 1 分。</p>
+   </details>
+  </div>
+ </section>
+ <section id="apply" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>03</span>激活</b><small>决定哪些信号往下一层传。</small></div>
+   <h2>小表能找到<br>真的白胡须吗？</h2>
+   <p>把学了 24 轮的两张小表分别扫过照片。每个位置都算一个分数。特征图上越亮，表示这里得分越高。</p>
+   <p class="guide">这里用 ReLU 这条规则，正分照传，负分变成 0。算出一格的分数，再决定传多少，就是一个「神经元」在做的事。</p>
+  </div>
+  <figure class="lab">
+   <div class="actions select-scan" role="group" aria-label="使用哪张卷积核"><button data-axis="h">找横线</button><button data-axis="v">找竖线</button></div>
+   <div class="scan-pair">
+    <figure><canvas id="scan-photo" width="896" height="576" tabindex="0" role="group" aria-label="选择照片上的位置，支持点按和方向键"></canvas><figcaption>原图</figcaption></figure>
+    <figure><canvas id="scan-map" width="896" height="576" role="img" aria-label="对应方向的特征图"></canvas><figcaption>传给下一层的特征图</figcaption></figure>
+   </div>
+   <div class="scan-detail panel">
+    <div class="scan-pair">
+     <canvas id="zoom-photo" width="420" height="132" role="img" aria-label="原图选区的放大图"></canvas>
+     <canvas id="zoom-map" width="420" height="132" role="img" aria-label="特征图相同位置的放大图"></canvas>
+    </div>
+    <div class="apart signal"><span>黄框中心</span><strong id="response"></strong><span class="gate">ReLU</span><strong id="sent"></strong></div>
+   </div>
+   <div class="actions" role="group" aria-label="检查照片上的位置"><button data-pick="hair">白胡须</button><button data-pick="below">胡须下方</button><button data-pick="brow">额头</button></div>
+   <figcaption class="caption" id="response-note" aria-live="polite"></figcaption>
+  </figure>
+ </section>
+ <section id="combine" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>04</span>叠层</b><small>上一层的几张特征图，成为下一层的输入。</small></div>
+   <h2>一横一竖，<br>一定是个窗角吗？</h2>
+   <p>先看窗框左上角。第一层用两张小表分别找横线和竖线。第二层从窗角出发，往右看一格，再往下看一格。</p>
+   <p class="guide">让竖边断开一截。两条线还在，原来的窗角还在吗？</p>
+  </div>
+  <figure class="lab panel corner-lab">
+   <div class="corner-strip">
+    <figure><canvas id="window-grid" width="330" height="330" role="img" aria-label="窗框像素图，黄框在左上角"></canvas><figcaption>窗框</figcaption></figure>
+    <figure><canvas id="h-grid" width="330" height="330" role="img" aria-label="第一层找到的横线"></canvas><figcaption>横线图</figcaption></figure>
+    <figure><canvas id="v-grid" width="330" height="330" role="img" aria-label="第一层找到的竖线"></canvas><figcaption>竖线图</figcaption></figure>
+   </div>
+   <div class="corner-sum">
+    <div><span>右一格</span><strong id="right-score"></strong></div><b>＋</b>
+    <div><span>下一格</span><strong id="down-score"></strong></div><b>＝</b>
+    <div><span>合计</span><strong id="sum-score"></strong></div>
+   </div>
+   <div id="corner-answer" aria-live="polite"></div>
+   <div class="actions" role="group" aria-label="更改窗框"><button data-window="joined">拼在一起</button><button data-window="gap">断开竖边</button><button data-window="lower">整窗下移</button></div>
+   <figcaption class="caption">教学示意 · 第一层用刚才学的小表。第二层的规则由我们定，合计超过 150 分就标出窗角。</figcaption>
+  </figure>
+  <div class="field-lab spread">
+   <div class="lead">
+    <h3>一次只看九格，<br>怎么能看得更远？</h3>
+    <p>第一层的一格能看到原图的 3 × 3 格。第二层再看第一层相邻的九格。它们看到的范围有重叠，合起来正好是 5 × 5 格。</p>
+    <p class="guide">金框圈出中心一点可能用到的范围，也叫「感受野」。白色虚线是上一层的范围。</p>
+   </div>
+   <figure class="lab">
+    <canvas id="field-grid" width="696" height="456" role="img" aria-label="示意网格，金框标出中心一格能用到的原图范围"></canvas>
+    <div class="slider"><button class="solid" id="field-play">叠几层</button><input id="field-depth" type="range" value="1" min="0" max="8" aria-label="连续叠加的卷积层数"><output id="field-extent" for="field-depth"></output></div>
+    <figcaption class="credit">简化示意 · 把照片分成 29 × 19 格。每层用 3 × 3 小表，每次移动一格。</figcaption>
+   </figure>
+  </div>
+ </section>
+ <section id="layers" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>05</span>卷积神经网络</b><small>许多卷积核分层协作，简称 CNN。</small></div>
+   <h2>走到深层，<br>还看得出是猫吗？</h2>
+   <p>换回开头认猫的网络。训练时，它先猜照片里有什么，再对照正确答案，从最后一层往前算，看看每层的小表该怎么调。</p>
+   <p class="guide">每层能算出许多张特征图，每张叫一个「通道」。点小图切换通道，拖滑块换层。</p>
+  </div>
+  <figure class="lab">
+   <div class="stage-pair">
+    <figure><img id="reference" width="224" height="224" alt="送入模型的 Chelsea 原图"><figcaption>输入 · 224 × 224</figcaption></figure>
+    <figure><canvas id="activation" width="448" height="448" role="img" aria-label="模型激活图"></canvas><figcaption id="stage-title"></figcaption></figure>
+   </div>
+   <div class="stages" role="group" aria-label="网络中的四站"><button data-stage="0">浅层</button><button data-stage="1">中间</button><button data-stage="2">深层</button><button data-stage="3">分类前</button></div>
+   <div class="slider"><button class="solid" id="walk">逐层看</button><input type="range" min="0" max="3" value="0" id="depth" aria-label="模型中的位置"><output id="channels" for="depth"></output></div>
+   <div class="views" role="group" aria-label="精选三个通道">
+    <button data-channel="0"><canvas width="120" height="120" aria-hidden="true"></canvas><span></span></button>
+    <button data-channel="1"><canvas width="120" height="120" aria-hidden="true"></canvas><span></span></button>
+    <button data-channel="2"><canvas width="120" height="120" aria-hidden="true"></canvas><span></span></button>
+   </div>
+   <figcaption class="caption" id="stage-note" aria-live="polite"></figcaption>
+   <div class="credit">模型真实输出 · 各图单独调亮，亮处表示这张图里反应较强的位置。</div>
+  </figure>
+ </section>
+ <section id="scores" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>06</span>分类</b><small>让候选答案按得分排队。</small></div>
+   <h2>开头的 98.7%，<br>是怎么算出来的？</h2>
+   <p>最后有 1,000 张图，对应 1,000 个类别。这个网络把每张图的数取平均，再把这一千个数换成总和为 100% 的得分。</p>
+   <p class="guide">里面有五种家猫。我们把这五项加起来，看看遮挡前后，哪一项变化最大。</p>
+  </div>
+  <figure class="lab panel scores">
+   <div class="choices" role="group" aria-label="选择对应输入"><button data-split="0"><canvas width="224" height="224" aria-hidden="true"></canvas>原图</button><button data-split="1"><canvas width="224" height="224" aria-hidden="true"></canvas>遮胡须</button><button data-split="2"><canvas width="224" height="224" aria-hidden="true"></canvas>遮眼睛</button></div>
+   <div id="breakdown"></div>
+   <div class="apart score-total"><span>五类家猫合计</span><strong id="total"></strong></div>
+   <figcaption class="caption" id="split-note" aria-live="polite"></figcaption>
+  </figure>
+ </section>
+ <section id="cover" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>07</span>遮挡实验</b><small>只换遮挡位置，比较同一模型的判断。</small></div>
+   <h2>怎样让它改口？</h2>
+   <p>换一张更大的灰纸。试着拖动它，让排在第一位的答案变成一只狗。</p>
+   <p class="guide">纸的大小固定。先遮照片下方，再慢慢移到脸中央。</p>
+  </div>
+  <figure class="lab mask-lab">
+   <div class="mask-photo">
+    <canvas width="224" height="224" id="square-view" role="group" tabindex="0" aria-label="拖动灰色方块，也可以按方向键移动"></canvas>
+   </div>
+   <div class="answer-line" aria-live="polite">
+    <div><small>单项第一名</small><strong id="winner"></strong></div><div><small>五类家猫合计</small><strong id="remain"></strong></div>
+   </div>
+   <div class="actions" role="group" aria-label="移动大灰纸"><button data-place="low">遮下方</button><button data-place="middle">遮正中</button><button data-place="min">家猫最低分</button></div>
+   <figcaption class="caption" id="cover-note"></figcaption>
+   <div class="credit">SqueezeNet 1.1 实测 · 441 个位置，拖动时就近显示</div>
+  </figure>
+  <p class="take">挪动灰纸，猫还是那只猫。变的是模型能用的线索，以及它据此给出的答案。</p>
+ </section>
+ <div class="close-note"><h3>上章找线，这章认猫。</h3>
+  <p>上章，我们规定一条线要多亮、多长。这章，训练让网络自己调出许多张小表。只给一张新照片时，小表已经固定，网络用它们一步步算出得分。</p>
+ </div>
+ <div class="chapter-end"><a class="read-more" href="features.html#context">← 上一章《特征》</a><a class="read-more" href="#first">回到开头 ↑</a></div>
+</main>
+<footer><details><summary>照片、模型、计算方法和参考资料</summary>
+<p>《Chelsea the cat》，摄影 Stefan van der Walt，取自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，采用 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。找线用前四章的 448 × 288 图片。分类用同一张照片居中裁出的 288 × 288 区域，双线性缩放到 224 × 224。</p>
+<p>第 2 至 4 节为独立的小实验。浏览器从全零开始，按三张图的目标分数训练单个无偏置的线性卷积核。每轮将每张图的「目标减得分」乘 0.1，加到该图白格对应的权重上，三张图的改动一次合并。这是对平方误差做梯度下降。这里只学一张表，计算训练分数时不截断负数。</p>
+<p>在原图上用第三章的逐格乘加法，灰度除以 255，边界复制最近的值，负分归零。显示特征图时增强了弱信号。窗角用两个方向各学 24 轮的卷积核，第二层只拿右邻和下邻的指定通道。演示的组合规则、亮线目标与后面的分类模型彼此独立。</p>
+<p>第 1、5、6、7 节为 <a href="https://github.com/onnx/models/tree/main/validated/vision/classification/squeezenet" target="_blank" rel="noreferrer">ONNX Model Zoo · SqueezeNet 1.1</a>（opset 7）的预计算结果。模型在 ImageNet 上训练。这一版使用 ONNX Runtime 1.23.2 在 CPU 上推理。页面只含输入、精选特征图和得分，读者操作不上传。这个实验没有使用手机相册的内部模型。</p>
+<p>灰条高 64 像素，每次移动 1 像素。方块边长 144，每次移动 4 像素。遮罩用 RGB (128, 128, 128)，在标准化之前添加。遮挡本身也引入了新的边界。结果只反映这个模型、这张照片和这种遮法，不能据此认定它只看某一个部位。</p>
+<p>展示了首层激活、两个组合模块的输出和分类前的响应。每处只挑三个通道，各自按峰值着色。中间层还包含压缩空间尺寸的池化等步骤。深层的一个亮点可以用到原图的一大片区域，不能直接当成物体的位置。</p>
+<p>最后一层每张图先取平均，再对 1,000 个数做 softmax。家猫合计为 tabby、tiger cat、Persian cat、Siamese cat、Egyptian cat 五项之和。各项独立四舍五入，总分使用未取整的数计算。分数体现模型的偏好，不能用来鉴定猫的品种或衡量它在其他照片上的准确率。</p>
+<p>方法参考 <a href="https://zh.d2l.ai/chapter_convolutional-neural-networks/conv-layer.html" target="_blank" rel="noreferrer">《动手学深度学习》6.2</a>、Polo Club 的 <a href="https://poloclub.github.io/cnn-explainer/" target="_blank" rel="noreferrer">CNN Explainer</a>、<a href="https://distill.pub/2019/computing-receptive-fields/" target="_blank" rel="noreferrer">Distill 的感受野图解</a>和 Zeiler、Fergus 的<a href="https://arxiv.org/abs/1311.2901" target="_blank" rel="noreferrer">遮挡实验（第 4.2 节）</a>。本章文字、图示与交互由重明制作。</p>
+</details></footer>
+<script>/*engine*/</script>
+</body></html>

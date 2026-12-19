@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto')
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8')
 const svg=read('src/phoenix-eye.svg')
 const modes=['cat-reference','cat-input','cat-linear','cat-sr','shirt-horizontal','shirt-vertical','shirt-input','shirt-sr']
-const samples=Object.fromEntries(modes.map(id=>[id,'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'media',id+'.png')).toString('base64')]))
+const samples=Object.fromEntries([...modes,'cnn-input'].map(id=>[id,'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'media',id+'.png')).toString('base64')]))
 function chapter(file,keys,scripts,style=''){
  const data=Object.fromEntries(keys.map(k=>[k,samples[k]]))
  const engine=read('src/common.js').replace('/*samples*/{}',()=>JSON.stringify(data))+'\n'+scripts.map(n=>read('src/'+n+'.js')).join('\n')
@@ -18,11 +18,16 @@ function chapter(file,keys,scripts,style=''){
 const text=chapter('index',modes,['means','story'])
 const edges=chapter('edges',['cat-reference'],['edges','edge-art'],'edges.css')
 const filters=chapter('convolution',['cat-reference'],['filters','filter-views','filter-lab'],'filters.css')
+const features=chapter('features',['cat-reference'],['player','feature-lines','features','feature-art'],'features.css')
+const cnn=chapter('cnn',['cat-reference','cnn-input'],['player','cnn-train','cnn-demo','cnn'],'cnn.css')
+ .replace('/*observations*/{}',()=>read('media/cnn.json').trim())
 // These standalone pages are served directly at /chongming/ by the static site.
 const pages={
  'index.html':text,
  'edges.html':edges,
  'convolution.html':filters,
+ 'features.html':features,
+ 'cnn.html':cnn,
  'plate.html':text.replace('<body>','<body data-start="shirts">'),
  'average.html':text.replace('<body>','<body data-start="averages">')
 }
@@ -32,3 +37,5 @@ for(const [name,html] of Object.entries(pages)){
 console.log('Chapter',Buffer.byteLength(text),createHash('sha256').update(text).digest('hex'))
 console.log('Edges',Buffer.byteLength(edges),createHash('sha256').update(edges).digest('hex'))
 console.log('Filters',Buffer.byteLength(filters),createHash('sha256').update(filters).digest('hex'))
+console.log('Features',Buffer.byteLength(features),createHash('sha256').update(features).digest('hex'))
+console.log('CNN',Buffer.byteLength(cnn),createHash('sha256').update(cnn).digest('hex'))
