@@ -698,7 +698,7 @@ footer p{margin:10px 0;max-width:68em}
   <div class="kicker"><b><span>02</span>因果遮罩</b><small>预测下一个词元时，挡住还没写出来的部分。</small></div>
   <h2>为什么没有线连到「太阳」？</h2>
   <p>刚才你读到了整句话。模型练习接话时，如果能提前看到下文，直接照抄就行了。所以每个位置只能用到自己和之前的词元。</p>
-  <p class="guide">把滑块从「它」移到「晒」。看看还有哪些词元被挡着。</p>
+  <p class="guide">点「晒」，数数右边还有几块被挡着。再把滑块拖到最右边，看看它们是什么。</p>
  </div>
  <figure class="lab panel">
   <div id="past" class="tokens"></div>
@@ -748,7 +748,7 @@ footer p{margin:10px 0;max-width:68em}
  <div class="lead">
   <div class="kicker"><b><span>05</span>Transformer</b><small>把注意力和其他计算叠成多层的网络结构。</small></div>
   <h2>这么多组连线，<br>怎么预测下一个词元？</h2>
-  <p>这一版模型每层有 14 个头。一层把各个头的结果组合起来，保留原来的信息，再经过一轮加工，交给下一层。</p>
+  <p>每个词元所在的位置都有一串数。这一版模型每层都会结合 14 个注意力头的结果，更新这些数。最后，模型用末尾位置的那串数，算出下一个词元的各种可能性。</p>
   <p class="guide">只给模型看「小猫趴在窗台上，它」。点「走过 24 层」，看它最可能接哪个词元。</p>
  </div>
  <figure class="lab panel">
@@ -757,9 +757,9 @@ footer p{margin:10px 0;max-width:68em}
   <span class="mini">流程示意 · 每格代表一层，动画速度与实际计算用时无关</span>
   <div class="actions"><button id="run-layers" class="solid">走过 24 层</button><button id="jump">直接看结果</button></div>
   <div id="result"></div>
-  <figcaption class="caption" id="stack-note" role="status">最后，模型把末尾位置的那串数换算成下一个词元的概率。</figcaption>
+  <figcaption class="caption" id="stack-note" role="status">还记得原句里「它」后面写的是什么吗？</figcaption>
  </figure>
- <p class="take">文字能变成一串串数字，照片也能。要让模型在一堆图片里找出最符合一句话的那张，这两种数字该怎么比？</p>
+ <p class="take">文字能变成一串串数字，照片也能。要让模型在一堆图片里找出最符合一句话的那张，这两串数该怎么比？</p>
 </section>
 
  <div class="chapter-end"><a href="language.html" class="read-more">← 上一章《语言模型》</a><a class="read-more" href="clip.html">图文对齐与 CLIP <span>→</span></a></div>
