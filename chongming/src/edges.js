@@ -289,7 +289,7 @@ function cutExperiment(map){
   }
   write($('map-tag'),zoom?'深色格达到了门槛':'右下角是胡须特写')
   write(button,zoom?'看整张':'放大胡须')
-  const what=down?'两处都留下了':up?'只有上边的 44 达到了门槛':'这两处都没达到门槛'
+  const what=down?'红框里的两格都留下了':up?'红框里只有上面那格达到了门槛，它的差值是 44':'红框里的两格都没达到门槛'
   write($('cut-tell'),'门槛是 '+cut+'，'+what+'。')
   aria($('binary'),'label',(zoom?'胡须附近':'整张照片')+'的边缘，门槛 '+cut+'，'+what)
  }
