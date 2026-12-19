@@ -5,6 +5,41 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
 const widths=[320,360,375,390,414,430,451,476,525,768,781,820,990,1280,1440]
 const route='https://reader.test/chongming/'
 const chapters={
+ async language({p,select,tap,data,value}){
+  for(const i of [1,0]){
+   await select('pet',i);await tap('#reveal')
+   const {top}=data.prompts[i]
+   assert.equal(await value('ending'),top[0][1])
+   await select('odds',i)
+   assert.deepEqual(await p.locator('.meter>span').allTextContents(),[...top.map(t=>t[1]),'其余合计'])
+   const sum=await p.locator('.meter i').evaluateAll(b=>b.reduce((a,i)=>a+parseFloat(i.style.width),0))
+   assert(Math.abs(sum-100)<.001)
+  }
+  for(const i of [1,2,0]){
+   await select('split',i)
+   assert.equal(await value('chunks'),await value('whole'))
+   await select('piece',2)
+   assert((await value('piece-id')).includes(String(data.pieces[i][2][0])))
+  }
+  for(const i of [1,0]){
+   await select('branch',i)
+   const path=data.branches[i],sentence=n=>data.start+path.slice(0,n).map(t=>t[1]).join('')
+   assert.equal(await value('sentence'),sentence(1))
+   await tap('#one');assert.equal(await value('sentence'),sentence(2))
+   await tap('#play')
+   if(await p.evaluate(()=>reduced.matches)){
+    assert.equal(await value('sentence'),sentence(path.length))
+    assert(await p.locator('#play').isDisabled())
+   }else{
+    await tap('#play');assert.equal(await value('play'),'连续写')
+    assert.equal(await value('sentence'),sentence(3))
+   }
+   await tap('#again');assert.equal(await value('sentence'),sentence(1))
+  }
+  assert((await value('blind')).endsWith('黑色'))
+  assert(await p.locator('#proof').isHidden())
+  await tap('#turn');assert(await p.locator('#proof').isVisible());await tap('#turn')
+ },
  async vlm({p,select,value,data}){
   assert.equal(data.parameters,2127532032)
   for(const k of [1,3,0]){

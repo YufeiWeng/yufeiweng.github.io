@@ -4,6 +4,7 @@ const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','
 const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二']
 const lessons=[
  {slug:'vlm',name:'初识 VLM',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']},
+ {slug:'language',name:'语言模型',series:'语言入门',title:'小猫喜欢吃什么？',description:'让语言模型接半句话。看同一句怎么拆成词元，看模型接着写，也试试替它选一个不同的开头。',images:['courtyard'],records:['language']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]

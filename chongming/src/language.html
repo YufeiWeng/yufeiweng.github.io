@@ -1,0 +1,108 @@
+<section id="first" data-label="接半句话" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第九章</span>语言模型</b><small>根据已有的文字，预测接下来可能写什么。</small></div>
+  <h1>小猫喜欢吃……<br>你会接什么？</h1>
+  <p>上一章，AI 看着合影写了诗。先把照片收起来。这次只给一个语言模型半句话，像打字时让输入法猜你接着要写什么。</p>
+  <p class="guide">想好你的答案，点「看它怎么接」。再选「小兔子」，重新点一次「看它怎么接」。</p>
+ </div>
+ <figure class="lab">
+  <div class="paper">
+   <svg viewBox="0 0 500 190" aria-hidden="true">
+    <circle cx="252" cy="117" r="101" fill="#d6e7db"/>
+    <path d="M42 182Q45 95 157 124Q167 41 305 85Q402 44 475 182" fill="#bdd7cb"/>
+    <path d="M29 145h56m337-36h32M58 86h61m-35 11h14M374 48h67" stroke="#fbfcf3" stroke-width="4" stroke-linecap="round"/>
+    <g id="kitten">
+     <path d="M163 150Q144 106 148 46Q151 25 165 34L215 63Q252 55 287 63L345 32Q361 28 356 70L345 152" fill="#d87c43"/>
+     <path d="M164 93l-4-42 39 26M313 76l31-26-5 47" fill="#f4b998"/>
+     <ellipse cx="252" cy="132" rx="99" ry="72" fill="#eba05c"/>
+     <path d="M224 63l13 28 3-31m9 0 10 37 8-37m7 2-2 26 18-22M155 119l29 14-30 1m195-14-28 11 29 4" fill="#b85c34"/>
+     <path d="M200 183q-11-36 23-41q28-31 58 0q36 7 23 41" fill="#ffedcc"/>
+     <path d="M190 146l-75-17m75 28-79 4m207-15 73-17m-73 28 75 4" stroke="#855335" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="bunny">
+     <path d="M210 121C117-12 201-32 235 98M291 121C383-12 303-32 270 98" fill="#fffff4"/>
+     <path d="M208 91Q156 5 191 32L222 87M292 91Q343 5 310 32L280 87" fill="#f7ae94"/>
+     <ellipse cx="251" cy="141" rx="93" ry="69" fill="#fffef4"/>
+     <ellipse cx="195" cy="151" rx="17" ry="8" fill="#fac1a6"/><ellipse cx="308" cy="151" rx="17" ry="8" fill="#fac1a6"/>
+    </g>
+    <g fill="#35312a"><ellipse cx="209" cy="119" rx="9" ry="13"/><ellipse cx="294" cy="119" rx="9" ry="13"/></g>
+    <path d="M240 133q11-6 23 0l-12 10z" fill="#984c3c"/>
+    <path d="M251 142q-7 16-17 5m17-5q9 16 18 5" stroke="#533328" stroke-linecap="round" stroke-width="3" fill="none"/>
+    <path d="M0 178h500v13H0" fill="var(--pale)"/>
+    <path d="M149 183q0-24 24-24t24 24zm158 0q0-24 24-24t24 24z" fill="#ffedcf"/>
+   </svg>
+   <div class="line"><span id="stem"></span><span id="ending"></span></div>
+  </div>
+  <div class="actions"><button data-pet="0">小猫</button><button data-pet="1">小兔子</button><button class="solid" id="reveal">看它怎么接</button></div>
+  <figcaption id="guess" class="caption" role="status"></figcaption>
+  <p class="credit"><a href="#sources">Qwen2.5-0.5B 预先实测</a> · 这里演示文字接龙，别拿它当喂养建议。</p>
+ </figure>
+</section>
+<section id="pieces" data-label="一句话拆成几块" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>词元</b><small>模型读写文字时用的小单位，也叫 token。</small></div>
+  <h2>一次只写一个字吗？</h2>
+  <p>「鱼」是一个字，「胡萝卜」有三个字。这个模型一次就能写出「胡萝卜」吗？</p>
+  <p class="guide">选「小兔子」，点点每个色块。看看哪几个字共用一个编号。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-split="0">小猫</button><button data-split="1">小兔子</button><button data-split="2">合影</button></div>
+  <div class="readout" id="whole"></div>
+  <div id="chunks" class="tokens"></div>
+  <div id="piece-id" class="reply" role="status"></div>
+  <figcaption id="split-note" class="caption"></figcaption>
+ </figure>
+ <p class="take">这个模型把「喜欢吃」当成一块，逗号、句号也能各占一块。换一种分词方式，同一句话可能拆得不一样。</p>
+</section>
+<section id="odds" data-label="看下一步的候选" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>预测概率</b><small>模型给每个可能接上的词元分配一个百分比。</small></div>
+  <h2>除了「鱼」，<br>还有别的接法吗？</h2>
+  <p>训练时，模型读到许多段文字，一次次试着预测下一块。每次把预测和原文对照，调整内部的数字，逐渐学会哪些字词常搭配在一起。</p>
+  <p class="guide">来回切换，看看第一名是谁，条形有多长。</p>
+ </div>
+ <figure class="lab">
+  <div class="actions"><button data-odds="0">小猫</button><button data-odds="1">小兔子</button></div>
+  <div class="well">
+   <div class="readout" id="prefix"></div>
+   <div id="candidates"></div>
+   <span class="mini">前五名分别列出，其余候选合并为最后一行。每行满格代表 100%。</span>
+  </div>
+  <figcaption id="prob-note" class="caption" role="status"></figcaption>
+ </figure>
+ <p class="take">这些百分比说的是模型会怎样接话。想知道你家的小猫爱吃什么，还得观察它。</p>
+</section>
+<section id="compose" data-label="跟着模型一步步写" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>逐步生成</b><small>把刚写出的词元接在后面，再预测下一个。</small></div>
+  <h2>换个开头，<br>小猫会看到什么？</h2>
+  <p>这次从「小猫趴在」开始。你选第一块，接下来模型每一步都选概率最高的那一块。</p>
+  <p class="guide">先用「桌子上」，点「接下一块」，再试试「连续写」。然后选「窗」，再点「连续写」，看看后文怎么变。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-branch="0">桌子上</button><button data-branch="1">窗</button></div>
+  <div class="well" id="draft"><div id="sentence" class="readout" aria-live="polite"></div><div id="steps" class="tokens"></div></div>
+  <div class="actions"><button id="one" class="solid">接下一块</button><button id="play">连续写</button><button id="again">重来</button></div>
+  <figcaption id="compose-note" class="caption"></figcaption>
+  <p class="credit">回放两段实测片段 · 为便于比较，在这里截停。</p>
+ </figure>
+</section>
+<section id="check" data-label="翻开合影核对颜色" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>核对事实</b><small>文字接得顺，也要检查它和实物是否相符。</small></div>
+  <h2>左边的猫是什么颜色？</h2>
+  <p>还记得院子里那张合影吗？我们只给语言模型一句没写完的话。它没有收到图片。</p>
+  <p class="guide">先看它最想接哪一块，再翻开合影核对。</p>
+ </div>
+ <figure class="lab">
+  <div class="well"><div class="readout" id="blind"></div><span class="mini" id="blind-prob"></span></div>
+  <div class="hidden-photo"><img id="proof" alt="左边是一只橘猫，蹲在院子的石板上" width="1536" height="1024" hidden><span id="cover-note">只有你能翻开这张合影</span></div>
+  <div class="actions"><button id="turn">翻开合影</button></div>
+  <figcaption class="caption" id="check-note" role="status"></figcaption>
+ </figure>
+ <p class="take">模型能根据前文接话，可光凭这句话，没法确定猫的毛色。那它预测下一块时，会更关注前文中的哪些词元？</p>
+</section>
+<!--sources-->
+<p>本站使用 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B" target="_blank" rel="noreferrer">Qwen2.5-0.5B 基础模型</a>（Apache 2.0）和它的分词器在 CPU 上预先计算，没有提供聊天指令或图片。色块和编号来自本模型的词表。本章只选了能直接显示为汉字或标点的例子，有时一个汉字也可能拆成几块。</p>
+<p>百分比按整个词表计算，显示时四舍五入。第 04 节的第一块由读者选，后续每一步取概率最高的候选。这里只播放固定片段，实际应用也能按概率抽取。院落图沿用第六章，动物插画为本站绘制。</p>
+<p>参考 <a href="https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html" target="_blank" rel="noreferrer">《动手学深度学习》语言模型</a>、<a href="https://huggingface.co/learn/llm-course/chapter2/4" target="_blank" rel="noreferrer">Hugging Face 分词教材</a>、<a href="https://jalammar.github.io/illustrated-gpt2/" target="_blank" rel="noreferrer">Jay Alammar 的 GPT-2 图解</a>和 <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noreferrer">Transformer Explainer</a>。</p>

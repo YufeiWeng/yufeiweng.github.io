@@ -1,0 +1,19 @@
+.language .paper{background:var(--pale);border-radius:11px;overflow:hidden}
+.language .paper svg{width:100%;background:#edf2e7;padding-top:15px}
+.language .line{text-align:center;font:600 clamp(21px,4.5vw,28px)/2 var(--serif);padding:12px 0 24px}
+.language #ending{display:inline-block;min-width:3.5em;color:var(--red);border-bottom:2px solid}
+.language #reveal{flex:1.5}
+.language #chunks,.language #steps{margin:14px 0}
+.language #chunks button[aria-pressed=true]{background:var(--redpale);color:var(--red);border-color:var(--red)}
+.language #candidates{margin:10px 0}
+.language #candidates .meter:last-child i{background:var(--muted)}
+.language #draft{min-height:202px;background:var(--bg)}
+.language #draft .readout{min-height:3.3em}
+.language #check .hidden-photo{margin-top:12px;aspect-ratio:3/2;background:repeating-linear-gradient(45deg,var(--pale) 0 9px,var(--shade) 9px 10px);display:grid;place-items:center;border-radius:10px}
+.language #cover-note{padding:6px 12px;border-radius:6px;background:var(--bg);font-size:14px}
+.language .lab [hidden]{display:none}
+.language .readout em{color:var(--red);font-style:normal}
+@media(prefers-reduced-motion:no-preference){
+ .language .token.active,.language #proof:not([hidden]){animation:appear .32s both}
+ @keyframes appear{from{opacity:.3;transform:translateY(7px)}}
+}
