@@ -115,6 +115,12 @@ async function chapter(browser){
   console.log('PASS CT doctor edition offline, 69 layers, 3-D overlays, thresholds, NMS, '+widths.length+' widths')
  }finally{await p.close()}
 }
+async function checkTopicReturn(p){
+ await p.click('.chapter-end a[href="#first"]')
+ await p.waitForURL('**#first')
+ const [header,topics]=await Promise.all(['header','.editions'].map(s=>p.locator(s).boundingBox()))
+ assert(topics.y>=header.y+header.height,'The fixed header obscures the CT topics')
+}
 async function links(browser){
  const p=await browser.newPage({viewport:{width:1280,height:820},locale:'zh-CN'})
  const errors=[]
@@ -127,8 +133,10 @@ async function links(browser){
  })
  try{
   await p.goto(site+'ct.html');await ready(p)
+  await checkTopicReturn(p)
   await p.click('.editions a[href="ct-doctor.html"]');await ready(p)
   assert.equal(p.url(),site+'ct-doctor.html')
+  await checkTopicReturn(p)
   await p.click('#regress')
   await p.click('[data-seed="2"]')
   await p.click('#regress')
