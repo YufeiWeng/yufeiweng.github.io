@@ -1,6 +1,6 @@
 <section id="first" data-label="听描述，找只猫" class="spread opening">
  <div class="lead">
-  <div class="kicker"><b><span>第十三章</span>视觉定位</b><small>根据一句描述，在图里找出对应的人或物。</small></div>
+  <div class="kicker"><b><span>第十五章</span>视觉定位</b><small>根据一句描述，在图里找出对应的人或物。</small></div>
   <h1>花盆后面的猫，<br>AI 能指给你看吗？</h1>
   <p>上一章，AI 数出了院子里的三只猫。现在，朋友想看其中一只。听完朋友的描述，你和 AI 会选中同一只吗？</p>
   <p class="guide">点一下你找到的猫，再看黄框落在哪里。也可以用图下的按钮选。</p>
@@ -97,7 +97,7 @@
 </section>
 <!--sources-->
 <p>这张院落合影由本站用 AI 生成，第六章也用过。各模型都收到未加标记的完整合影。点、刻度、黄框和局部放大由网页绘制。模型在 CPU 上预先运行，页面离线回放精选的实测结果。输入语言、问题格式和筛选规则各不相同，这张图上的表现不能用来给模型排名。</p>
-<p><a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct" target="_blank" rel="noreferrer">Qwen3-VL-2B-Instruct</a>（Apache 2.0）沿用第十二章的设置，输入缩放到 576 × 384 像素，每次单独提问，每一步选概率最高的词元。按<a href="https://github.com/QwenLM/Qwen3-VL/blob/main/cookbooks/2d_grounding.ipynb" target="_blank" rel="noreferrer">官方二维定位示例</a>使用 0 到 1000 的相对坐标。四个数按左、上、右、下排列，横坐标除以 1000 再乘以图宽，纵坐标同理乘以图高。动画演示网页怎样画框。</p>
+<p><a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct" target="_blank" rel="noreferrer">Qwen3-VL-2B-Instruct</a>（Apache 2.0）沿用第十四章的设置，输入缩放到 576 × 384 像素，每次单独提问，每一步选概率最高的词元。按<a href="https://github.com/QwenLM/Qwen3-VL/blob/main/cookbooks/2d_grounding.ipynb" target="_blank" rel="noreferrer">官方二维定位示例</a>使用 0 到 1000 的相对坐标。四个数按左、上、右、下排列，横坐标除以 1000 再乘以图宽，纵坐标同理乘以图高。动画演示网页怎样画框。</p>
 <p>第四节的 <a href="https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox" target="_blank" rel="noreferrer">YOLOX-s</a>（Apache 2.0）复用<a href="detection.html">第六章</a>的猫检测结果，保留至少 25 分的框，按重叠比例大于 50% 去重。固定的 <a href="https://github.com/Megvii-BaseDetection/YOLOX/blob/main/yolox/data/datasets/coco_classes.py" target="_blank" rel="noreferrer">80 个类别</a>里没有门，切换到木门时显示这一限制。</p>
 <p><a href="https://huggingface.co/IDEA-Research/grounding-dino-tiny" target="_blank" rel="noreferrer">Grounding DINO Tiny</a>（Apache 2.0）每次接收一条英文提示，输入图为 1200 × 800 像素。按<a href="https://github.com/IDEA-Research/GroundingDINO" target="_blank" rel="noreferrer">项目说明</a>，每个候选框都和提示中的各个词元比较，只取最高匹配分。900 个候选框中，得分超过 0.35 的都会显示。这个分数不能当成整句话说对的概率。</p>
 <p>教学设计参考 <a href="https://aclanthology.org/D14-1086/" target="_blank" rel="noreferrer">ReferItGame 的描述与点选实验</a>和<a href="https://zh.d2l.ai/chapter_computer-vision/bounding-box.html" target="_blank" rel="noreferrer">《动手学深度学习》的边界框示例</a>。下方保留了 Qwen3-VL 的原答，坐标范围是 0 到 1000。单个目标的提问只替换目标描述。YOLOX-s 和 Grounding DINO 的框已换算成 1536 × 1024 原图上的像素坐标，括号内是匹配分。</p>

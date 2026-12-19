@@ -1,5 +1,8 @@
 function lesson(){
  const {patch,merge,runs,dim,samples}=records.multimodal
+ const {bridge}=records
+ write($('color-question'),bridge.question)
+ choose('photo','plain',k=>write($('color-reply'),'模型原答　'+bridge[k]))
  const img=pics.courtyard,whole=[0,0,img.width,img.height],gold='#ffdd65'
  const [ny,nx]=runs[0].grid,rows=ny/merge,cols=nx/merge
  function expose([x,y,r,b]){

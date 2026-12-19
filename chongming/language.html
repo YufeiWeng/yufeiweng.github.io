@@ -619,13 +619,12 @@ footer p{margin:10px 0;max-width:68em}
    <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
    <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
    <div id="toc" hidden>
-    <div class="menu-title apart">第九章　语言模型<small id="menu-count"></small></div>
+    <div class="menu-title apart">第八章　语言模型<small id="menu-count"></small></div>
     <a href="#first">接半句话</a>
     <a href="#pieces">一句话拆成几块</a>
     <a href="#odds">看下一步的候选</a>
     <a href="#compose">跟着模型一步步写</a>
     <a href="#check">翻开合影核对颜色</a>
-    <a class="chapter-link" href="vlm.html">第八章　初识 VLM →</a>
     <a class="chapter-link" href="segmentation.html">第七章　图像分割 →</a>
     <a class="chapter-link" href="detection.html">第六章　目标检测 →</a>
     <a class="chapter-link" href="cnn.html">第五章　卷积神经网络 →</a>
@@ -633,10 +632,14 @@ footer p{margin:10px 0;max-width:68em}
     <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积 →</a>
     <a class="chapter-link" href="edges.html">第二章　边缘 →</a>
     <a class="chapter-link" href="index.html">第一章　像素 →</a>
+    <a class="chapter-link" href="embedding.html">第九章　词嵌入 →</a>
     <a class="chapter-link" href="attention.html">第十章　Transformer 与注意力 →</a>
-    <a class="chapter-link" href="clip.html">第十一章　图文对齐与 CLIP →</a>
-    <a class="chapter-link" href="multimodal.html">第十二章　VLM 工作原理 →</a>
-    <a class="chapter-link" href="grounding.html">第十三章　视觉定位 →</a>
+    <a class="chapter-link" href="pretraining.html">第十一章　预训练 →</a>
+    <a class="chapter-link" href="instruction.html">第十二章　指令微调 →</a>
+    <a class="chapter-link" href="clip.html">第十三章　图文对齐与 CLIP →</a>
+    <a class="chapter-link" href="multimodal.html">第十四章　VLM 工作原理 →</a>
+    <a class="chapter-link" href="grounding.html">第十五章　视觉定位 →</a>
+    <a class="chapter-link" href="vlm.html">选读　看图问答 →</a>
     <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
    </div>
   </nav>
@@ -647,9 +650,9 @@ footer p{margin:10px 0;max-width:68em}
  <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
  <section id="first" data-label="接半句话" class="spread opening">
  <div class="lead">
-  <div class="kicker"><b><span>第九章</span>语言模型</b><small>根据已有的文字，预测接下来可能写什么。</small></div>
+  <div class="kicker"><b><span>第八章</span>语言模型</b><small>根据已有的文字，预测接下来可能写什么。</small></div>
   <h1>小猫喜欢吃……<br>你会接什么？</h1>
-  <p>上一章，AI 看着合影写了诗。先把照片收起来。这次只给一个语言模型半句话，像打字时让输入法猜你接着要写什么。</p>
+  <p>把小猫从合影里抠出来后，给它配句话吧。我们先写好上半句，让语言模型像输入法那样，猜猜接下来写什么。</p>
   <p class="guide">想好你的答案，点「看它怎么接」。再选「小兔子」，重新点一次「看它怎么接」。</p>
  </div>
  <figure class="lab">
@@ -747,10 +750,10 @@ footer p{margin:10px 0;max-width:68em}
   <div class="actions"><button id="turn">翻开合影</button></div>
   <figcaption class="caption" id="check-note" role="status"></figcaption>
  </figure>
- <p class="take">模型能根据前文接话，可光凭这句话，没法确定猫的毛色。那它预测下一块时，会更关注前文中的哪些词元？</p>
+ <p class="take">模型能根据前文接话，可光凭这句话，没法确定猫的毛色。大语言模型（LLM）也会这样接着写。它拿到的每个词元都有编号，光靠编号，能知道哪些词更像吗？</p>
 </section>
 
- <div class="chapter-end"><a href="vlm.html" class="read-more">← 上一章《初识 VLM》</a><a class="read-more" href="attention.html">Transformer 与注意力 <span>→</span></a></div>
+ <div class="chapter-end"><a href="segmentation.html" class="read-more">← 上一章《图像分割》</a><a class="read-more" href="embedding.html">词嵌入 <span>→</span></a></div>
 </main>
 <footer><details id="sources"><summary>实验数据与参考资料</summary>
 

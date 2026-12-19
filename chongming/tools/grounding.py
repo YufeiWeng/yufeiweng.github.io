@@ -1,4 +1,4 @@
-"""Rebuild ch. 13 with python -B tools/grounding.py /local/qwen /local/dino.
+"""Rebuild visual grounding with python -B tools/grounding.py /local/qwen /local/dino.
 
 Use the CPU stack and Qwen3-VL-2B-Instruct revision in vlm.py.
 IDEA-Research/grounding-dino-tiny @ a2bb814dd30d776dcf7e30523b00659f4f141c71.

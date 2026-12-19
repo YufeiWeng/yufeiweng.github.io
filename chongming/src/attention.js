@@ -35,7 +35,7 @@ function lesson(){
  first(rows[1][5][atIt],'它')
  connect('refer',s=>{
   press('refer',s)
-  write($('refer-note'),s==='0'?'读到「趴在」，很容易想到做这个动作的是小猫。':'窗台也能晒到太阳，但「趴在」的主角是小猫。这里的「它」通常指小猫。')
+  write($('refer-note'),s==='0'?'这里的「它」通常指小猫。前半句说小猫趴在窗台上，后半句接着说它在晒太阳。':'窗台也能晒到太阳，但「趴在」的主角是小猫。这里的「它」通常指小猫。')
  })
  $('show-wires').onclick=()=>{
   const open=$('threads').hidden
@@ -48,7 +48,7 @@ function lesson(){
   $('past').replaceChildren(...tokens.map((t,i)=>element('span','token'+(i===n-1?' active':i>=n?' blocked':''),i>=n?'？':t)))
   write($('cursor-label'),n+' 块')
   press('place',String(n))
-  write($('mask-note'),'读到「'+tokens[n-1]+'」，能用前 '+n+' 块（包括自己）。'+(n<tokens.length?'右边还挡着 '+(tokens.length-n)+' 块。':'已经读完整句话了。'))
+  write($('mask-note'),'读到「'+tokens[n-1]+'」，能用前 '+n+' 块（包括自己）。'+(n<tokens.length?'后面还挡着 '+(tokens.length-n)+' 块。':'已经读完整句话了。'))
  })
  connect('place',v=>move(+v))
  const blend=diagram('blend-lines',['20','80'])

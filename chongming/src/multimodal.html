@@ -1,18 +1,23 @@
 <section id="first" data-label="只换取景范围" class="spread opening">
  <div class="lead">
-  <div class="kicker"><b><span>第十二章</span>VLM 工作原理</b><small>让语言模型用上图片里的信息，一步步写出回答。</small></div>
+  <div class="kicker"><b><span>第十四章</span>VLM 工作原理</b><small>让语言模型用上图片里的信息，一步步写出回答。</small></div>
   <h1>它怎么答出<br>「三只猫」的？</h1>
-  <p>第八章里，我们没给备选答案，视觉语言模型也数对了院子里的猫。要看看图片怎样影响回答，先保持问题不变，只把照片裁小一点。</p>
-  <p class="guide">切换取景范围。模型只看亮着的部分。先自己数数，再核对回答。</p>
+  <p>能结合图片和文字回答问题的模型，叫视觉语言模型（VLM）。第八章的语言模型猜错了猫的毛色。这次换成能看图的模型，问它两次同样的问题。先只发文字，再附上合影。</p>
+  <div class="bridge">
+   <p id="color-question"></p>
+   <div class="actions"><button data-photo="plain">只发文字</button><button data-photo="with_image">附上合影</button></div>
+   <p class="reply" id="color-reply" role="status"></p>
+  </div>
  </div>
  <figure class="lab">
+  <p class="guide">再换个问题，图里有几只猫？切换取景范围，模型只看亮着的部分。</p>
   <canvas id="camera" width="1152" height="768" role="img" aria-label="三只猫的合影，亮区是模型收到的画面"></canvas>
   <div class="actions"><button data-shot="0">整张合影</button><button data-shot="1">左边区域</button><button data-shot="2">再裁一点</button></div>
   <div class="reply"><span class="mini" id="fixed-query"></span><strong id="shot-answer"></strong></div>
   <figcaption id="shot-note" class="caption" role="status"></figcaption>
   <p class="credit"><a href="#sources">Qwen3-VL-2B 预先实测</a> · 同一张生成图，分别裁好后独立提问</p>
  </figure>
- <p class="take">同一张照片，只换了取景范围，模型数出的猫就从三只变成了两只、一只。要弄清图片怎样参与回答，我们跟着完整的合影走一遍。</p>
+ <p class="take">只发文字时，模型猜成了白色，附上合影后才答对了橘色。把照片裁小，模型数出的猫也从三只变成了两只、一只。要弄清图片怎样参与回答，我们跟着完整的合影走一遍。</p>
 </section>
 <section id="patches" data-label="从照片到视觉词元" class="spread">
  <div class="lead">
@@ -61,7 +66,7 @@
  <div class="lead">
   <div class="kicker"><b><span>04</span>生成回答</b><small>结合图片、问题和已经写出的文字，预测下一个词元。</small></div>
   <h2>第几步写出了「三」？</h2>
-  <p>接上第九章的文字接龙。这次每一步都能用到图片里的信息。我们让模型每次选概率最高的词元，一直写到它给出结束标记。</p>
+  <p>接上第八章的文字接龙。这次每一步都能用到图片里的信息。我们让模型每次选概率最高的词元，一直写到它给出结束标记。</p>
   <p class="guide">先选「问数量」，点「下一步」或拖动滑块，找出「三」。再选「问位置」，看看「黑白」是一步还是两步写出来的。</p>
  </div>
  <figure class="lab">
@@ -82,7 +87,7 @@
  <div class="lead">
   <div class="kicker"><b><span>05</span>证据与概率</b><small>模型觉得一句话顺口，不代表图里就有证据。</small></div>
   <h2>模型给了九成，<br>就能信九成吗？</h2>
-  <p>再问第八章的老问题。模型写到「这三只猫是同」时，接下来的词元「一家」拿到了很高的概率。</p>
+  <p>我们又问它「这三只猫是什么关系？」模型写到「这三只猫是同」时，接下来的词元「一家」拿到了很高的概率。</p>
   <p class="guide">这九成多，到底说的是哪件事？</p>
  </div>
  <figure class="lab">
@@ -93,8 +98,9 @@
   <div class="reply" id="family-full" hidden><span class="mini">完整原答 · 亲缘关系缺少画面依据</span><span id="family-text"></span></div>
  </figure>
  <p class="take">从一个像素到一句回答，每一步都在处理信息。下次让 AI 看图时，试着追问一句「你说的这件事，我能在图上指出来吗？」</p>
+ <p class="bonus"><a href="vlm.html">选读 · 看图问答　事实、推测，还是想象？ →</a></p>
 </section>
 <!--sources-->
-<p>院落图沿用第六章的本站生成图。用 <a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct" target="_blank" rel="noreferrer">Qwen3-VL-2B-Instruct</a>（Apache 2.0）在 CPU 上独立运行五次。第 01 节直接裁剪原图，页面上的遮罩与黄框没有送入模型。后四节都用整图。按钮切换和回放使用已保存的输入、输出和部分中间数值。</p>
+<p>院落图沿用第六章的本站生成图。用 <a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct" target="_blank" rel="noreferrer">Qwen3-VL-2B-Instruct</a>（Apache 2.0）在 CPU 上预先计算。第 01 节的毛色问题用同一个模型独立提问两次，只改变是否附图。第八章用的是另一个纯文字模型，提示语也不同。数猫时直接裁剪原图，页面上的遮罩与黄框没有送入模型。后四节都用整图。按钮切换和回放使用已保存的输入、输出和部分中间数值。</p>
 <p>整图在本次设置下缩放到 576 × 384 像素。叠加的网格和流程是教学示意，原图按相同位置展示。每个 16 × 16 像素的图块经视觉网络处理，按 2 × 2 组合，主输入含 216 个视觉词元。第 02 节记录每个位置输出的前八个数，显示时取近似值。视觉词元个数随图片和预处理设置变化。</p>
 <p>第 03 节略去格式标记。第 04、05 节显示这一次模型在选词前算出的概率，每步都选最高项。参考 <a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noreferrer">Qwen3-VL 技术报告</a>、<a href="https://huggingface.co/docs/transformers/model_doc/qwen3_vl" target="_blank" rel="noreferrer">Transformers 模型文档</a>和 <a href="https://huggingface.co/blog/vlms" target="_blank" rel="noreferrer">Vision Language Models Explained</a>。</p>

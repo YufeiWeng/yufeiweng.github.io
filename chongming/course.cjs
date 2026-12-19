@@ -1,29 +1,33 @@
 // New chapters share the existing reader layout. Only built lessons appear in navigation.
 const first=['index','edges','convolution','features','cnn','detection','segmentation']
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
-const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五']
+const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const lessons=[
- {slug:'vlm',name:'初识 VLM',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']},
  {slug:'language',name:'语言模型',series:'语言入门',title:'小猫喜欢吃什么？',description:'让语言模型接半句话。看同一句怎么拆成词元，看模型接着写，也试试替它选一个不同的开头。',images:['courtyard'],records:['language']},
+ {slug:'embedding',name:'词嵌入',series:'语言入门',title:'跟猫更像的是鸟还是狗？',description:'翻开模型的嵌入表，读出猫的 896 个数。只换一个词元，看看句末的「它」怎样改变。',images:[],records:['embedding']},
  {slug:'attention',name:'Transformer 与注意力',series:'语言入门',title:'一句话里的「它」指谁？',description:'跟着句子滑动，看看语言模型能用哪些词，从一条连线到 24 层、336 个注意力头。',images:[],records:['attention']},
- {slug:'clip',name:'图文对齐与 CLIP',series:'图文入门',title:'给相册一句话，它怎么找到照片？',description:'用中文在相册里找照片，转动两根箭头，看看图和文字怎么算相似。用两件条纹 T 恤试试模型会不会找错。',images:['courtyard','cat-reference','shirt-horizontal','shirt-vertical'],records:['clip']},
- {slug:'multimodal',name:'VLM 工作原理',series:'图文入门',title:'看着同一张图，AI 怎样答出三只猫？',description:'改变取景，观察模型读到的图块和词元。回放真实的生成步骤，检查听起来肯定的答案有没有依据。',images:['courtyard'],records:['multimodal']},
+ {slug:'pretraining',name:'预训练',series:'语言入门',title:'谁给模型出了这么多道题？',description:'用 20 条喂猫日记训练一层 Transformer，回放 80 次参数更新，再换一批记录看预测怎样变化。',images:[],records:['pretraining']},
+ {slug:'instruction',name:'指令微调',series:'语言入门',title:'明明答对了，为什么还要改？',description:'从一条留言里只提取地点。看看两版模型实际写了什么，给指令版换上对话模板，观察它在哪里停下。',images:[],records:['instruction']},
+ {slug:'clip',name:'图文对齐与 CLIP',series:'图文入门',title:'给相册一句话，它怎么找到照片？',description:'用中文在相册里找照片，调整两根箭头的夹角，看看图和文字怎么算相似。用两件条纹 T 恤试试模型会不会找错。',images:['courtyard','cat-reference','shirt-horizontal','shirt-vertical'],records:['clip']},
+ {slug:'multimodal',name:'VLM 工作原理',series:'图文入门',title:'看着同一张图，AI 怎样答出三只猫？',description:'改变取景，观察模型读到的图块和词元。回放真实的生成步骤，检查听起来肯定的答案有没有依据。',images:['courtyard'],records:['multimodal','bridge']},
  {slug:'grounding',name:'视觉定位',series:'图文入门',title:'花盆后面的猫，AI 能指给你看吗？',description:'看一句话，在合影里点出那只猫。跟着四个数画出边界框，再用原图核对三个模型的实测结果。',images:['courtyard'],records:['grounding']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
- const number=item=>'第'+nums[all.indexOf(item)]+'章'
+ const number=item=>item===bonus?'选读':'第'+nums[all.indexOf(item)]+'章'
  const link=item=>'<a class="chapter-link" href="'+item.slug+'.html">'+number(item)+'　'+item.name+' →</a>'
  const join=items=>items.join('\n    ')
- for(const key in pages)pages[key]=pages[key].replace('<!--reading-links-->',join(lessons.map(link)))
- for(const item of lessons){
+ for(const key in pages)pages[key]=pages[key].replace('<!--reading-links-->',join([...lessons,bonus].map(link)))
+ for(const item of [...lessons,bonus]){
   const {slug,images,records}=item,i=all.indexOf(item)
-  const prev=all[i-1],next=all[i+1]
+  const extra=item===bonus,prev=extra?lessons.find(c=>c.slug==='multimodal'):all[i-1],next=extra?lessons.find(c=>c.slug==='grounding'):all[i+1]
   const [sections,sources]=read('src/'+slug+'.html').split('<!--sources-->')
   const toc=Array.from(sections.matchAll(/<section id="([\w-]+)" data-label="([^"]+)"/g),m=>'<a href="#'+m[1]+'">'+m[2]+'</a>')
   if(!sources||!toc.length||toc.length!==sections.match(/<section /g).length)throw Error('Missing section or source for '+slug)
-  const links=join([...toc,...all.slice(0,i).reverse().map(link),...all.slice(i+1).map(link)])
-  const navigation='<a href="'+prev.slug+'.html" class="read-more">← 上一章《'+prev.name+'》</a>'+
+  const others=extra?all:[...all.slice(0,i).reverse(),...all.slice(i+1),bonus]
+  const links=join([...toc,...others.map(link)])
+  const navigation='<a href="'+prev.slug+'.html" class="read-more">← '+(extra?'回到':'上一章')+'《'+prev.name+'》</a>'+
    (next?'<a class="read-more" href="'+next.slug+'.html">'+next.name+' <span>→</span></a>':'<a class="read-more" href="#first">回到开头 ↑</a>')
   const fields={...item,number:number(item),links,navigation,sections,sources}
   const data=Object.fromEntries(records.map(key=>[key,JSON.parse(read('media/'+key+'.json'))]))

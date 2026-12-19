@@ -5,6 +5,133 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
 const widths=[320,360,375,390,414,430,451,476,525,768,781,820,990,1280,1440]
 const route='https://reader.test/chongming/'
 const chapters={
+ async instruction({p,select,tap,value,data}){
+  const {cases,note,limit}=data
+  for(const k of [0,2,1]){
+   await select('pick',k)
+   assert.equal(await value('destination'),await p.locator('[data-pick="'+k+'"]').textContent())
+  }
+  if(await p.isEnabled('#again'))await tap('#again')
+  assert.equal(await value('teacher'),'东？？')
+  await tap('#advance');assert.equal(await value('teacher'),'东门？')
+  await tap('#advance');assert.equal(await value('teacher'),'东门结束')
+  assert(await p.isDisabled('#advance'))
+  for(const [k,r] of cases.entries()){
+   assert.deepEqual(r.base.input_ids,r.instruct.input_ids)
+   assert.equal(r.base.prompt,'用户：'+note+r.request+'\n助手：')
+   assert.equal(r.base.prompt,r.instruct.prompt)
+   assert.equal(r.chat.ids.at(-1),151645);assert(r.chat.stopped)
+   assert.equal(r.chat.text,['东门','小橘','未提及'][k])
+   if(k<2){
+    await select('request',k)
+    assert.equal(await value('plain'),r.base.prompt)
+    for(const key of ['base','instruct']){
+     assert(!r[key].stopped);assert.equal(r[key].ids.length,limit)
+     assert.equal(await value(key+'-reply'),r[key].text)
+    }
+   }
+   await select('field',k)
+   assert.equal(await value('actual'),r.chat.text);assert.equal(await value('message'),note)
+   assert.equal(await p.locator('#message mark').count(),k===2?0:1)
+  }
+  for(const key of ['instruct','chat']){
+   await select('format',key)
+   assert.equal(await value('raw'),cases[0][key].prompt)
+   assert.equal(await value('reply'),cases[0][key].text)
+   assert.equal(await value('stopped'),key==='chat'?'东门结束':'东门继续写……')
+  }
+ },
+ async pretraining({p,select,range,tap,value,data}){
+  const {runs}=data,pct=v=>(v*100).toFixed(1)+'%'
+  for(const run of runs){
+   assert.equal(run.rows.length,20)
+   assert.equal(run.rows.filter(r=>r[3]===4).length,10)
+   assert.equal(run.trace.length,81);assert.deepEqual(run.trace[0],runs[0].trace[0])
+   for(const step of run.trace)for(const v of step){
+    assert.equal(v.length,7);assert(Math.abs(1-v.reduce((a,b)=>a+b))<1e-6)
+   }
+  }
+  if(await p.isEnabled('#restart'))await tap('#restart')
+  for(let n=1;n<=4;n++){
+   await tap('#reveal');assert((await value('prompt')).includes('「'+data.vocab[runs[0].rows[0][n]]+'」'))
+  }
+  assert(await p.isDisabled('#reveal'))
+  for(const food of [4,5]){
+   await select('food',food)
+   for(let n=10;n<=90;n+=10){
+    await range('fish',n)
+    assert((await value('target-note')).includes((food===4?n:100-n)+'%'))
+    assert.equal(await p.locator('#tickets .shrimp').count(),(100-n)/10)
+   }
+  }
+  await range('step',0)
+  await tap('#next');await tap('#next');assert.match(await value('learning-note'),/第 2 步/)
+  await tap('#reset');await tap('#train')
+  if(await p.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches))assert.equal(await value('step-no'),'80 步')
+  else {
+   await p.waitForFunction(()=>Number($('step').value)>2)
+   await tap('#train');const here=await value('step-no')
+   await p.waitForTimeout(200);assert.equal(await value('step-no'),here);assert.equal(await value('train'),'继续')
+   await range('step',79);await tap('#train')
+   await p.waitForFunction(()=>$('train').textContent==='重播')
+  }
+  for(const n of [2,7,80]){
+   await select('jump',n);assert.equal(await value('step-no'),n+' 步')
+   const v=runs[0].trace[n][0];assert.equal(v[4]>v[5],n!==7)
+  }
+  for(let n=0;n<=80;n++){
+   await range('step',n)
+   if(n===8)assert.match(await value('learning-note'),/第 8 步/)
+   if(n===9)assert.match(await value('learning-note'),/鱼又超过了虾。鱼是 43.4%，虾是 37.9%/)
+   assert.equal((await p.locator('#fish-line').getAttribute('points')).split(' ').length,n+1)
+   assert((await value('legend')).includes(pct(runs[0].trace[n][0][4])))
+  }
+  for(let k=0;k<3;k++){
+   await select('corpus',k)
+   assert.equal(await p.locator('#logs .shrimp').count(),10)
+   assert.deepEqual(await p.locator('#meals b').allTextContents(),runs[k].trace[80].map(v=>pct(v[4])))
+  }
+  for(let k of [0,1,0]){
+   await select('cat',k)
+   assert.deepEqual(await p.locator('#predict b').allTextContents(),runs[0].trace[80][k].slice(4,6).map(pct))
+   assert.match(await value('unchanged'),/0 次/)
+  }
+ },
+ async embedding({p,select,range,value,data}){
+  const {ids,vectors,contexts}=data
+  assert.equal(ids[0]-ids[2],10);assert.equal(ids[1]-ids[0],265)
+  assert(vectors.length===10&&vectors.every(row=>row.length===896))
+  for(const n of [1,2]){
+   await select('guess',n)
+   assert.match(await value('answer'),/0.424.+0.213/)
+  }
+  await range('position',896)
+  for(const n of [0,1,2]){
+   await select('word',n)
+   assert((await value('cell')).includes(vectors[n][895].toFixed(6)))
+  }
+  await p.locator('#weave').tap({position:{x:1,y:1}})
+  assert.equal(await value('pos'),'1')
+  for(const [n,choices] of [[0,[2,3,1]],[4,[6,5,0]],[7,[6,8,3]]]){
+   await select('group',n)
+   assert.deepEqual(await p.locator('#scores b').allTextContents(),choices.map(j=>{
+    const a=vectors[n],b=vectors[j]
+    return (a.reduce((s,v,k)=>s+v*b[k],0)/(Math.hypot(...a)*Math.hypot(...b))).toFixed(3)
+   }))
+  }
+  for(const ctx of contexts){
+   assert.equal(ctx.similarity.length,25);assert.equal(ctx.similarity[0],1)
+   assert.deepEqual(ctx.samples[0][0],ctx.samples[0][1])
+  }
+  for(const n of [0,6,24])await select('depth',n)
+  for(let n=1;n<=24;n++){
+   await range('depth',n);assert((await value('flower-note')).includes(contexts[0].similarity[n].toFixed(3)))
+  }
+  for(const n of [0,1]){
+   await select('stage',n)
+   for(const v of contexts[1].samples[n])assert((await value('trace')).includes(v[30].toFixed(6)))
+  }
+ },
  async grounding({p,select,tap,value,data}){
   const {qwen,dino,yolo,cut}=data
   const photo=fs.readFileSync(path.join(__dirname,'..','media','courtyard.webp'))
@@ -104,6 +231,13 @@ const chapters={
   for(const row of Object.values(qwen))assert(log.includes(row.a))
  },
  async multimodal({p,select,tap,range,value,data}){
+  const bridge=JSON.parse(read('media/bridge.json'))
+  assert.equal(await value('color-question'),bridge.question)
+  assert(bridge.plain.includes('白色')&&bridge.with_image.includes('橘色'))
+  for(const k of ['plain','with_image']){
+   await select('photo',k)
+   assert.equal(await value('color-reply'),'模型原答　'+bridge[k])
+  }
   const {runs,samples}=data,original=JSON.parse(read('media/vlm.json'))
   for(const [i,j] of [[0,0],[3,1],[4,3]]){
    assert.equal(runs[i].a,original.answers[j].a)

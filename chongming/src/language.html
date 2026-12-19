@@ -1,8 +1,8 @@
 <section id="first" data-label="接半句话" class="spread opening">
  <div class="lead">
-  <div class="kicker"><b><span>第九章</span>语言模型</b><small>根据已有的文字，预测接下来可能写什么。</small></div>
+  <div class="kicker"><b><span>第八章</span>语言模型</b><small>根据已有的文字，预测接下来可能写什么。</small></div>
   <h1>小猫喜欢吃……<br>你会接什么？</h1>
-  <p>上一章，AI 看着合影写了诗。先把照片收起来。这次只给一个语言模型半句话，像打字时让输入法猜你接着要写什么。</p>
+  <p>把小猫从合影里抠出来后，给它配句话吧。我们先写好上半句，让语言模型像输入法那样，猜猜接下来写什么。</p>
   <p class="guide">想好你的答案，点「看它怎么接」。再选「小兔子」，重新点一次「看它怎么接」。</p>
  </div>
  <figure class="lab">
@@ -100,7 +100,7 @@
   <div class="actions"><button id="turn">翻开合影</button></div>
   <figcaption class="caption" id="check-note" role="status"></figcaption>
  </figure>
- <p class="take">模型能根据前文接话，可光凭这句话，没法确定猫的毛色。那它预测下一块时，会更关注前文中的哪些词元？</p>
+ <p class="take">模型能根据前文接话，可光凭这句话，没法确定猫的毛色。大语言模型（LLM）也会这样接着写。它拿到的每个词元都有编号，光靠编号，能知道哪些词更像吗？</p>
 </section>
 <!--sources-->
 <p>本站使用 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B" target="_blank" rel="noreferrer">Qwen2.5-0.5B 基础模型</a>（Apache 2.0）和它的分词器在 CPU 上预先计算，没有提供聊天指令或图片。色块和编号来自本模型的词表。本章只选了能直接显示为汉字或标点的例子，有时一个汉字也可能拆成几块。</p>

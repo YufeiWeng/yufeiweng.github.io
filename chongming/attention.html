@@ -634,8 +634,8 @@ footer p{margin:10px 0;max-width:68em}
     <a href="#mixing">权重怎样起作用</a>
     <a href="#heads">同一句话的多组连线</a>
     <a href="#stack">从注意力到下一块</a>
-    <a class="chapter-link" href="language.html">第九章　语言模型 →</a>
-    <a class="chapter-link" href="vlm.html">第八章　初识 VLM →</a>
+    <a class="chapter-link" href="embedding.html">第九章　词嵌入 →</a>
+    <a class="chapter-link" href="language.html">第八章　语言模型 →</a>
     <a class="chapter-link" href="segmentation.html">第七章　图像分割 →</a>
     <a class="chapter-link" href="detection.html">第六章　目标检测 →</a>
     <a class="chapter-link" href="cnn.html">第五章　卷积神经网络 →</a>
@@ -643,9 +643,12 @@ footer p{margin:10px 0;max-width:68em}
     <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积 →</a>
     <a class="chapter-link" href="edges.html">第二章　边缘 →</a>
     <a class="chapter-link" href="index.html">第一章　像素 →</a>
-    <a class="chapter-link" href="clip.html">第十一章　图文对齐与 CLIP →</a>
-    <a class="chapter-link" href="multimodal.html">第十二章　VLM 工作原理 →</a>
-    <a class="chapter-link" href="grounding.html">第十三章　视觉定位 →</a>
+    <a class="chapter-link" href="pretraining.html">第十一章　预训练 →</a>
+    <a class="chapter-link" href="instruction.html">第十二章　指令微调 →</a>
+    <a class="chapter-link" href="clip.html">第十三章　图文对齐与 CLIP →</a>
+    <a class="chapter-link" href="multimodal.html">第十四章　VLM 工作原理 →</a>
+    <a class="chapter-link" href="grounding.html">第十五章　视觉定位 →</a>
+    <a class="chapter-link" href="vlm.html">选读　看图问答 →</a>
     <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
    </div>
   </nav>
@@ -658,7 +661,7 @@ footer p{margin:10px 0;max-width:68em}
  <div class="lead">
   <div class="kicker"><b><span>第十章</span>注意力</b><small>让不同位置的信息按不同的比重汇到一起。</small></div>
   <h1>这句话里的「它」，<br>指的是谁？</h1>
-  <p>还记得上一章的小猫吗？这回，它趴在窗台上。读到「它」时，你大概会回头找找，前面提到了谁。</p>
+  <p>上一章，把「猫」换成「狗」，后面「它」的那串数也变了。信息是怎么从前面传过来的？读到「它」时，你大概会回头找找，前面提到了谁。</p>
   <p class="guide">先选一个答案。再点「看模型的连线」，看看最粗的线连到了哪里。</p>
  </div>
  <figure class="lab">
@@ -699,7 +702,7 @@ footer p{margin:10px 0;max-width:68em}
   <div class="kicker"><b><span>02</span>因果遮罩</b><small>预测下一个词元时，挡住还没写出来的部分。</small></div>
   <h2>为什么没有线连到「太阳」？</h2>
   <p>刚才你读到了整句话。模型练习接话时，如果能提前看到下文，直接照抄就行了。所以每个位置只能用到自己和之前的词元。</p>
-  <p class="guide">点「晒」，数数右边还有几块被挡着。再把滑块拖到最右边，看看它们是什么。</p>
+  <p class="guide">点「晒」，数数后面还有几块被挡着。再把滑块拖到最右边，看看它们是什么。</p>
  </div>
  <figure class="lab panel">
   <div id="past" class="tokens"></div>
@@ -760,10 +763,10 @@ footer p{margin:10px 0;max-width:68em}
   <div id="result"></div>
   <figcaption class="caption" id="stack-note" role="status">还记得原句里「它」后面写的是什么吗？</figcaption>
  </figure>
- <p class="take">文字能变成一串串数字，照片也能。要让模型在一堆图片里找出最符合一句话的那张，这两串数该怎么比？</p>
+ <p class="take">从读入词元到接出下一块，模型要用到许多训练学来的数。训练时，一道道预测题的答案从哪儿来？</p>
 </section>
 
- <div class="chapter-end"><a href="language.html" class="read-more">← 上一章《语言模型》</a><a class="read-more" href="clip.html">图文对齐与 CLIP <span>→</span></a></div>
+ <div class="chapter-end"><a href="embedding.html" class="read-more">← 上一章《词嵌入》</a><a class="read-more" href="pretraining.html">预训练 <span>→</span></a></div>
 </main>
 <footer><details id="sources"><summary>实验数据与参考资料</summary>
 
@@ -973,7 +976,7 @@ function lesson(){
  first(rows[1][5][atIt],'它')
  connect('refer',s=>{
   press('refer',s)
-  write($('refer-note'),s==='0'?'读到「趴在」，很容易想到做这个动作的是小猫。':'窗台也能晒到太阳，但「趴在」的主角是小猫。这里的「它」通常指小猫。')
+  write($('refer-note'),s==='0'?'这里的「它」通常指小猫。前半句说小猫趴在窗台上，后半句接着说它在晒太阳。':'窗台也能晒到太阳，但「趴在」的主角是小猫。这里的「它」通常指小猫。')
  })
  $('show-wires').onclick=()=>{
   const open=$('threads').hidden
@@ -986,7 +989,7 @@ function lesson(){
   $('past').replaceChildren(...tokens.map((t,i)=>element('span','token'+(i===n-1?' active':i>=n?' blocked':''),i>=n?'？':t)))
   write($('cursor-label'),n+' 块')
   press('place',String(n))
-  write($('mask-note'),'读到「'+tokens[n-1]+'」，能用前 '+n+' 块（包括自己）。'+(n<tokens.length?'右边还挡着 '+(tokens.length-n)+' 块。':'已经读完整句话了。'))
+  write($('mask-note'),'读到「'+tokens[n-1]+'」，能用前 '+n+' 块（包括自己）。'+(n<tokens.length?'后面还挡着 '+(tokens.length-n)+' 块。':'已经读完整句话了。'))
  })
  connect('place',v=>move(+v))
  const blend=diagram('blend-lines',['20','80'])

@@ -173,7 +173,7 @@ function lesson(){
    }[aim]
   }else{
    boxes=aim==='cats'?answer(aim).map(row=>relative(row.bbox_2d)):[boxFor(aim)]
-   input='Qwen3-VL · 图片和中文「'+qwen[aim].q.split('。')[0]+'」'
+   input='Qwen3-VL · 图片和中文提问（节选）「'+qwen[aim].q.split('。')[0]+'」'
    method='按要求把位置写成坐标，网页再把坐标画成框。'
    note={
     cats:'让它给每只猫各写一组坐标，它给出了三组。三只猫各有一个框。',

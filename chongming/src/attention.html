@@ -2,7 +2,7 @@
  <div class="lead">
   <div class="kicker"><b><span>第十章</span>注意力</b><small>让不同位置的信息按不同的比重汇到一起。</small></div>
   <h1>这句话里的「它」，<br>指的是谁？</h1>
-  <p>还记得上一章的小猫吗？这回，它趴在窗台上。读到「它」时，你大概会回头找找，前面提到了谁。</p>
+  <p>上一章，把「猫」换成「狗」，后面「它」的那串数也变了。信息是怎么从前面传过来的？读到「它」时，你大概会回头找找，前面提到了谁。</p>
   <p class="guide">先选一个答案。再点「看模型的连线」，看看最粗的线连到了哪里。</p>
  </div>
  <figure class="lab">
@@ -43,7 +43,7 @@
   <div class="kicker"><b><span>02</span>因果遮罩</b><small>预测下一个词元时，挡住还没写出来的部分。</small></div>
   <h2>为什么没有线连到「太阳」？</h2>
   <p>刚才你读到了整句话。模型练习接话时，如果能提前看到下文，直接照抄就行了。所以每个位置只能用到自己和之前的词元。</p>
-  <p class="guide">点「晒」，数数右边还有几块被挡着。再把滑块拖到最右边，看看它们是什么。</p>
+  <p class="guide">点「晒」，数数后面还有几块被挡着。再把滑块拖到最右边，看看它们是什么。</p>
  </div>
  <figure class="lab panel">
   <div id="past" class="tokens"></div>
@@ -104,7 +104,7 @@
   <div id="result"></div>
   <figcaption class="caption" id="stack-note" role="status">还记得原句里「它」后面写的是什么吗？</figcaption>
  </figure>
- <p class="take">文字能变成一串串数字，照片也能。要让模型在一堆图片里找出最符合一句话的那张，这两串数该怎么比？</p>
+ <p class="take">从读入词元到接出下一块，模型要用到许多训练学来的数。训练时，一道道预测题的答案从哪儿来？</p>
 </section>
 <!--sources-->
 <p>插画和连线由本站绘制。依据 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B" target="_blank" rel="noreferrer">Qwen2.5-0.5B 基础模型</a>及 <a href="https://huggingface.co/docs/transformers/model_doc/qwen2" target="_blank" rel="noreferrer">Qwen2 文档</a>，使用 Transformers 的 eager 实现在 CPU 上读取自注意力权重。展示 24 层、每层 14 个查询头。头可以共享键和值。连线只画从可见位置向「它」传递的信息。小数受计算精度与四舍五入影响。</p>

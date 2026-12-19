@@ -1,4 +1,4 @@
-"""Reproduce ch. 8 with local Qwen/Qwen3-VL-2B-Instruct, revision
+"""Reproduce the optional VLM lesson with local Qwen/Qwen3-VL-2B-Instruct, revision
 89644892e4d85e24eaac8bacfd4f463576704203. CPU torch 2.6, transformers 4.57.6.
 Run python tools/vlm.py /path/to/model. Raw decoded answers, no sampling.
 """

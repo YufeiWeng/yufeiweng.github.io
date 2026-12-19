@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>给相册一句话，它怎么找到照片？ · 图文对齐与 CLIP · 重明</title>
-<meta name="description" content="用中文在相册里找照片，转动两根箭头，看看图和文字怎么算相似。用两件条纹 T 恤试试模型会不会找错。">
+<meta name="description" content="用中文在相册里找照片，调整两根箭头的夹角，看看图和文字怎么算相似。用两件条纹 T 恤试试模型会不会找错。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgY2xhc3M9ImxvZ28iIGFyaWEtaGlkZGVuPSJ0cnVlIiBjb2xvcj0iIzk4M2UzMCIgZmlsbD0iY3VycmVudENvbG9yIj4KICA8c3R5bGU+QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtzdmc6cm9vdHtjb2xvcjojZmZhYjk2fX08L3N0eWxlPgogIDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTAgMTBDOS41IDIxIDIxIDI1IDM0IDIyQzQ4IDE4LjggNTcgMjQuMSA2NCAzNUM1NSAzMS4yIDUzIDM4IDQ2IDQzQzMyIDUzIDIyIDQyIDkgNDhRMTUuNCAzOCAyMyAzMUMxMyAzMSA2IDI1LjUgMCAxMFoKICAgIE0xNy45IDQxUTM4IDE4LjcgNTUgMzAuN0M0MCA0Ny41IDMyLjQgNDMgMTcuOSA0MVoiLz4KICA8cGF0aCBkPSJNMCAyNVE3IDMzLjUgMTcgMzNRNiA0MSAwIDI1WiIvPgogIDxjaXJjbGUgY3g9IjMxLjgiIGN5PSIzNy41IiByPSIzLjgiLz4KICA8Y2lyY2xlIGN4PSI0Mi4xIiBjeT0iMzMuMyIgcj0iMy44Ii8+Cjwvc3ZnPgo="><style>:root{color-scheme:light;--bg:#fffefa;--ink:#20211f;--body:#383b3b;--muted:#666967;--border:#e1e0d9;--pale:#f5f4ee;--shade:#ebeae3;--red:#983e30;--redpale:#f5eae4;--serif:'Noto Serif SC','Songti SC','Noto Serif CJK SC','STSong',SimSun,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191a19;--ink:#f6f5ee;--body:#e0ded4;--muted:#b1b3af;--border:#444644;--pale:#262825;--shade:#383a37;--red:#ffab96;--redpale:#3a2a26}
 *{box-sizing:border-box}
@@ -633,15 +633,17 @@ footer p{margin:10px 0;max-width:68em}
    <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
    <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
    <div id="toc" hidden>
-    <div class="menu-title apart">第十一章　图文对齐与 CLIP<small id="menu-count"></small></div>
+    <div class="menu-title apart">第十三章　图文对齐与 CLIP<small id="menu-count"></small></div>
     <a href="#first">给相册一句话</a>
     <a href="#pairs">给三张图配说明</a>
     <a href="#angle">用箭头比较两串数</a>
     <a href="#choice">候选会改变什么</a>
     <a href="#stripe-test">找一件竖纹上衣</a>
+    <a class="chapter-link" href="instruction.html">第十二章　指令微调 →</a>
+    <a class="chapter-link" href="pretraining.html">第十一章　预训练 →</a>
     <a class="chapter-link" href="attention.html">第十章　Transformer 与注意力 →</a>
-    <a class="chapter-link" href="language.html">第九章　语言模型 →</a>
-    <a class="chapter-link" href="vlm.html">第八章　初识 VLM →</a>
+    <a class="chapter-link" href="embedding.html">第九章　词嵌入 →</a>
+    <a class="chapter-link" href="language.html">第八章　语言模型 →</a>
     <a class="chapter-link" href="segmentation.html">第七章　图像分割 →</a>
     <a class="chapter-link" href="detection.html">第六章　目标检测 →</a>
     <a class="chapter-link" href="cnn.html">第五章　卷积神经网络 →</a>
@@ -649,8 +651,9 @@ footer p{margin:10px 0;max-width:68em}
     <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积 →</a>
     <a class="chapter-link" href="edges.html">第二章　边缘 →</a>
     <a class="chapter-link" href="index.html">第一章　像素 →</a>
-    <a class="chapter-link" href="multimodal.html">第十二章　VLM 工作原理 →</a>
-    <a class="chapter-link" href="grounding.html">第十三章　视觉定位 →</a>
+    <a class="chapter-link" href="multimodal.html">第十四章　VLM 工作原理 →</a>
+    <a class="chapter-link" href="grounding.html">第十五章　视觉定位 →</a>
+    <a class="chapter-link" href="vlm.html">选读　看图问答 →</a>
     <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
    </div>
   </nav>
@@ -661,7 +664,7 @@ footer p{margin:10px 0;max-width:68em}
  <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
  <section id="first" data-label="给相册一句话" class="spread opening">
  <div class="lead">
-  <div class="kicker"><b><span>第十一章</span>图文检索</b><small>用一句话，从一组图片里找出相符的那张。</small></div>
+  <div class="kicker"><b><span>第十三章</span>图文检索</b><small>用一句话，从一组图片里找出相符的那张。</small></div>
   <h1>照片没写名字，<br>怎么搜得到？</h1>
   <p>想找那张三只猫的合影，相册里偏偏还有一张猫脸特写。只说「猫」，两张图都符合。</p>
   <p class="guide">先看「搜合影」的结果，再点「搜特写」。搜索词变了，哪张图排第一？</p>
@@ -698,7 +701,7 @@ footer p{margin:10px 0;max-width:68em}
   <div class="kicker"><b><span>03</span>图文对齐</b><small>让匹配的图片和文字，在同一个空间里指向相近的方向。</small></div>
   <h2>一张图和一句话，<br>怎么算相似？</h2>
   <p>可以把开头那两串数想成两根箭头，看看它们的方向有多接近。</p>
-  <p>一串有顺序的数字叫向量。先只用两个数，第一个表示向右走多远，负数表示向左。第二个表示向上走多远。把起点和终点一连，就画出一根箭头。</p>
+  <p>还记得第九章用箭头表示的向量吗？这次把它画出来。先只用两个数，第一个表示向右走多远，负数表示向左。第二个表示向上走多远。把起点和终点一连，就画出一根箭头。</p>
   <p class="guide">代表图片的箭头固定不动。拖动滑块，转动代表文字的箭头。先让两根箭头重合，再让它们指向相反的方向。</p>
  </div>
  <figure class="lab panel">
@@ -761,7 +764,7 @@ footer p{margin:10px 0;max-width:68em}
  <p class="take">这里的 CLIP 只给现成的图片和文字打分。回到开头那三只猫，如果不给备选答案，能看图的模型又是怎样一步步写出回答的？</p>
 </section>
 
- <div class="chapter-end"><a href="attention.html" class="read-more">← 上一章《Transformer 与注意力》</a><a class="read-more" href="multimodal.html">VLM 工作原理 <span>→</span></a></div>
+ <div class="chapter-end"><a href="instruction.html" class="read-more">← 上一章《指令微调》</a><a class="read-more" href="multimodal.html">VLM 工作原理 <span>→</span></a></div>
 </main>
 <footer><details id="sources"><summary>实验数据与参考资料</summary>
 

@@ -1,3 +1,8 @@
+.multimodal .bridge{margin-top:18px;padding:15px;background:var(--pale);border-radius:10px;font-size:15px}
+.multimodal .lead .bridge p{margin:0;font-size:15px}
+.multimodal .lead .bridge .reply{margin-top:10px;padding:10px;background:var(--bg);color:var(--jade)}
+.multimodal .bonus{grid-column:1/-1;text-align:center;font-size:15px}
+.multimodal .bonus a{color:var(--red);display:inline-block;padding:10px}
 .multimodal #patch-map{cursor:crosshair;touch-action:manipulation}
 .multimodal .patch-info,.multimodal .mini-question,.multimodal .vision-input{display:flex;align-items:center;gap:18px}
 .multimodal .patch-info{margin-top:12px}

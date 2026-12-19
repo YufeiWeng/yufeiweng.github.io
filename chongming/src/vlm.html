@@ -1,8 +1,8 @@
 <section id="first" data-label="问一张合影" class="spread opening">
  <div class="lead">
-  <div class="kicker"><b><span>第八章</span>初识 VLM</b><small>视觉语言模型（VLM）能结合图片和文字回答问题。</small></div>
+  <div class="kicker"><b><span>选读</span>看图问答</b><small>视觉语言模型（VLM）能结合图片和文字回答问题。</small></div>
   <h1>这三只猫，<br>真是一家吗？</h1>
-  <p>上次我们把猫做成了贴纸。现在把同一张图交给一个能看图的 AI。它数得清猫，也能认出谁是谁的妈妈吗？</p>
+  <p>把院子里的合影交给一个能看图的 AI。它数得清猫，也能认出谁是谁的妈妈吗？</p>
   <p class="guide">先问数量，再问位置，最后点「问关系」。哪些回答能直接从图里核实？</p>
  </div>
  <figure class="lab">
@@ -46,7 +46,7 @@
 <section id="jobs" data-label="画框、抠图还是问答" class="spread">
  <div class="lead">
   <div class="kicker"><b><span>04</span>任务与输出</b><small>同一张图，可以得到位置、轮廓或一句话。</small></div>
-  <h2>还需要前两章的模型吗？</h2>
+  <h2>做贴纸，该用哪种模型？</h2>
   <p>假如你想给黑白猫做贴纸，一句「它在花盆后面」还少了什么？</p>
   <p class="guide">切换三种结果。哪一种能帮你沿着猫的轮廓剪开，把花盆留在外面？</p>
  </div>
@@ -54,7 +54,7 @@
   <canvas id="tools-view" width="1152" height="768" role="img" aria-label="对比三只猫的检测框、黑白猫的分割蒙版和看图问答"></canvas>
   <div class="actions"><button data-job="0">目标检测</button><button data-job="1">实例分割</button><button data-job="2">看图问答</button></div>
   <figcaption id="job-note" class="caption" role="status"></figcaption>
-  <p class="credit">框和蒙版来自上章的 Mask R-CNN · 问答来自 Qwen3-VL</p>
+  <p class="credit">框和蒙版来自第七章的 Mask R-CNN · 问答来自 Qwen3-VL</p>
  </figure>
  <details class="deeper"><summary>怎么根据任务和开销选方法？</summary>
   <p>如果机位固定，只想知道画面有没有变化，可以先比较相邻两帧的像素。光线一变也会触发提醒。想知道哪里有猫，可以试专门的检测器。</p>
@@ -74,7 +74,7 @@
   <div class="actions"><button data-verse="0">看照片</button><button data-verse="1">翻开诗句</button><button data-verse="2">核对画面</button></div>
   <figcaption id="verse-note" class="caption" role="status"></figcaption>
  </figure>
- <p class="take">看图说事得有依据，写诗可以发挥想象。模型又是怎样一步步写出这些话的？</p>
+ <p class="take">看图说事得有依据，写诗可以发挥想象。要是请模型把花盆后面的那只猫指出来，它能找对吗？</p>
 </section>
 <!--sources-->
 <p>院落图由本站使用 OpenAI 图像生成工具创作，没有可查的猫咪家谱。第 04 节的框与蒙版来自<a href="segmentation.html#sources">第七章的同图实测</a>。本页讲的是这些示例的输出，有些视觉语言模型还支持定位等其他任务。</p>
