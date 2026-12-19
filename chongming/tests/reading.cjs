@@ -5,6 +5,44 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
 const widths=[320,360,375,390,414,430,451,476,525,768,781,820,990,1280,1440]
 const route='https://reader.test/chongming/'
 const chapters={
+ async attention({p,select,tap,range,value,data}){
+  const {tokens,rows,top}=data
+  assert.equal(tokens.join(''),'小猫趴在窗台上，它在晒太阳。')
+  assert.equal(rows.length,24)
+  for(const layer of rows){
+   assert.equal(layer.length,14)
+   for(const matrix of layer){
+    assert.equal(matrix.length,tokens.length)
+    matrix.forEach((row,i)=>{
+     assert.equal(row.length,i+1)
+     assert(row.every(x=>x>=0&&x<=100))
+     assert(Math.abs(100-row.reduce((x,y)=>x+y))<.5)
+    })
+   }
+  }
+  await select('refer',0);await tap('#show-wires')
+  assert(await p.locator('#threads').isVisible())
+  assert.deepEqual(await p.locator('#thread-view .high').allTextContents(),['猫81.3%'])
+  await tap('#show-wires')
+  for(const n of [1,7,9,11]){
+   await range('cursor',n)
+   assert.equal(await p.locator('.blocked').count(),11-n)
+   assert.equal(await p.locator('#past .active').textContent(),tokens[n-1])
+  }
+  for(let n=0;n<=100;n+=5){
+   await range('fraction',n)
+   assert.equal(await p.locator('#blend-lines .dest').textContent(),String((20*(100-n)+80*n)/100))
+  }
+  await select('head',14)
+  assert.deepEqual(await p.locator('#heads-view .high').allTextContents(),['台上35.4%','，35.4%'])
+  await range('layer',24);await range('head',13)
+  assert.match(await value('head-note'),/第 24 层第 13 个头/)
+  await select('head',6)
+  await tap('#run-layers');await tap('#jump')
+  assert.equal(await p.locator('#layers .lit').count(),24)
+  assert.equal(await value('next-word'),top[0][0])
+  assert.equal(await p.locator('#result .meter').count(),4)
+ },
  async language({p,select,tap,data,value}){
   for(const i of [1,0]){
    await select('pet',i);await tap('#reveal')

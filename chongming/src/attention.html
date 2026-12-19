@@ -1,0 +1,112 @@
+<section id="first" data-label="它指的是谁" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十章</span>注意力</b><small>让不同位置的信息按不同的比重汇到一起。</small></div>
+  <h1>这句话里的「它」，<br>指的是谁？</h1>
+  <p>还记得上一章的小猫吗？这回，它趴在窗台上。读到「它」时，你大概会回头找找，前面提到了谁。</p>
+  <p class="guide">先选一个答案。再点「看模型的连线」，看看最粗的线连到了哪里。</p>
+ </div>
+ <figure class="lab">
+  <div class="card-scene">
+   <svg viewBox="0 0 480 232" aria-hidden="true">
+    <path fill="#c9e3df" d="M0 0h480v232H0z"/>
+    <circle cx="343" cy="76" r="41" fill="#fff4cb"/>
+    <path d="M0 131Q57 80 139 125Q193 148 264 130T480 89V215H0" fill="#93bcb0"/>
+    <path d="M0 168Q36 141 120 164T270 169T480 143V218H0" fill="#417a73"/>
+    <path fill="#855c44" d="M0 0h21v210H0zm454 0h26v210h-26zM111 0h10v201h-10zM0 47h480v10H0z"/>
+    <path fill="#cf9d70" d="M0 190h480v42H0z"/><path fill="#e6be8f" d="M0 186h480v19H0z"/>
+    <ellipse cx="241" cy="196" rx="161" ry="9" fill="#805234" opacity=".36"/>
+    <path d="M118 184Q48 181 66 132Q78 114 85 135" stroke="#ce733b" fill="none" stroke-width="18" stroke-linecap="round"/>
+    <path d="M99 184C86 93 224 114 290 163L321 191H103Z" fill="#eb944a"/>
+    <path d="M153 128l14 32 5-34m13 2 13 29 4-26m16 4 8 25 6-20" fill="#aa552e"/>
+    <path fill="#ed9b50" d="M244 163l-6-77 44 27q24-4 39 0l44-27-3 72q0 36-67 36t-51-31Z"/>
+    <path fill="#ffc5a1" d="M250 125l-2-22 22 17m64 1 21-18-2 24"/>
+    <ellipse cx="290" cy="189" rx="43" ry="9" fill="#ffedce"/><ellipse cx="358" cy="189" rx="34" ry="9" fill="#ffedce"/>
+    <path d="M268 145q9 9 18 0m34 0q9 9 18 0m-35 13v5m0 0q-6 9-12 2m12-2q6 9 12 2" fill="none" stroke="#553123" stroke-width="4" stroke-linecap="round"/>
+    <path d="M294 155h18l-9 9Z" fill="#8d4232"/>
+    <path d="M232 158l36 4m-38 9 37-3m68-6 40-7m-40 12 43 3" stroke="#fff4df" stroke-width="2" fill="none"/>
+    <path d="M290 112l4 19 6-20m5 0 4 20 5-19" fill="#b6582a"/>
+   </svg>
+   <div class="readout">小猫趴在窗台上，<em>它</em>在晒太阳。</div>
+  </div>
+  <div class="actions"><button data-refer="0">小猫</button><button data-refer="1">窗台</button></div>
+  <figcaption class="caption" id="refer-note" role="status">按你读这句话的理解来选。</figcaption>
+  <div class="actions"><button id="show-wires" class="solid" aria-controls="threads" aria-expanded="false">看模型的连线</button></div>
+  <div id="threads" hidden>
+   <div id="thread-view"></div>
+   <p class="caption">这组实测里，「它」这个位置分给「猫」的权重最大。线越粗，分到的比重越大。</p>
+  </div>
+  <p class="credit"><a href="#sources">Qwen2.5-0.5B 预先实测</a> · 第 2 层第 6 个注意力头 · 模型只收到文本</p>
+ </figure>
+</section>
+<section id="mask" data-label="能用后面的词吗" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>因果遮罩</b><small>预测下一个词元时，挡住还没写出来的部分。</small></div>
+  <h2>为什么没有线连到「太阳」？</h2>
+  <p>刚才你读到了整句话。模型练习接话时，如果能提前看到下文，直接照抄就行了。所以每个位置只能用到自己和之前的词元。</p>
+  <p class="guide">把滑块从「它」移到「晒」。看看还有哪些词元被挡着。</p>
+ </div>
+ <figure class="lab panel">
+  <div id="past" class="tokens"></div>
+  <label class="slider">读到第 <input id="cursor" type="range" min="1" max="11" value="7"><output id="cursor-label" for="cursor"></output></label>
+  <div class="actions"><button data-place="1">开头</button><button data-place="7">它</button><button data-place="9">晒</button></div>
+  <figcaption class="caption" id="mask-note" role="status"></figcaption>
+ </figure>
+ <p class="take">即使训练时整句一起送进模型，每个位置也有自己的遮罩。遮罩划定了每个位置能用哪些信息。那这些信息各占多大比重呢？</p>
+</section>
+<section id="mixing" data-label="权重怎样起作用" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>加权混合</b><small>每份信息先乘上自己的权重，再加起来。</small></div>
+  <h2>一根线更粗，<br>会有什么不同？</h2>
+  <p>还记得第三章把周围的灰度加权平均吗？这里也做类似的计算。为方便看清，假设只有两处送来数字，一处送来 20，另一处送来 80。</p>
+  <p class="guide">拖动滑块，把更多比重分给右边。混合后的数会靠近谁？</p>
+ </div>
+ <figure class="lab panel">
+  <span class="mini">教学示意 · 两个假设的数值</span>
+  <div id="blend-lines"></div>
+  <label class="slider">右边的权重 <input id="fraction" type="range" min="0" max="100" step="5" value="25"><output id="fraction-label" for="fraction"></output></label>
+  <div class="equation" id="sum"></div>
+  <figcaption id="sum-note" class="caption" role="status"></figcaption>
+ </figure>
+ <details class="deeper"><summary>真实的权重是怎么来的？</summary>
+  <p>每个位置都有一串数字。模型用这串数字算出三组数，分别叫查询、键和值。可以把它们想成「想找什么」「能匹配什么」「实际送出什么」。</p>
+  <p>用当前位置的查询，逐个和可见位置的键算匹配分。模型把分数换算成总和为 100% 的权重，分数越高，分到的越多。最后按权重混合各处的值。实际计算时，每个位置送来一串数。上面演示的是怎样算出混合结果中的一个数。</p>
+ </details>
+</section>
+<section id="heads" data-label="同一句话的多组连线" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>多头注意力</b><small>同一层里，有好几组并行的计算，各自分配权重。</small></div>
+  <h2>最粗的线总连着「猫」吗？</h2>
+  <p>这样一组计算叫一个「注意力头」。开头只展示了其中一个。现在仍然看「它」这个位置，换一组连线试试。</p>
+  <p class="guide">先在第 2 层切换第 6 个头和第 14 个头，再自己选层和头。看同一句话的权重怎么变。</p>
+ </div>
+ <figure class="lab">
+  <div class="actions"><button data-head="6">第 2 层 · 头 6</button><button data-head="14">第 2 层 · 头 14</button></div>
+  <div class="well"><div id="heads-view"></div></div>
+  <label class="slider">选层 <input id="layer" type="range" min="1" max="24" value="2"><output for="layer" id="layer-n"></output></label>
+  <label class="slider">选头 <input id="head" type="range" min="1" max="14" value="6"><output for="head" id="head-n"></output></label>
+  <figcaption class="caption" id="head-note" role="status"></figcaption>
+  <p class="credit">实测权重 · 显示到小数点后一位 · 极细的连线可能看不清</p>
+ </figure>
+ <p class="take">线条能告诉你这一次计算怎样混合信息。单看一个头，无法确定模型有没有弄懂「它」指谁，也说不清它为什么写出某个词。</p>
+</section>
+<section id="stack" data-label="从注意力到下一块" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>Transformer</b><small>把注意力和其他计算叠成多层的网络结构。</small></div>
+  <h2>这么多组连线，<br>怎么预测下一个词元？</h2>
+  <p>这一版模型每层有 14 个头。一层把各个头的结果组合起来，保留原来的信息，再经过一轮加工，交给下一层。</p>
+  <p class="guide">只给模型看「小猫趴在窗台上，它」。点「走过 24 层」，看它最可能接哪个词元。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="readout">小猫趴在窗台上，它<em id="next-word">……</em></div>
+  <div id="layers" aria-hidden="true"></div>
+  <span class="mini">流程示意 · 每格代表一层，动画速度与实际计算用时无关</span>
+  <div class="actions"><button id="run-layers" class="solid">走过 24 层</button><button id="jump">直接看结果</button></div>
+  <div id="result"></div>
+  <figcaption class="caption" id="stack-note" role="status">最后，模型把末尾位置的那串数换算成下一个词元的概率。</figcaption>
+ </figure>
+ <p class="take">文字能变成一串串数字，照片也能。要让模型在一堆图片里找出最符合一句话的那张，这两种数字该怎么比？</p>
+</section>
+<!--sources-->
+<p>插画和连线由本站绘制。依据 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B" target="_blank" rel="noreferrer">Qwen2.5-0.5B 基础模型</a>及 <a href="https://huggingface.co/docs/transformers/model_doc/qwen2" target="_blank" rel="noreferrer">Qwen2 文档</a>，使用 Transformers 的 eager 实现在 CPU 上读取自注意力权重。展示 24 层、每层 14 个查询头。头可以共享键和值。连线只画从可见位置向「它」传递的信息。小数受计算精度与四舍五入影响。</p>
+<p>本章示范的是从左到右预测的 Transformer。第 03 节的两路数字和第 05 节的格子是教学示意。最后的四个候选是只输入前七个词元时的实际预测，百分比按整个词表计算。</p>
+<p>参考 <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noreferrer">Attention Is All You Need</a>、<a href="https://zh.d2l.ai/chapter_attention-mechanisms-and-transformers/attention-pooling.html" target="_blank" rel="noreferrer">《动手学深度学习》查询、键和值</a>、<a href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noreferrer">The Illustrated Transformer</a> 与 <a href="https://arxiv.org/abs/1902.10186" target="_blank" rel="noreferrer">Attention is not Explanation</a>。最后一篇提示了仅凭注意力权重解释预测的局限。</p>
