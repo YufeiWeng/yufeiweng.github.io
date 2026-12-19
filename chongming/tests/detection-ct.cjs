@@ -76,6 +76,13 @@ async function ct(p,click){
  assert(await p.evaluate(()=>$('scan').toDataURL()===$('manual-scan').toDataURL()))
  await click('#to-center');assert.equal(await txt('#slice-number'),'12 / 23 层')
  assert(await p.isVisible('#nodule-mark'))
+ // Independent LUNA16 center in the 96 x 96 crop, relative to pixel centers.
+ const marker=await p.locator('#nodule-mark').boundingBox()
+ const crop=await p.locator('#detail').boundingBox()
+ const markX=(marker.x+marker.width/2-crop.x)/crop.width*96-.5
+ const markY=(marker.y+marker.height/2-crop.y)/crop.height*96-.5
+ assert(Math.abs(markX-47.758)<.03&&Math.abs(markY-48.498)<.03,
+  'annotation center in crop '+[markX,markY])
  await click('#next-plane');assert(!await p.isVisible('#nodule-mark'))
  await click('#prev-plane');assert(await p.isVisible('#nodule-mark'))
  await click('#to-center');assert(!await p.isVisible('#nodule-mark'))
