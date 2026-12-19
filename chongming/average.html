@@ -443,6 +443,7 @@ footer p{margin:10px 0;max-width:68em}
  #gray .graycue{margin-top:16px}
  #gray-primaries{gap:9px}
 }
+.topic-link{border-top:1px solid var(--border);padding:22px 0;display:flex;align-items:center;flex-wrap:wrap;gap:0 22px}
 </style>
 </head>
 <body data-start="averages">
@@ -468,6 +469,8 @@ footer p{margin:10px 0;max-width:68em}
     <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积 →</a>
     <a class="chapter-link" href="features.html">第四章　特征 →</a>
     <a class="chapter-link" href="cnn.html">第五章　卷积神经网络 →</a>
+    <a class="chapter-link" href="detection.html">第六章　目标检测 →</a>
+    <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
    </div>
   </nav>
  </div>
@@ -702,6 +705,7 @@ footer p{margin:10px 0;max-width:68em}
   <figure><div class="photo"><canvas id="edge" width="448" height="288" aria-label="相邻像素的明暗变化逐渐显出轮廓"></canvas></div>
   <div class="apart"><small>相邻像素的明暗变化</small><button class="bare" id="trace">看轮廓</button></div></figure>
  </section>
+ <aside class="topic-link"><small>医学影像 · 延伸阅读</small><a class="read-more" href="ct.html">同一张胸部 CT，怎么能调出三种灰度图？ <span>→</span></a></aside>
 </main>
 <footer><details><summary>照片、模型和实验说明</summary>
 <p>《Chelsea the cat》，摄影 Stefan van der Walt。来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。从原图裁取 448 × 288 像素。放大与取色参考坎特伯雷大学的 <a href="https://www.csfieldguide.org.nz/en/interactives/pixel-viewer/" target="_blank" rel="noreferrer">Pixel Viewer</a>。倍率以整图适应画框时为 1 倍。</p>

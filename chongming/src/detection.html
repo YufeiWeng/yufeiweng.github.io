@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>三只猫，怎么只框了两只？ · 目标检测 · 重明</title>
+<meta name="description" content="在院子里找猫。拖动分数门槛，给橘猫画框，再看真实的检测模型如何从 30 个框里留下 3 个。">
+<!--icon--><style>/*styles*/</style>
+</head>
+<body class="lesson detection">
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">视觉入门</span>
+  <span class="location" id="location">目标检测</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden><div class="menu-title apart">第六章　目标检测<small id="menu-count">01 / 06</small></div>
+    <a href="#first">院子里有几只猫</a>
+    <a href="#box">亲手框住橘猫</a>
+    <a href="#candidates">一个框从哪里来</a>
+    <a href="#overlap">两个框有多像</a>
+    <a href="#nms">从三十个框到三个</a>
+    <a href="#hide">花盆后的小猫</a>
+    <a class="chapter-link" href="cnn.html">← 第五章　卷积神经网络</a>
+    <a class="chapter-link" href="features.html">第四章　特征</a>
+    <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积</a>
+    <a class="chapter-link" href="edges.html">第二章　边缘</a>
+    <a class="chapter-link" href="index.html">第一章　像素</a>
+    <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <section id="first" class="spread opening">
+  <div class="lead">
+   <div class="kicker"><b><span>第六章</span>目标检测</b><small>找出图里有什么，分别在哪里。</small></div>
+   <h1>明明有三只猫，<br>怎么只框了两只？</h1>
+   <p>上章，电脑认出 Chelsea 是猫。这次给它一张合影，看看它能不能把每只猫都框出来。</p>
+   <p class="guide">只显示得分够高的框。把门槛从 88 分降到 85 分，看看谁回来了。</p>
+  </div>
+  <figure class="lab">
+   <canvas id="garden" width="1152" height="768" role="img" aria-label="小院里，橘猫坐在左边，灰白猫趴在台阶上，黑白猫在右边花盆后"></canvas>
+   <div class="slider"><label for="threshold">分数门槛</label><input id="threshold" type="range" min="80" max="95" value="88"><output for="threshold" id="cut"></output></div>
+   <div class="actions" role="group" aria-label="改到指定门槛"><button data-cut="85">85 分</button><button data-cut="88">88 分</button><button data-cut="90">90 分</button></div>
+   <figcaption class="caption" id="found" aria-live="polite"></figcaption>
+   <p class="credit">AI 生成院落图 · YOLOX-s 实测 · 得分按满分 100 显示</p>
+  </figure>
+ </section>
+ <section class="spread" id="box">
+  <div class="lead">
+   <div class="kicker"><b><span>02</span>边界框</b><small>用一个长方形标出物体的位置和大小。</small></div>
+   <h2>给橘猫画个框</h2>
+   <p>耳尖、尾巴、脚爪都要装进去。框尽量贴着猫，少带一点背景。</p>
+   <p class="guide">拖两个圆点调整大小，拖框内移动。再和模型画的框比一比。</p>
+  </div>
+  <figure class="lab">
+   <canvas id="draw-box" width="1152" height="768" tabindex="0" role="group" aria-label="调整橘猫的黄框。方向键移动，按住 Shift 调整右下角，按住 Alt 调整左上角" aria-describedby="coordinates"></canvas>
+   <div class="apart read-box" id="coordinates"><span id="corner"></span><span id="dimensions"></span></div>
+   <div class="actions"><button id="compare-box" aria-pressed="false">对照模型</button><button id="reset-box">重新画</button></div>
+   <figcaption class="caption" id="drawing-note" aria-live="polite"></figcaption>
+  </figure>
+  <p class="take">记下框从哪里开始、有多宽、有多高，别人就能在原图上画出同一个框。</p>
+ </section>
+ <section class="spread" id="candidates">
+  <div class="lead">
+   <div class="kicker"><b><span>03</span>候选框</b><small>模型给出的备选位置。</small></div>
+   <h2>一只猫，<br>怎么冒出这么多框？</h2>
+   <p>上章看到的特征图保留了位置。相邻的点能用到一部分相同的线索，可能各自给同一只猫画一个框。</p>
+   <p class="guide">选一只猫，再点播放。看黄点画出的金色框和前面的白框相差多少。</p>
+  </div>
+  <figure class="lab">
+   <canvas id="proposals" width="1152" height="768" role="img" aria-label="选中猫的局部特写，亮点和对应的候选框按分数依次显示"></canvas>
+   <div class="actions" role="group" aria-label="查看哪只猫"><button data-cat="0">橘猫</button><button data-cat="1">灰白猫</button><button data-cat="2">黑白猫</button></div>
+   <div class="slider"><label for="proposal-step">逐个看</label><input id="proposal-step" type="range" min="0" max="11" value="0"><button id="proposal-play" class="bare">播放</button></div>
+   <figcaption class="caption" id="proposal-note" aria-live="polite"></figcaption>
+   <p class="credit">这里和第 05 节都把门槛降到 25 分，看看更多候选框。</p>
+  </figure>
+  <details class="deeper"><summary>一个位置怎样算出一个框？</summary>
+   <p>YOLOX-s 在三张大小不同的特征图上做预测。图里的点标出相应网格的位置。模型还会预测框中心相对这个位置偏了多少，以及框的宽和高。</p>
+   <p>模型也会估计这里有没有物体、它有多像猫。两项相乘再乘 100，就得到这里的分数。下方以当前这只猫得分最高的框为例。</p>
+   <p class="equation" id="score-formula"></p>
+   <p>分数越高，模型越倾向于保留这个框。90 分并不保证每 100 个这样的框都能找对 90 个。</p>
+  </details>
+ </section>
+ <section class="spread" id="overlap">
+  <div class="lead">
+   <div class="kicker"><b><span>04</span>重叠程度</b><small>看两个框共同盖住了多大一部分。</small></div>
+   <h2>两个框，<br>圈的是同一处吗？</h2>
+   <p>先拿两个各占 16 格的框试试。只要有一个框盖住，就算进总数。两个都盖住的，涂成金色。</p>
+   <p class="guide">拖动蓝框。金色占的比例越大，两个框的位置就越接近。</p>
+  </div>
+  <figure class="lab panel">
+   <canvas id="squares" width="960" height="500" role="img" aria-label="两个四乘四的框，共同覆盖的格子涂成金色"></canvas>
+   <div class="slider"><label for="offset">错开</label><input id="offset" type="range" min="0" max="5" value="2"><output for="offset" id="gap"></output></div>
+   <div class="pair-tally"><span>共同盖住 <b id="shared"></b></span><span>一共盖住 <b id="union"></b></span></div>
+   <figcaption class="equation" id="iou" aria-live="polite"></figcaption>
+   <p class="credit" id="sum"></p>
+  </figure>
+  <p class="take">共同盖住的面积 ÷ 一共盖住的面积，叫作交并比，也写作 IoU。</p>
+ </section>
+ <section class="spread" id="nms">
+  <div class="lead">
+   <div class="kicker"><b><span>05</span>去重</b><small>留下高分框，去掉和它太像的框。</small></div>
+   <h2>30 个框，<br>怎样留下 3 个？</h2>
+   <p>先留得分最高的框。和它的重叠比例超过一半的同类框，先划掉。再从剩下的框里挑最高分。</p>
+   <p class="guide">每次走一步，看看哪个框留下了。金色是已选的框，白色还在等。</p>
+  </div>
+  <figure class="lab">
+   <canvas id="groups" width="1152" height="768" role="img" aria-label="院子里的候选框逐轮去重"></canvas>
+   <div class="tally"><span>已留 <b id="kept"></b></span><span>已去掉 <b id="dropped"></b></span><span>待选 <b id="pending"></b></span></div>
+   <div class="actions"><button id="nms-back">上一步</button><button class="solid" id="nms-next">留一个框</button></div>
+   <figcaption id="nms-note" class="caption" aria-live="polite"></figcaption>
+  </figure>
+  <details class="deeper"><summary>这样会不会把两只猫当成一只？</summary>
+   <p>可能。两只猫一前一后挤在一起，框也会高度重叠。这种去重方法叫非极大值抑制（NMS）。它只看类别、分数和框的位置，难以分清前后关系。本例把界线定在 50%，实际使用时可以另选数值。</p>
+  </details>
+ </section>
+ <section class="spread" id="hide">
+  <div class="lead">
+   <div class="kicker"><b><span>06</span>遮挡</b><small>一部分线索被挡住，模型能用的信息就变了。</small></div>
+   <h2>只露出半张脸，<br>还能找到它吗？</h2>
+   <p>开头调门槛，三个分数一直没变。这次把门槛固定在 60 分，换成一张张被灰纸挡过的图，再让模型找猫。</p>
+   <p class="guide">点「挡住一边」，再点「再挡一点」。多遮 12 个像素，框还在吗？</p>
+  </div>
+  <figure class="lab">
+   <canvas id="screen" width="1152" height="768" role="img" aria-label="灰纸从右侧遮住小猫，检测框随输入变化"></canvas>
+   <div class="slider"><label for="cover">拉过灰纸</label><input id="cover" type="range" min="0" max="36" value="0"><button id="cover-play" class="bare">播放</button></div>
+   <div class="actions"><button data-hide="0">原图</button><button data-hide="22">挡住一边</button><button data-hide="23">再挡一点</button></div>
+   <div class="kitten">
+    <canvas id="kitten" width="354" height="274" role="img" aria-label="黑白猫脸部局部放大"></canvas>
+    <div>
+     <div class="apart"><span>黑白猫得分</span><b id="kitten-score"></b></div>
+     <div class="score-meter" aria-hidden="true"><i></i></div>
+     <p id="cover-note" aria-live="polite"></p>
+    </div>
+   </div>
+   <p class="credit">YOLOX-s · 原图和 36 种遮法分别实测</p>
+  </figure>
+  <p class="take">少了一个框，可能是门槛高，也可能是线索少。光数框，不能保证数对了猫。</p>
+ </section>
+ <aside class="bridge">
+  <small>医学影像 · 独立专题</small>
+  <h3>换成胸部 CT，少了一个框呢？</h3>
+  <p>先跟着一处肺结节翻片，再到模拟图里调门槛，看看漏检和误检。</p>
+  <a class="read-more" href="ct.html">读《医生怎么看胸部 CT？》 <span>→</span></a>
+ </aside>
+ <div class="chapter-end"><a href="cnn.html#cover" class="read-more">← 上一章《卷积神经网络》</a><a href="#first" class="read-more">回到开头 ↑</a></div>
+</main>
+<footer><details><summary>院落图、检测模型与参考资料</summary>
+<p>院落图为本站用 OpenAI 图像生成工具创作的教学场景。图中的三只猫由人核对。模型只拿到图片，没有拿到猫的位置。第 02 节的黄框由读者控制，第 04 节是格子示意。</p>
+<p>检测框来自 <a href="https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox" target="_blank" rel="noreferrer">OpenCV Zoo 的 YOLOX-s</a>（2022 年 11 月版，Apache 2.0），使用 ONNX Runtime 在本地预先计算。灰纸用 RGB 三项均为 128 的长方形覆盖输入图的右侧。每个位置只看最高分类为猫的候选。页面在本机计算筛选和去重。</p>
+<p>同类框的交并比大于 50% 时去重。显示的得分保留一位小数，筛选用显示前的数值。右侧小猫的读数取右边区域最高的猫框，低于 5 分不列出。图上结果只代表这个模型处理这组图片的表现。</p>
+<p>教学参考 <a href="https://zh.d2l.ai/chapter_computer-vision/anchor.html" target="_blank" rel="noreferrer">《动手学深度学习》交并比和去重</a>、<a href="https://cs231n.stanford.edu/slides/2025/lecture_9.pdf" target="_blank" rel="noreferrer">Stanford CS231n 第 9 课</a>、<a href="https://arxiv.org/abs/2107.08430" target="_blank" rel="noreferrer">YOLOX 原论文</a>与 <a href="https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html" target="_blank" rel="noreferrer">NMS 说明</a>。读者的框选只留在当前页面。</p>
+</details></footer>
+<script>/*engine*/</script>
+</body></html>

@@ -5,6 +5,8 @@ const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8')
 const svg=read('src/phoenix-eye.svg')
 const modes=['cat-reference','cat-input','cat-linear','cat-sr','shirt-horizontal','shirt-vertical','shirt-input','shirt-sr']
 const samples=Object.fromEntries([...modes,'cnn-input'].map(id=>[id,'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'media',id+'.png')).toString('base64')]))
+const binary=file=>fs.readFileSync(path.join(__dirname,'media',file)).toString('base64')
+samples.courtyard='data:image/webp;base64,'+binary('courtyard.webp')
 function chapter(file,keys,scripts,style=''){
  const data=Object.fromEntries(keys.map(k=>[k,samples[k]]))
  const engine=read('src/common.js').replace('/*samples*/{}',()=>JSON.stringify(data))+'\n'+scripts.map(n=>read('src/'+n+'.js')).join('\n')
@@ -21,6 +23,10 @@ const filters=chapter('convolution',['cat-reference'],['filters','filter-views',
 const features=chapter('features',['cat-reference'],['player','feature-lines','features','feature-art'],'features.css')
 const cnn=chapter('cnn',['cat-reference','cnn-input'],['player','cnn-train','cnn-demo','cnn'],'cnn.css')
  .replace('/*observations*/{}',()=>read('media/cnn.json').trim())
+const detection=chapter('detection',['courtyard'],['player','detection'],'lesson.css')
+ .replace('/*measurements*/{}',()=>read('media/detection.json').trim())
+const ct=chapter('ct',[],['player','ct'],'lesson.css')
+ .replace('/*planes*/""',()=>JSON.stringify(binary('chest.dat')))
 // These standalone pages are served directly at /chongming/ by the static site.
 const pages={
  'index.html':text,
@@ -28,14 +34,14 @@ const pages={
  'convolution.html':filters,
  'features.html':features,
  'cnn.html':cnn,
+ 'detection.html':detection,
+ 'ct.html':ct,
  'plate.html':text.replace('<body>','<body data-start="shirts">'),
  'average.html':text.replace('<body>','<body data-start="averages">')
 }
 for(const [name,html] of Object.entries(pages)){
  fs.writeFileSync(path.join(__dirname,name),html)
 }
-console.log('Chapter',Buffer.byteLength(text),createHash('sha256').update(text).digest('hex'))
-console.log('Edges',Buffer.byteLength(edges),createHash('sha256').update(edges).digest('hex'))
-console.log('Filters',Buffer.byteLength(filters),createHash('sha256').update(filters).digest('hex'))
-console.log('Features',Buffer.byteLength(features),createHash('sha256').update(features).digest('hex'))
-console.log('CNN',Buffer.byteLength(cnn),createHash('sha256').update(cnn).digest('hex'))
+for(const [file,html] of Object.entries(pages)){
+ console.log(file,Buffer.byteLength(html),createHash('sha256').update(html).digest('hex'))
+}

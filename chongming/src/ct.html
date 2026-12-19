@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>医生怎么看胸部 CT？ · 医学影像 · 重明</title>
+<meta name="description" content="同一层胸部 CT，切换肺窗、纵隔窗和骨窗。翻动 23 层公开影像，再用模拟提示框理解误检和漏检。">
+<!--icon--><style>/*styles*/</style>
+</head>
+<body class="lesson ct">
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">医学影像</span>
+  <span class="location" id="location">胸部 CT</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden><div class="menu-title apart">专题一　胸部 CT<small id="menu-count">01 / 04</small></div>
+    <a href="#first">同一层，三种看法</a>
+    <a href="#window">亲手调窗</a>
+    <a href="#slices">跟着结节翻片</a>
+    <a href="#alerts">AI 的提示可靠吗</a>
+    <a class="chapter-link" href="index.html">视觉入门　像素</a>
+    <a class="chapter-link" href="detection.html">视觉入门　目标检测</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <section class="spread opening" id="first">
+  <div class="lead">
+   <div class="kicker"><b><span>专题一</span>胸部 CT</b><small>分层观察胸部内部的结构。</small></div>
+   <h1>同一张 CT，<br>肺怎么变黑了？</h1>
+   <p>同一层图像，医生用肺窗看肺里的纹理，用骨窗看骨头。换个窗，能看到哪些不同的细节？</p>
+   <p class="guide">切到纵隔窗。黄圈处的两个数，哪个变了？</p>
+  </div>
+  <figure class="lab">
+   <div class="ct-field">
+    <canvas id="scan" width="400" height="320" tabindex="0" role="group" aria-label="胸部 CT 第 12 层。点图或用方向键取一个位置的 CT 值" aria-describedby="scan-values"></canvas>
+    <i id="ct-point" aria-hidden="true"></i>
+    <span class="view-label" id="preset-label"></span>
+   </div>
+   <div class="actions" role="group" aria-label="给同一层调窗"><button data-window="lung">肺窗</button><button data-window="soft">纵隔窗</button><button data-window="bone">骨窗</button></div>
+   <div class="apart pick-ct" id="scan-values"><span>CT 值 <b id="hu"></b></span><span>屏幕灰度 <b id="luma"></b><i id="tone"></i></span></div>
+   <div class="apart pick-guide"><small>点图换位置，黄圈跟着走</small><button class="bare" id="ct-home">回到起点</button></div>
+   <figcaption class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI，经 LUNA16 提供</a> · 已脱敏、裁剪，仅供教学</figcaption>
+  </figure>
+  <p class="take">调窗改变的是屏幕上显示的明暗。那一点的 CT 值始终没动。</p>
+ </section>
+ <section class="spread" id="window">
+  <div class="lead">
+   <div class="kicker"><b><span>02</span>调窗</b><small>选一段 CT 值，把它从黑到白排开。</small></div>
+   <h2>这扇窗，<br>能看见哪一段？</h2>
+   <p>CT 值的单位叫 HU。空气约为 −1000，水为 0，骨头通常更高。屏幕在这里用 0 到 255 表示明暗。</p>
+   <p class="guide">红线是窗位，标出中心。两条绿线之间是窗宽。把窗拉宽，看看黑块和白块什么时候开始变灰。</p>
+  </div>
+  <figure class="lab">
+   <div class="actions switch" role="group" aria-label="演示对象"><button data-sample="demo">模拟灰阶</button><button data-sample="real">真实 CT</button></div>
+   <div id="chips">
+    <div><i></i><span>−800 HU</span><b></b></div>
+    <div><i></i><span>40 HU</span><b></b></div>
+    <div><i></i><span>700 HU</span><b></b></div>
+   </div>
+   <div id="window-real" hidden><canvas id="manual-scan" width="400" height="320" role="img" aria-label="按当前窗位和窗宽显示的第 12 层胸部 CT"></canvas>
+    <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16</a> · 第 12 层</p>
+   </div>
+   <div class="window-band" aria-hidden="true"><div id="scale-band"><i></i></div></div>
+   <div class="apart limits"><span id="black-edge"></span><span id="white-edge"></span></div>
+   <div class="slider"><label for="level">窗位</label><input id="level" type="range" min="-800" max="800" value="40" step="10"><output id="center-hu" for="level"></output></div>
+   <div class="slider"><label for="width">窗宽</label><input id="width" type="range" min="100" max="2200" step="20" value="400"><output id="span-hu" for="width"></output></div>
+   <div class="actions" role="group" aria-label="从预设开始调窗"><button data-preset="lung">肺窗</button><button data-preset="soft">纵隔窗</button><button data-preset="bone">骨窗</button></div>
+   <figcaption id="window-note" class="caption"></figcaption>
+  </figure>
+  <details class="deeper"><summary>这几个窗的数值是怎么选的？</summary>
+   <p>本例的窗位 / 窗宽分别为肺窗 −600 / 1500、纵隔窗 40 / 400、骨窗 400 / 1800，单位均为 HU。实际预设会随设备、部位和观察目的改变。</p>
+   <p>纵隔在两肺之间。窄一些的窗可以突出这里软组织之间的差别，但肺里许多较低的 CT 值会一起显示为黑色。图中显示的是教学预设。</p>
+   <p>按 DICOM 的 LINEAR 规则，低端等于窗位减去一半窗宽，高端等于窗位加上一半窗宽再减 1。低端及以下显示为 0，高端及以上显示为 255，中间按比例换算并四舍五入。</p>
+  </details>
+ </section>
+ <section class="spread" id="slices">
+  <div class="lead">
+   <div class="kicker"><b><span>03</span>翻片</b><small>换到身体里相邻的横截面。</small></div>
+   <h2>这团白影，<br>怎么忽大忽小？</h2>
+   <p>把一颗葡萄切成薄片，边上的片小，中间的片大。肺里的一小团白影也有类似的变化。试着找找这组图里标注的肺结节。</p>
+   <p class="guide">固定肺窗，从第 1 层翻到第 23 层。看黄框里的同一个位置。</p>
+  </div>
+  <figure class="lab">
+   <div class="cine">
+    <div class="ct-field"><canvas id="overview" width="200" height="160" role="img" aria-label="当前胸部切片，黄框指向放大区域"></canvas><i class="roi"></i></div>
+    <div class="ct-field"><canvas id="detail" width="96" height="96" role="img" aria-label="同层黄框内的放大图"></canvas><i id="nodule-mark" hidden></i></div>
+   </div>
+   <div class="apart cine-leg"><span>全图 · 固定肺窗</span><span>黄框内放大</span></div>
+   <div class="slider"><label for="plane">翻片</label><input id="plane" type="range" min="0" max="22" value="0"><output id="slice-number" for="plane"></output></div>
+   <div class="actions transport-ct"><button id="prev-plane">上一层</button><button id="plane-play">播放</button><button id="next-plane">下一层</button><button id="to-center">看标注</button></div>
+   <figcaption class="caption" id="plane-note" aria-live="polite"></figcaption>
+   <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16 中心标注</a> · 相邻层中心相距 1 毫米</p>
+  </figure>
+  <p class="take">调窗是在同一层换灰度。翻片是在同一次扫描里换位置，看到的是不同的截面。</p>
+  <details class="deeper"><summary>黄框和圆圈分别代表什么？</summary>
+   <p>黄框是固定的取景范围，宽约 75 毫米。原始图像横纵方向每格约 0.78 毫米，放大图保留 96 × 96 个原始采样点。全图隔一格取一个点，方便手机浏览。</p>
+   <p>圆圈只在最靠近公开标注中心的第 12 层显示，提示位置。数据提供中心坐标和直径，没有这里每一层的精确轮廓。白影的外观不能单独用来判断良恶性。</p>
+  </details>
+ </section>
+ <section class="spread" id="alerts">
+  <div class="lead">
+   <div class="kicker"><b><span>04</span>检测提示</b><small>用框提醒医生复核可能值得注意的位置。</small></div>
+   <h2>把门槛调低，<br>会多看到什么？</h2>
+   <p>换张模拟图。我们画了两个结节和一些血管，给三处可疑位置设了分数。假设 AI 只提示达到门槛的位置。</p>
+   <p class="guide">从 80 分慢慢降到 40 分。哪一次多框了血管，哪一次找回了结节？</p>
+  </div>
+  <figure class="lab">
+   <div class="alert-field">
+    <canvas id="lung-demo" width="960" height="624" role="img" aria-label="模拟肺部图，两处结节、一处血管横截面，显示达到设定门槛的提示框"></canvas>
+    <span class="view-label">模拟示意 · 人工设分</span>
+   </div>
+   <div class="slider"><label for="alert-cut">分数门槛</label><input id="alert-cut" type="range" min="30" max="100" value="80"><output id="alert-value" for="alert-cut"></output></div>
+   <div class="actions"><button data-limit="80">80 分</button><button data-limit="60">60 分</button><button data-limit="40">40 分</button><button id="truth" aria-pressed="false">核对位置</button></div>
+   <div class="tally"><span>找对 <b id="hit"></b></span><span>误检 <b id="false"></b></span><span>漏检 <b id="miss"></b></span></div>
+   <figcaption class="caption" id="alerts-note" aria-live="polite"></figcaption>
+   <p class="credit">本站绘制 · 这里的分数与框均为模拟，和前面的真实 CT 无关。</p>
+  </figure>
+  <p class="take">多一个提示，可能多找回一处结节，也可能多报一处血管。医生还要回到原片，结合相邻层和临床信息复核。</p>
+ </section>
+ <aside class="bridge"><small>回到视觉入门 · 第六章</small>
+  <h3>为什么一只猫能有十个框？</h3>
+  <p>从小院里的三只猫出发，看看模型怎样画框、打分和去重。</p>
+  <a class="read-more" href="detection.html">读《目标检测》 <span>→</span></a>
+ </aside>
+ <div class="chapter-end"><a href="index.html#gray" class="read-more">补读《像素》里的灰度</a><a href="#first" class="read-more">回到开头 ↑</a></div>
+</main>
+<footer>
+<p>本页是教学演示。不能用来诊断、筛查或制定治疗方案。</p>
+<details id="sources"><summary>影像来源、授权与显示方法</summary>
+<p>第 01 至 03 节的真实影像来自 <a href="https://www.cancerimagingarchive.net/collection/lidc-idri/" target="_blank" rel="noreferrer">TCIA · LIDC-IDRI</a>（<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>）。使用 Bram van Ginneken 与 Colin Jacobs（2019）发布于 Zenodo 的 <a href="https://doi.org/10.5281/zenodo.3723295" target="_blank" rel="noreferrer">LUNA16 第 1 部分</a> 的胸部 CT 与中心标注，由 <a href="https://huggingface.co/datasets/MedOtter/LUNA16" target="_blank" rel="noreferrer">MedOtter 镜像</a>提供（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）。</p>
+<p>影像库已去标识化。本站复核所用 23 层，仅保留胸部裁剪区的 CT 值，移除文件头、标识和其他元数据。层号从节选的第 1 层重新起算。调窗、取景框和中心提示由本站绘制。模拟灰阶与第 04 节的人工作图不取自病例。</p>
+<p>显示依据 <a href="https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.11.2.html#sect_C.11.2.1.2" target="_blank" rel="noreferrer">DICOM PS3.3 C.11.2.1.2</a>。延伸阅读 <a href="https://www.radiologyinfo.org/en/info/chestct" target="_blank" rel="noreferrer">ACR 与 RSNA · 胸部 CT</a>、<a href="https://www.radiologycafe.com/frcr-physics-notes/ct-imaging/acquiring-an-image-part-2/" target="_blank" rel="noreferrer">Radiology Cafe · CT 值</a>。</p>
+<p>Setio A. A. A. 等 (2017). <a href="https://doi.org/10.1016/j.media.2017.06.015" target="_blank" rel="noreferrer">Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images: the LUNA16 challenge</a>. Medical Image Analysis 42, 1–13.</p>
+<p>Armato III, S. G., McLennan, G., Bidaut, L., McNitt-Gray, M. F., Meyer, C. R., Reeves, A. P., Zhao, B., Aberle, D. R., Henschke, C. I., Hoffman, E. A., Kazerooni, E. A., MacMahon, H., Van Beek, E. J. R., Yankelevitz, D., Biancardi, A. M., Bland, P. H., Brown, M. S., Engelmann, R. M., Laderach, G. E., Max, D., Pais, R. C. , Qing, D. P. Y. , Roberts, R. Y., Smith, A. R., Starkey, A., Batra, P., Caligiuri, P., Farooqi, A., Gladish, G. W., Jude, C. M., Munden, R. F., Petkovska, I., Quint, L. E., Schwartz, L. H., Sundaram, B., Dodd, L. E., Fenimore, C., Gur, D., Petrick, N., Freymann, J., Kirby, J., Hughes, B., Casteele, A. V., Gupte, S., Sallam, M., Heath, M. D., Kuhn, M. H., Dharaiya, E., Burns, R., Fryd, D. S., Salganicoff, M., Anand, V., Shreter, U., Vastagh, S., Croft, B. Y., Clarke, L. P. (2015). Data From LIDC-IDRI [Data set]. The Cancer Imaging Archive. <a href="https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX" target="_blank" rel="noreferrer">https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX</a></p>
+<p lang="en">The authors acknowledge the National Cancer Institute and the Foundation for the National Institutes of Health, and their critical role in the creation of the free publicly available LIDC/IDRI Database used in this study.</p>
+</details></footer>
+<script>/*engine*/</script>
+</body></html>

@@ -571,6 +571,8 @@ footer p{margin:10px 0;max-width:68em}
     <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积</a>
     <a class="chapter-link" href="edges.html">第二章　边缘</a>
     <a class="chapter-link" href="index.html">第一章　像素</a>
+    <a class="chapter-link" href="detection.html">第六章　目标检测 →</a>
+    <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
    </div>
   </nav>
  </div>
@@ -746,7 +748,7 @@ footer p{margin:10px 0;max-width:68em}
  <div class="close-note"><h3>上章找线，这章认猫。</h3>
   <p>上章，我们规定一条线要多亮、多长。这章，训练让网络自己调出许多张小表。只给一张新照片时，小表已经固定，网络用它们一步步算出得分。</p>
  </div>
- <div class="chapter-end"><a class="read-more" href="features.html#context">← 上一章《特征》</a><a class="read-more" href="#first">回到开头 ↑</a></div>
+ <div class="chapter-end"><a class="read-more" href="features.html#context">← 上一章《特征》</a><a class="read-more" href="detection.html">目标检测 <span>→</span></a></div>
 </main>
 <footer><details><summary>照片、模型、计算方法和参考资料</summary>
 <p>《Chelsea the cat》，摄影 Stefan van der Walt，取自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，采用 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。找线用前四章的 448 × 288 图片。分类用同一张照片居中裁出的 288 × 288 区域，双线性缩放到 224 × 224。</p>
@@ -873,29 +875,29 @@ function setRange(slider,n,desc){
 // A bounded illustration can be scrubbed, stepped through, or interrupted.
 // The animation advances only while its controls are in view.
 function player({button,slider,render,ms,startText,replay,auto=false}){
- const end=Number(slider.max)
+ const end=()=>Number(slider.max)
  let step=Number(slider.value),playing=false,frame,started=0,from=0,seen=false
- const name=()=>write(button,playing?'暂停':step===end?replay:step&&!reduced.matches?'继续':startText)
+ const name=()=>write(button,playing?'暂停':step===end()?replay:step&&!reduced.matches?'继续':startText)
  function pause(){
   cancelAnimationFrame(frame);playing=false;name()
  }
  function paint(v){
-  step=clamp(v,0,end)
+  step=clamp(v,0,end())
   render(step);name()
  }
  function seek(v){seen=true;pause();paint(v)}
  function tick(now){
   if(!playing)return
-  const next=Math.min(end,from+Math.floor(Math.max(0,now-started)/ms))
+  const next=Math.min(end(),from+Math.floor(Math.max(0,now-started)/ms))
   if(next!==step)paint(next)
-  if(step===end)pause()
+  if(step===end())pause()
   else frame=requestAnimationFrame(tick)
  }
  function toggle(){
   seen=true
   if(playing){pause();return}
-  if(reduced.matches){seek(step===end?0:end);return}
-  if(step===end)paint(0)
+  if(reduced.matches){seek(step===end()?0:end());return}
+  if(step===end())paint(0)
   started=performance.now();from=step;playing=true;name()
   frame=requestAnimationFrame(tick)
  }
