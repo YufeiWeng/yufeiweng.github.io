@@ -90,9 +90,12 @@ async function ct(p,click){
  assert.match(await txt('#plane-note'),/^距第 12 层 11 毫米。.*出现或消失/)
  await click('#plane-play');assert.equal(await p.inputValue('#plane'),'0')
  assert.match(await txt('#plane-note'),/^距第 12 层 11 毫米。.*出现或消失/)
+ assert.match(await txt('#alerts .credit'),/分数不代表恶性概率/)
  await click('#truth')
  for(const [cut,counts] of [[80,[1,0,1]],[60,[1,1,1]],[40,[2,1,0]],[100,[0,0,2]]]){
   await input(p,'#alert-cut',cut)
+  if(cut===80)assert.match(await txt('#alerts-note'),/图中左下方.*图中右上方/)
+  if(cut===60)assert.match(await txt('#alerts-note'),/图中右上方/)
   assert.deepEqual(await p.locator('#alerts .tally b').allTextContents(),counts.map(String))
  }
  await click('.credit a[href="#sources"]')

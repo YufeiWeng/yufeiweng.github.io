@@ -209,8 +209,8 @@ function alerts(){
   write($('truth'),check?'收起标记':'核对位置')
   write($('alert-value'),t+' 分');write($('hit'),hit);write($('false'),falseCount);write($('miss'),2-hit)
   write($('alerts-note'),!hit?'门槛太高，两个模拟结节都没有提示。':
-   !falseCount?'只提示了左下方的结节。右上方那处只有 42 分。':
-   hit===1?'多了一个 64 分的框，圈中的是血管。右上方仍然漏掉了。':
+   !falseCount?'只提示了图中左下方的结节。图中右上方那处只有 42 分。':
+   hit===1?'多了一个 64 分的框，圈中的是血管。图中右上方的结节仍然漏掉了。':
    '两个结节都找到了。64 分的血管也被框了出来。')
  }
  slider.oninput=()=>draw(+slider.value)
