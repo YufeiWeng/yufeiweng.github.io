@@ -60,7 +60,7 @@
    <div class="kicker"><b><span>02</span>边界框</b><small>用一个长方形标出物体的位置和大小。</small></div>
    <h2>给橘猫画个框</h2>
    <p>耳尖、尾巴、脚爪都要装进去。框尽量贴着猫，少带一点背景。</p>
-   <p class="guide">拖两个圆点调整大小，拖框内移动。再和模型画的框比一比。</p>
+   <p class="guide">拖动任一圆点调整大小，按住框内拖动整个框。再和模型画的框比一比。</p>
   </div>
   <figure class="lab">
    <canvas id="draw-box" width="1152" height="768" tabindex="0" role="group" aria-label="调整橘猫的黄框。方向键移动，按住 Shift 调整右下角，按住 Alt 调整左上角" aria-describedby="coordinates"></canvas>
@@ -75,7 +75,7 @@
    <div class="kicker"><b><span>03</span>候选框</b><small>模型给出的备选位置。</small></div>
    <h2>一只猫，<br>怎么冒出这么多框？</h2>
    <p>上章看到的特征图保留了位置。相邻的点能用到一部分相同的线索，可能各自给同一只猫画一个框。</p>
-   <p class="guide">选一只猫，再点播放。看黄点画出的金色框和前面的白框相差多少。</p>
+   <p class="guide">选一只猫，慢慢拖动「逐个看」的滑块。比较黄框和前面出现的白框。</p>
   </div>
   <figure class="lab">
    <canvas id="proposals" width="1152" height="768" role="img" aria-label="选中猫的局部特写，亮点和对应的候选框按分数依次显示"></canvas>
@@ -112,11 +112,11 @@
    <div class="kicker"><b><span>05</span>去重</b><small>留下高分框，去掉和它太像的框。</small></div>
    <h2>30 个框，<br>怎样留下 3 个？</h2>
    <p>先留得分最高的框。和它的重叠比例超过一半的同类框，先划掉。再从剩下的框里挑最高分。</p>
-   <p class="guide">每次走一步，看看哪个框留下了。金色是已选的框，白色还在等。</p>
+   <p class="guide">点一次「留一个框」，看这一轮留下哪个框。金色是已选的框，白色还在等。</p>
   </div>
   <figure class="lab">
    <canvas id="groups" width="1152" height="768" role="img" aria-label="院子里的候选框逐轮去重"></canvas>
-   <div class="tally"><span>已留 <b id="kept"></b></span><span>已去掉 <b id="dropped"></b></span><span>待选 <b id="pending"></b></span></div>
+   <div class="tally"><span>已留 <b id="kept"></b></span><span>共去掉 <b id="dropped"></b></span><span>待选 <b id="pending"></b></span></div>
    <div class="actions"><button id="nms-back">上一步</button><button class="solid" id="nms-next">留一个框</button></div>
    <figcaption id="nms-note" class="caption" aria-live="polite"></figcaption>
   </figure>
@@ -128,8 +128,8 @@
   <div class="lead">
    <div class="kicker"><b><span>06</span>遮挡</b><small>一部分线索被挡住，模型能用的信息就变了。</small></div>
    <h2>只露出半张脸，<br>还能找到它吗？</h2>
-   <p>开头调门槛，三个分数一直没变。这次把门槛固定在 60 分，换成一张张被灰纸挡过的图，再让模型找猫。</p>
-   <p class="guide">点「挡住一边」，再点「再挡一点」。多遮 12 个像素，框还在吗？</p>
+   <p>开头调门槛，三个分数一直没变。这次只看花盆后的黑白猫。把门槛固定在 60 分，换成一张张被灰纸挡过的图，再让模型找猫。</p>
+   <p class="guide">点「挡住一边」，再点「再挡一点」。灰纸再往左移 12 像素，黑白猫的框还在吗？</p>
   </div>
   <figure class="lab">
    <canvas id="screen" width="1152" height="768" role="img" aria-label="灰纸从右侧遮住小猫，检测框随输入变化"></canvas>

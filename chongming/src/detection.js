@@ -148,12 +148,12 @@ function proposals(){
   }
   list.forEach((d,i)=>dot(d,i<n?mint:'#fff',10))
   dot(active,gold,17)
-  const note=!n?'黄点是特征图上的一个位置。播放看看它给出的框。':
+  const note=!n?'黄点标出特征图上的一个位置。把「逐个看」滑块向右拖一格，看看这个位置给出的框。':
    n===list.length?'同一只'+names[cat]+'，有 '+n+' 个候选框。后面要把重复的去掉。':
    '第 '+n+' / '+list.length+' 个位置给出黄框，得 '+score(list[n-1])+' 分。'+(n>1?'白框是前面的位置给出的。':'')
   write($('proposal-note'),note)
  }
- const play=player({button:$('proposal-play'),slider,render:paint,ms:650,startText:'播放',replay:'重播'})
+ const play=player({button:$('proposal-play'),slider,render:paint,ms:650,startText:reduced.matches?'看结果':'播放',replay:reduced.matches?'回起点':'重播'})
  function select(k){
   cat=+k;press('cat',k)
   list=steps[0].rest.filter(d=>which(d)===cat)
@@ -200,7 +200,7 @@ function deduplicate(){
   write($('dropped'),steps[0].rest.length-rest.length-kept.length)
   $('nms-back').disabled=i===0
   write($('nms-next'),rest.length?'留一个框':'重来')
-  write($('nms-note'),last?'留下'+names[which(last)]+'的 '+score(last)+' 分框，去掉 '+removed.length+' 个重复框。'+(rest.length?'':'现在每只猫各有一个框。'):'30 个白框挤在一起，有的几乎完全重合。')
+  write($('nms-note'),last?'这一轮留下了'+names[which(last)]+'得分最高的框（'+score(last)+' 分），去掉了 '+removed.length+' 个重复框。'+(rest.length?'':'现在每只猫各有一个框。'):'30 个白框挤在一起，有的几乎完全重合。')
  }
  $('nms-back').onclick=()=>change(Math.max(index-1,0))
  $('nms-next').onclick=()=>change((index+1)%steps.length)
@@ -225,7 +225,7 @@ function curtain(){
   write($('kitten-score'),kitten?score(kitten)+' 分':'低于 5 分')
   write($('cover-note'),kitten&&kitten.score>=.6?'达到 60 分，保留框。':'没到 60 分，框消失了。')
  }
- const play=player({button:$('cover-play'),slider,render:paint,ms:135,startText:'播放',replay:'重播'})
+ const play=player({button:$('cover-play'),slider,render:paint,ms:135,startText:reduced.matches?'看结果':'播放',replay:reduced.matches?'回起点':'重播'})
  connect('hide',n=>play.seek(+n))
 }
 async function startDetection(){
