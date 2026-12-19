@@ -1,0 +1,16 @@
+.embedding .menagerie{background:var(--pale);border-radius:12px;overflow:hidden}
+.embedding .menagerie svg{width:100%;display:block}
+.embedding .labels{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:12px 0;font:600 21px var(--serif)}
+.embedding .labels small{font:14px/1.8 var(--sans);display:block;color:var(--muted)}
+.embedding .vector-key{display:flex;margin:6px 0}
+.embedding .vector-key i{display:inline-block;width:.8em;height:.8em;background:#ce6042;border-radius:2px;margin-right:4px}
+.embedding .vector-key i+i{background:#137565}
+.embedding #weave{cursor:crosshair;display:block;border-radius:0}
+.embedding #scores{background:var(--bg)}
+.embedding #scores .meter{grid-template-columns:4em minmax(0,1fr) 3.6em;min-height:52px}
+.embedding .context{font:500 clamp(16px,2.4vw,21px)/1.8 var(--serif)}
+.embedding .context b{color:var(--red)}
+.embedding .context canvas{display:block;margin:5px 0 11px;border-radius:3px}
+.embedding .context em{font-style:normal;color:var(--jade);font-weight:600}
+.embedding #trace{text-align:center;font-variant-numeric:tabular-nums}
+.embedding #depth-label{min-width:4.5em}

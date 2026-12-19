@@ -1,0 +1,115 @@
+<section id="first" data-label="猫、鸟和狗" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第九章</span>词嵌入</b><small>给每个词元配上一串可以计算的数。</small></div>
+  <h1>跟「猫」更像的，<br>是「鸟」还是「狗」？</h1>
+  <p>上一章，我们把文字拆成了词元。在这个模型的词表里，「鸟」和「猫」的编号只差 10，「狗」和「猫」的编号却相差 265。</p>
+  <p class="guide">模型给「鸟」和「狗」各配了一串数。猜猜看，哪一串更像「猫」的那一串？</p>
+ </div>
+ <figure class="lab">
+  <div class="menagerie">
+   <svg viewBox="0 0 480 172" aria-hidden="true">
+    <rect width="480" height="172" rx="12" fill="#deebe5"/>
+    <circle cx="379" cy="53" r="31" fill="#fff4ce"/>
+    <path d="M0 107Q62 32 158 104T326 102T480 109V172H0" fill="#b3d2c5"/>
+    <path d="M0 126Q80 89 181 132T358 125T480 127V172H0" fill="#80b4a4"/>
+    <path d="M22 42h58m-37-9h59m191 27h38m-17-10h35" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(80 100)">
+     <path d="M-20 32l-6 18m32-18 4 18" stroke="#965537" stroke-width="5"/>
+     <path d="M-66 41l25-27C-45-60 25-59 35-18Q55 52-22 41" fill="#255377"/>
+     <path d="M-2 40Q-17 0 34-6Q47 30-2 40" fill="#f9e4b1"/>
+     <path d="M-55 36Q-40-8-1 1Q-15 34-55 36" fill="#6396aa"/>
+     <path d="M34-20l22 9-21 6" fill="#e89c39"/><circle cx="18" cy="-21" r="5" fill="#132f3d"/>
+    </g>
+    <g transform="translate(240 96)">
+     <path d="M-52 6L-56-48Q-56-64-42-54L-15-32Q0-35 15-32L42-54Q56-64 56-48L52 6Q68 64 0 64Q-68 64-52 6" fill="#e29951"/>
+     <path d="M-49-44l24 17-20 14m94-31L25-27l20 14" fill="#edb797"/>
+     <path d="M-23-32l12 21-3-22M-5-34L1-8l6-26m8 1-2 23 13-21M-52 9l20 11-22-2m106-9L32 20l22-2" fill="#b65c36"/>
+     <ellipse cy="33" rx="33" ry="23" fill="#ffe3b9"/>
+     <path d="M-27 21l-38-6m39 15-41 6m94-15 38-6m-39 15 41 6" stroke="#85583f" stroke-width="2.5" fill="none"/>
+     <g fill="#3c3129"><circle cx="-22" cy="2" r="6"/><circle cx="22" cy="2" r="6"/><path d="M-8 16h16l-8 8z"/></g>
+     <path d="M0 23q-1 12-12 6m12-6q1 12 12 6" stroke="#704129" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(400 105)">
+     <path d="M-42-8Q-43-57 0-55Q43-57 42-8Q60 55 0 55Q-60 55-42-8" fill="#fff2d2"/>
+     <path d="M13-53Q54-59 58-4Q60 28 40 20Q27 9 27-27M-5-55Q-33-60-49-41Q-72 14-49 21Q-37 24-32 6Q-2 18-5-55" fill="#946047"/>
+     <ellipse cy="22" rx="27" ry="23" fill="#edd2b2"/>
+     <g fill="#302b2a"><circle cx="-22" cy="-7" r="6"/><circle cx="22" cy="-7" r="6"/><ellipse cy="10" rx="12" ry="8"/></g>
+     <path d="M-8 25v9a8 8 0 0 0 16 0v-9" fill="#ce796d"/>
+     <path d="M0 15q-1 16-15 9m15-9q1 16 15 9" stroke="#674232" stroke-width="3" fill="none"/>
+    </g>
+    <rect y="147" width="480" height="25" fill="#936649"/><rect y="147" width="480" height="7" fill="#c68e5d"/>
+   </svg>
+   <div class="labels" id="pets"></div>
+  </div>
+  <div class="actions"><button data-guess="2">鸟更像</button><button data-guess="1">狗更像</button></div>
+  <figcaption class="caption" id="answer" role="status">先凭直觉选一次。</figcaption>
+  <p class="credit"><a href="#sources">Qwen2.5-0.5B 词表与输入向量实测</a> · 插画只给读者看</p>
+ </figure>
+ <p class="take">词元编号像书架上的索书号，方便找到那一行数。光看编号差多少，猜不出两行数有多像。</p>
+</section>
+<section id="table" data-label="翻开嵌入表" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>嵌入表</b><small>每个编号对应一行，里面的数由模型在训练中学到。</small></div>
+  <h2>「猫」这一行，<br>到底有多长？</h2>
+  <p>足足 896 个数。把它们按每行 32 个排好，就铺成了这块色板。一个小格代表一个数，颜色越深，数离 0 越远。</p>
+  <p class="guide">点一个格子，再切到「狗」。同一个位置，数值变了吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-word="0">猫</button><button data-word="1">狗</button><button data-word="2">鸟</button></div>
+  <div class="apart mini vector-key"><span id="row-id"></span><span><i></i>负　<i></i>正</span></div>
+  <canvas id="weave" width="768" height="448" role="img" aria-label="一个词元的 896 个数，点色格或用下方滑块查看"></canvas>
+  <div class="slider"><label for="position">第几个数</label><input id="position" type="range" min="1" max="896" value="1"><output id="pos" for="position"></output></div>
+  <figcaption class="caption" id="cell" role="status"></figcaption>
+ </figure>
+ <p class="take">按顺序排成的这串数叫向量。从嵌入表里为一个词元查出的向量，就是它的词嵌入。</p>
+</section>
+<section id="compare" data-label="比一比整串数" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>相似度</b><small>用一个分数表示两个向量有多像。</small></div>
+  <h2>「茶」和谁更像？</h2>
+  <p>把一串数想成一支箭头。比较两支箭头的方向，越接近，分数越高。同向是 1，垂直是 0，完全相反是 −1。</p>
+  <p class="guide">先看「猫」的结果，再换成「门」和「茶」。每组的三个候选里，谁的分数最高？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-group="0">猫</button><button data-group="4">门</button><button data-group="7">茶</button></div>
+  <div class="well" id="scores"></div>
+  <p class="credit">用全部 896 个数算余弦相似度 · 本组分数都在 0 到 1 之间</p>
+  <figcaption class="caption" id="best" role="status"></figcaption>
+ </figure>
+ <p class="take">「茶」和「杯」放在一起很自然，但它们的意思并不相同。分数高低反映模型学到的关联，也不能当成概率来读。</p>
+</section>
+<section id="flower" data-label="两个「花」" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>上下文</b><small>同一个字在不同句子里，可以有不同的用法。</small></div>
+  <h2>开花的「花」，<br>花钱的「花」。</h2>
+  <p>读到「门前开了花」和「买东西要花……」，你大概能分清两个「花」的意思。可刚查完表，它们拿到的是同一串数。接下来，模型会结合前文，一层层更新这串数。</p>
+  <p class="guide">从「刚查表」拖到第 6 层。两排颜色还一样吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div id="flower-rows"></div>
+  <div class="slider"><label for="depth">处理到</label><input id="depth" type="range" min="0" max="24" value="0"><output id="depth-label" for="depth"></output></div>
+  <div class="actions"><button data-depth="0">刚查表</button><button data-depth="6">第 6 层</button><button data-depth="24">第 24 层</button></div>
+  <figcaption class="caption" id="flower-note" role="status"></figcaption>
+  <p class="credit">两排各展示末尾「花」的前 32 个数，同层共用色标。相似度按整串计算。</p>
+ </figure>
+ <p class="take">嵌入表里的那一行没变。模型一层层读入前文，更新的是句子里这个位置上的数。分数能升也能降，光凭它判断不了模型是否读懂了词义。</p>
+</section>
+<section id="pronoun" data-label="只换一个词元" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>只换一处</b><small>保持句子长度和末尾的字都一样。</small></div>
+  <h2>只把猫换成狗，<br>「它」会变吗？</h2>
+  <p>刚才两句的前文差得很远。这次只把「猫」换成「狗」，看看末尾「它」的那串数会不会变。</p>
+  <p class="guide">点「读完第一层」，看看上下两排的第 31 个数有什么变化。</p>
+ </div>
+ <figure class="lab panel">
+  <div id="pronoun-rows"></div>
+  <div class="actions"><button data-stage="0">刚查表</button><button data-stage="1">读完第一层</button></div>
+  <div class="reply" id="trace" role="status"></div>
+  <figcaption class="caption" id="it-note"></figcaption>
+ </figure>
+ <p class="take">只换了前面的「猫」，后面「它」的那串数就跟着变了。前面的信息怎么传过来的？下一章，我们来看注意力。</p>
+</section>
+<!--sources-->
+<p>本章使用 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B" target="_blank" rel="noreferrer">Qwen2.5-0.5B 基础模型</a>（Apache 2.0）在 CPU 上预先取数。本章选取的 10 个单字，单独输入时各占一个词元。放进句子里，有些字会合成一个词元。维数、编号、相似度只适用于这里的模型和输入。第 03 节只比较列出的候选。</p>
+<p>色板按行从左到右读。第 02 节的三行嵌入共用色标。第 04、05 节每次按当前两排的最大绝对值定色，不能跨层比较深浅。模型按原样读取展示的文字，不加省略号。第 24 层取模型返回的最终归一化结果。相似度用完整精度计算后再显示。</p>
+<p>教学参考 <a href="https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space" target="_blank" rel="noreferrer">Google 机器学习速成课</a>、<a href="https://projector.tensorflow.org/" target="_blank" rel="noreferrer">Embedding Projector</a> 与 <a href="https://zh.d2l.ai/chapter_natural-language-processing-pretraining/word2vec.html" target="_blank" rel="noreferrer">《动手学深度学习》词嵌入</a>。本站自绘插图，示例与读数由本站制作。</p>
