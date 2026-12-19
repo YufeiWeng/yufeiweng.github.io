@@ -15,7 +15,7 @@ function chapter(file,keys,scripts,style=''){
    .replace('/*styles*/',()=>read('src/style.css')+(style?read('src/'+style):''))
    .replace('/*engine*/',()=>engine)
 }
-const text=chapter('index',modes,['means','story'])
+const text=chapter('index',modes,['means','story'],'gray.css')
 const edges=chapter('edges',['cat-reference'],['edges','edge-art'],'edges.css')
 const filters=chapter('convolution',['cat-reference'],['filters','filter-views','filter-lab'],'filters.css')
 const features=chapter('features',['cat-reference'],['player','feature-lines','features','feature-art'],'features.css')

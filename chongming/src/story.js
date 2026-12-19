@@ -4,9 +4,7 @@ function pick(){
  $('target').style.backgroundColor=rgb(v)
  write($('triplet'),'RGB '+v.join(' · '))
  write($('sampletext'),v.join(' · '))
- const g=grayOf(v)
- $('gmark').style.left=100*g/255+'%'
- write($('graynumber'),'这一格的灰度 '+g)
+ inspectGray(selection.x,selection.y)
  const c=ctx('pickloc')
  c.drawImage(source,0,0,224,144)
  c.beginPath();c.arc((selection.x+.5)/2,(selection.y+.5)/2,9,0,Math.PI*2)
@@ -212,11 +210,59 @@ function prepareRGB(){
  $('backcolor').onclick=()=>setLight(sample(selection),'sample')
  setLight([255,0,0],'red')
 }
+// Work in thousandths, so the three displayed products add up exactly.
+const weightsRGB=[299,587,114]
+const graySum=(v,i=0)=>v[i]*weightsRGB[0]+v[i+1]*weightsRGB[1]+v[i+2]*weightsRGB[2]
+let grayPoint
+function grayCaption(fade){
+ const note=fade===100?'这一格的红、绿、蓝都变成了 '+Math.round(graySum(sample(grayPoint))/1000)+'。':
+  fade===0?'往右拖，看彩色照片怎样变成灰度图。':'颜色渐渐退去，留意左下方的白胡须。'
+ write($('grayreply'),note)
+}
+function inspectGray(x,y){
+ grayPoint={x:clamp(Math.floor(x),0,W-1),y:clamp(Math.floor(y),0,H-1)}
+ const v=sample(grayPoint),sum=graySum(v)/1000,g=Math.round(sum)
+ const u=(grayPoint.x+.5)/W,t=(grayPoint.y+.5)/H
+ $('gray-point').style.left=u*100+'%'
+ $('gray-point').style.top=t*100+'%'
+ $('graytag').classList.toggle('opposite',u<.5&&t<.3)
+ $('original-chip').style.backgroundColor=rgb(v)
+ $('gray-chip').style.backgroundColor=rgb([g,g,g])
+ write($('graynumber'),'灰度 '+g)
+ $('gmark').style.left=100*g/255+'%'
+ for(const [i,value] of v.entries()){
+  write($('gray-input-'+i),value)
+  write($('gray-part-'+i),value*weightsRGB[i]/1000)
+ }
+ write($('gray-result'),'三项相加　'+sum+(sum===g?'':' ≈ '+g))
+ grayCaption(+$('fade').value)
+ aria($('desat'),'label','第 '+(grayPoint.y+1)+' 行，第 '+(grayPoint.x+1)+' 列，原图红、绿、蓝分别是 '+v.join('、')+'。点按或用方向键换一格。')
+}
 function prepareGray(){
- const c=ctx('desat'),gray=c.createImageData(W,H),out=c.createImageData(W,H)
+ const photo=$('desat'),c=ctx('desat'),gray=c.createImageData(W,H),out=c.createImageData(W,H)
+ for(const [i,weight] of weightsRGB.entries()){
+  const name='红绿蓝'[i],color=[0,0,0]
+  color[i]=255
+  const row=document.createElement('div')
+  row.innerHTML='<span>'+name+'</span><b id="gray-input-'+i+'"></b><span>×</span><span>'+weight/10+'%</span><span>=</span><b id="gray-part-'+i+'"></b>'
+  $('gray-rows').append(row)
+  const pair=document.createElement('div'),g=Math.round(graySum(color)/1000)
+  pair.innerHTML='<span>纯'+name+'</span><i></i><span>灰度 '+g+'</span>'
+  pair.querySelector('i').style.background='linear-gradient(to right,'+rgb(color)+' 50%,'+rgb([g,g,g])+' 50%)'
+  $('gray-primaries').append(pair)
+ }
+ photo.onclick=e=>{
+  const [u,v]=at(e,photo)
+  inspectGray(u*W,v*H)
+ }
+ photo.onkeydown=e=>{
+  const d=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key]
+  if(d){e.preventDefault();inspectGray(grayPoint.x+d[0],grayPoint.y+d[1])}
+ }
+ $('gray-home').onclick=()=>inspectGray(whisker.x,whisker.y)
  const mono=gray.data
  for(let i=0;i<pixels.length;i+=4){
-   const v=Math.round(.299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2])
+   const v=Math.round(graySum(pixels,i)/1000)
    mono[i]=mono[i+1]=mono[i+2]=v;mono[i+3]=255
  }
  function draw(value){
@@ -226,7 +272,7 @@ function prepareGray(){
    progress($('fade'),value)
    aria($('fade'),'valuetext','去色 '+value+'%')
    write($('graytag'),value===100?'灰度照片':value===0?'彩色照片':'去色 '+value+'%')
-   write($('grayreply'),value===100?'颜色退去了，胡须和毛发之间的明暗差还在。':value===0?'往右拖，或轻点「灰度」。':'看左下方的胡须，线条还在吗？')
+   grayCaption(value)
  }
  function tween(end){
   const start=+$('fade').value
@@ -477,12 +523,12 @@ async function init(){
  const c=source.getContext('2d')
  c.drawImage(pics['cat-reference'],0,0)
  pixels=c.getImageData(0,0,W,H).data
- prepareRGB();pick();prepareGray();resolution();jpeg();ai();ending();lens()
+ prepareRGB();prepareGray();pick();resolution();jpeg();ai();ending();lens()
  const entry=location.hash.slice(1)||document.body.dataset.start
  // Decoding the photo and populating the pixel grids can move the sections below them.
  // Older bookmarks also open the replacement example.
  if(entry==='plate'||entry==='proof')$('shirts').scrollIntoView()
- else if(['averages','jpeg','ai','shirts'].includes(entry))$(entry).scrollIntoView()
+ else if(['gray','averages','jpeg','ai','shirts'].includes(entry))$(entry).scrollIntoView()
  document.body.dataset.ready='1'
 }
 init()

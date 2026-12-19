@@ -89,15 +89,32 @@ if(location.pathname==='/chongming')history.replaceState(history.state,'','/chon
  <section id="gray" class="spread">
   <div class="lead">
    <div class="kicker"><b><span>04</span>灰度</b><small>用一个数表示明暗，0 是黑，255 是白。</small></div>
-   <h2>只看明暗，<br>还认得它吗？</h2>
-   <p>慢慢抽掉颜色。胡须和旁边的毛发，哪边更亮？</p>
-   <div class="graycue"><div id="ramp"><span id="gmark"></span></div>
-    <div class="apart small"><span>黑 0</span><span id="graynumber"></span><span>255 白</span></div></div>
+   <h2>一格颜色，<br>怎么算出灰度？</h2>
+   <p>把红、绿、蓝三个数分别乘上各自的比例，再把三项加起来，最后四舍五入。</p>
   </div>
   <div class="experiment">
-   <div class="photo"><canvas id="desat" width="448" height="288" aria-label="彩色和灰度连续对照"></canvas><span class="flag" id="graytag">彩色照片</span></div>
+   <div class="photo">
+    <canvas id="desat" width="448" height="288" tabindex="0" role="group" aria-label="点照片选一格，或用方向键逐格移动" aria-describedby="gray-result"></canvas>
+    <span id="gray-point" aria-hidden="true"></span><span class="flag" id="graytag">彩色照片</span>
+   </div>
    <div class="slider"><button class="bare" id="fullcolor">彩色</button><input id="fade" type="range" min="0" max="100" value="0" aria-label="去色程度"><button class="bare" id="fullgray">灰度</button></div>
-   <p class="caption" id="grayreply" aria-live="polite">往右拖，或轻点「灰度」。</p>
+   <p class="caption" id="grayreply" aria-live="polite"></p>
+  </div>
+  <div class="gray-lab">
+   <div class="apart gray-pick"><span>黄圈这一格 · 点照片换位置</span><button class="bare" id="gray-home">回到白胡须</button></div>
+   <div class="gray-math">
+    <div class="gray-pair"><span><i id="original-chip"></i>原色</span><span aria-hidden="true">→</span><span><i id="gray-chip"></i><b id="graynumber"></b></span></div>
+    <div id="gray-rows"></div>
+    <div id="gray-result" aria-live="polite" aria-atomic="true"></div>
+   </div>
+   <div class="graycue"><div id="ramp"><span id="gmark"></span></div>
+    <div class="apart small"><span>黑 0</span><span>255 白</span></div></div>
+   <details class="gray-why">
+    <summary>为什么绿色占的比例最大？</summary>
+    <p>每次只开一种光，都调到 255。人眼通常觉得绿色更亮，蓝色更暗。为了保留这种差别，这里给绿色的比重最大，蓝色最小。</p>
+    <div id="gray-primaries"></div>
+    <p>如果直接取平均，三种颜色都会变成同一种灰。比如纯红，(255 + 0 + 0) ÷ 3 = 85。</p>
+   </details>
   </div>
  </section>
  <section id="resolution">

@@ -390,6 +390,59 @@ footer p{margin:10px 0;max-width:68em}
 .read-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;font-size:15px;font-weight:500}
 .read-more span{font:22px Georgia,serif}
 .read-more:hover{text-decoration:underline;text-underline-offset:5px}
+#gray{row-gap:6px;font-variant-numeric:tabular-nums}
+#gray .lead{align-self:end}
+#gray .experiment{grid-area:1/2/3/3;min-width:0}
+#gray .photo:focus-within{outline:2px solid var(--red);outline-offset:3px}
+#desat{cursor:crosshair;touch-action:pan-y;outline:none}
+#gray-point{position:absolute;pointer-events:none;width:19px;height:19px;border:2px solid #ffdf69;border-radius:50%;box-shadow:0 0 0 1px #2e2724, inset 0 0 0 1px #2e2724;transform:translate(-50%,-50%)}
+#gray-point:after{content:'';position:absolute;inset:0;margin:auto;width:3px;height:3px;border-radius:50%;background:#ffdf69;box-shadow:0 0 0 1px #2e2724}
+#graytag.opposite{right:14px;left:auto}
+#grayreply{min-height:3.44em;margin:0;text-wrap:balance}
+.gray-lab{min-width:0;align-self:start}
+.gray-pick{font-size:14px;color:var(--muted)}
+.gray-pick button{padding:0 2px}
+.gray-math{padding:14px 18px 12px;background:var(--pale);border-radius:10px}
+.gray-pair,.gray-pair>span{display:flex;align-items:center;justify-content:center}
+.gray-pair{gap:16px;margin-bottom:10px;font-size:15px}
+.gray-pair>span{gap:8px}
+.gray-pair>span:nth-child(2){color:var(--muted);font-size:22px}
+.gray-pair i{width:36px;height:36px;border-radius:6px;box-shadow:inset 0 0 0 1px #71717142}
+#gray-rows>div{display:grid;grid-template-columns:1.55em 2.15em 1fr 3.45em 1fr 4.25em;gap:4px;text-align:right;align-items:center;line-height:2.06}
+#gray-rows span:nth-child(odd){color:var(--muted);text-align:center}
+#gray-rows div span:first-child{color:#fff;background:#b44034;border-radius:5px;font-size:13px;line-height:1.7;font-weight:500}
+#gray-rows div:nth-child(2) span:first-child{background:#1e7658}
+#gray-rows div:nth-child(3) span:first-child{background:#395fc1}
+#gray-rows b{font-weight:500;color:var(--ink)}
+#gray-result{margin-top:8px;border-top:1px solid var(--border);padding-top:8px;color:var(--ink);text-align:right;font-size:17px;font-weight:500}
+#gray .graycue{margin-top:19px}
+#gray #ramp{height:12px;margin:0 2px 6px}
+#gray #gmark{height:20px}
+.gray-why{font-size:14px;line-height:1.74}
+.gray-why summary{padding:9px 0;color:var(--red);min-height:44px}
+#gray-primaries{display:flex;gap:14px;text-align:center;margin:10px 0;font-size:13px}
+#gray-primaries div{flex:1}
+#gray-primaries i{display:block;border-radius:4px;height:34px;margin:4px 0}
+@media(max-width:980px){
+ .gray-math{padding:12px 14px}
+ #gray-rows{font-size:15px}
+ #gray-result{font-size:16px}
+}
+@media(max-width:780px){
+ #gray{row-gap:0}
+ #gray .experiment{grid-area:auto;margin-top:14px}
+ #grayreply{min-height:1.72em}
+ .gray-pick{margin-top:5px;border-top:1px solid var(--border)}
+ .gray-math{padding:10px clamp(14px,5vw,30px)}
+ .gray-pair{margin-bottom:6px}
+ .gray-pair>span{font-size:14px}
+ .gray-pair i{width:31px;height:31px}
+ #gray-rows>div{line-height:1.95}
+ #gray-result{margin-top:6px;padding-top:6px}
+ .gray-pick,.gray-pick button,.gray-why{font-size:13px}
+ #gray .graycue{margin-top:16px}
+ #gray-primaries{gap:9px}
+}
 </style>
 </head>
 <body data-start="averages">
@@ -475,15 +528,32 @@ footer p{margin:10px 0;max-width:68em}
  <section id="gray" class="spread">
   <div class="lead">
    <div class="kicker"><b><span>04</span>灰度</b><small>用一个数表示明暗，0 是黑，255 是白。</small></div>
-   <h2>只看明暗，<br>还认得它吗？</h2>
-   <p>慢慢抽掉颜色。胡须和旁边的毛发，哪边更亮？</p>
-   <div class="graycue"><div id="ramp"><span id="gmark"></span></div>
-    <div class="apart small"><span>黑 0</span><span id="graynumber"></span><span>255 白</span></div></div>
+   <h2>一格颜色，<br>怎么算出灰度？</h2>
+   <p>把红、绿、蓝三个数分别乘上各自的比例，再把三项加起来，最后四舍五入。</p>
   </div>
   <div class="experiment">
-   <div class="photo"><canvas id="desat" width="448" height="288" aria-label="彩色和灰度连续对照"></canvas><span class="flag" id="graytag">彩色照片</span></div>
+   <div class="photo">
+    <canvas id="desat" width="448" height="288" tabindex="0" role="group" aria-label="点照片选一格，或用方向键逐格移动" aria-describedby="gray-result"></canvas>
+    <span id="gray-point" aria-hidden="true"></span><span class="flag" id="graytag">彩色照片</span>
+   </div>
    <div class="slider"><button class="bare" id="fullcolor">彩色</button><input id="fade" type="range" min="0" max="100" value="0" aria-label="去色程度"><button class="bare" id="fullgray">灰度</button></div>
-   <p class="caption" id="grayreply" aria-live="polite">往右拖，或轻点「灰度」。</p>
+   <p class="caption" id="grayreply" aria-live="polite"></p>
+  </div>
+  <div class="gray-lab">
+   <div class="apart gray-pick"><span>黄圈这一格 · 点照片换位置</span><button class="bare" id="gray-home">回到白胡须</button></div>
+   <div class="gray-math">
+    <div class="gray-pair"><span><i id="original-chip"></i>原色</span><span aria-hidden="true">→</span><span><i id="gray-chip"></i><b id="graynumber"></b></span></div>
+    <div id="gray-rows"></div>
+    <div id="gray-result" aria-live="polite" aria-atomic="true"></div>
+   </div>
+   <div class="graycue"><div id="ramp"><span id="gmark"></span></div>
+    <div class="apart small"><span>黑 0</span><span>255 白</span></div></div>
+   <details class="gray-why">
+    <summary>为什么绿色占的比例最大？</summary>
+    <p>每次只开一种光，都调到 255。人眼通常觉得绿色更亮，蓝色更暗。为了保留这种差别，这里给绿色的比重最大，蓝色最小。</p>
+    <div id="gray-primaries"></div>
+    <p>如果直接取平均，三种颜色都会变成同一种灰。比如纯红，(255 + 0 + 0) ÷ 3 = 85。</p>
+   </details>
   </div>
  </section>
  <section id="resolution">
@@ -635,7 +705,8 @@ footer p{margin:10px 0;max-width:68em}
 </main>
 <footer><details><summary>照片、模型和实验说明</summary>
 <p>《Chelsea the cat》，摄影 Stefan van der Walt。来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。从原图裁取 448 × 288 像素。放大与取色参考坎特伯雷大学的 <a href="https://www.csfieldguide.org.nz/en/interactives/pixel-viewer/" target="_blank" rel="noreferrer">Pixel Viewer</a>。倍率以整图适应画框时为 1 倍。</p>
-<p>屏幕示意图把红、绿、蓝发光单元并排画出。不同屏幕可能采用其他排列。灰度由 RGB 加权计算。缩小实验对每块 4 × 4 像素分通道取平均，放大使用双线性插值。</p>
+<p>屏幕示意图把红、绿、蓝发光单元并排画出。不同屏幕可能采用其他排列。缩小实验对每块 4 × 4 像素分通道取平均，放大使用双线性插值。</p>
+<p>灰度有多种算法。这里用 <a href="https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html" target="_blank" rel="noreferrer">OpenCV 的 RGB 转灰度公式</a>，把 0.299 × 红、0.587 × 绿、0.114 × 蓝相加，最后四舍五入。显示灰色时，把红、绿、蓝都设成这个数。滑块演示原色到灰色的过渡，算式始终使用原图的颜色。</p>
 <p><a href="https://developer.mozilla.org/zh-CN/docs/Web/Media/Guides/Formats/Image_types#jpeg（联合图像专家小组图像）" target="_blank" rel="noreferrer">JPEG 照片</a>的文件名常以 .jpg 或 .jpeg 结尾。实验在本机用同一份原图分别保存两张 JPEG，以质量 95 的文件作参照。质量数字是浏览器的保存设置，不能直接当作保留了多少细节的百分比。1 KB 等于 1000 字节。文件大小和节省比例按本机实际结果计算，不同浏览器的结果可能不同。这里没有模拟微信的具体处理算法。</p>
 <p><a href="https://arxiv.org/abs/2209.11345" target="_blank" rel="noreferrer">Swin2SR，Conde 等，2022</a>。使用 <a href="https://huggingface.co/Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr" target="_blank" rel="noreferrer">Real-World ×4 PSNR 版</a>预先计算。T 恤为自制教学示意图。两张图都由同一模型独立放大。</p>
 <p>两张 T 恤图各有 96 × 96 个像素。我们特意把条纹画成蓝白各宽两格。每块 4 × 4 的条纹都有 8 格蓝和 8 格白。取平均后，横纹和竖纹都变成了同一种蓝灰色。两张 24 × 24 的小图完全相同，AI 放大得到的两张图也完全相同。换成更宽的条纹，或换一种缩图方法，结果可能不同。</p>
@@ -939,9 +1010,7 @@ function pick(){
  $('target').style.backgroundColor=rgb(v)
  write($('triplet'),'RGB '+v.join(' · '))
  write($('sampletext'),v.join(' · '))
- const g=grayOf(v)
- $('gmark').style.left=100*g/255+'%'
- write($('graynumber'),'这一格的灰度 '+g)
+ inspectGray(selection.x,selection.y)
  const c=ctx('pickloc')
  c.drawImage(source,0,0,224,144)
  c.beginPath();c.arc((selection.x+.5)/2,(selection.y+.5)/2,9,0,Math.PI*2)
@@ -1147,11 +1216,59 @@ function prepareRGB(){
  $('backcolor').onclick=()=>setLight(sample(selection),'sample')
  setLight([255,0,0],'red')
 }
+// Work in thousandths, so the three displayed products add up exactly.
+const weightsRGB=[299,587,114]
+const graySum=(v,i=0)=>v[i]*weightsRGB[0]+v[i+1]*weightsRGB[1]+v[i+2]*weightsRGB[2]
+let grayPoint
+function grayCaption(fade){
+ const note=fade===100?'这一格的红、绿、蓝都变成了 '+Math.round(graySum(sample(grayPoint))/1000)+'。':
+  fade===0?'往右拖，看彩色照片怎样变成灰度图。':'颜色渐渐退去，留意左下方的白胡须。'
+ write($('grayreply'),note)
+}
+function inspectGray(x,y){
+ grayPoint={x:clamp(Math.floor(x),0,W-1),y:clamp(Math.floor(y),0,H-1)}
+ const v=sample(grayPoint),sum=graySum(v)/1000,g=Math.round(sum)
+ const u=(grayPoint.x+.5)/W,t=(grayPoint.y+.5)/H
+ $('gray-point').style.left=u*100+'%'
+ $('gray-point').style.top=t*100+'%'
+ $('graytag').classList.toggle('opposite',u<.5&&t<.3)
+ $('original-chip').style.backgroundColor=rgb(v)
+ $('gray-chip').style.backgroundColor=rgb([g,g,g])
+ write($('graynumber'),'灰度 '+g)
+ $('gmark').style.left=100*g/255+'%'
+ for(const [i,value] of v.entries()){
+  write($('gray-input-'+i),value)
+  write($('gray-part-'+i),value*weightsRGB[i]/1000)
+ }
+ write($('gray-result'),'三项相加　'+sum+(sum===g?'':' ≈ '+g))
+ grayCaption(+$('fade').value)
+ aria($('desat'),'label','第 '+(grayPoint.y+1)+' 行，第 '+(grayPoint.x+1)+' 列，原图红、绿、蓝分别是 '+v.join('、')+'。点按或用方向键换一格。')
+}
 function prepareGray(){
- const c=ctx('desat'),gray=c.createImageData(W,H),out=c.createImageData(W,H)
+ const photo=$('desat'),c=ctx('desat'),gray=c.createImageData(W,H),out=c.createImageData(W,H)
+ for(const [i,weight] of weightsRGB.entries()){
+  const name='红绿蓝'[i],color=[0,0,0]
+  color[i]=255
+  const row=document.createElement('div')
+  row.innerHTML='<span>'+name+'</span><b id="gray-input-'+i+'"></b><span>×</span><span>'+weight/10+'%</span><span>=</span><b id="gray-part-'+i+'"></b>'
+  $('gray-rows').append(row)
+  const pair=document.createElement('div'),g=Math.round(graySum(color)/1000)
+  pair.innerHTML='<span>纯'+name+'</span><i></i><span>灰度 '+g+'</span>'
+  pair.querySelector('i').style.background='linear-gradient(to right,'+rgb(color)+' 50%,'+rgb([g,g,g])+' 50%)'
+  $('gray-primaries').append(pair)
+ }
+ photo.onclick=e=>{
+  const [u,v]=at(e,photo)
+  inspectGray(u*W,v*H)
+ }
+ photo.onkeydown=e=>{
+  const d=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key]
+  if(d){e.preventDefault();inspectGray(grayPoint.x+d[0],grayPoint.y+d[1])}
+ }
+ $('gray-home').onclick=()=>inspectGray(whisker.x,whisker.y)
  const mono=gray.data
  for(let i=0;i<pixels.length;i+=4){
-   const v=Math.round(.299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2])
+   const v=Math.round(graySum(pixels,i)/1000)
    mono[i]=mono[i+1]=mono[i+2]=v;mono[i+3]=255
  }
  function draw(value){
@@ -1161,7 +1278,7 @@ function prepareGray(){
    progress($('fade'),value)
    aria($('fade'),'valuetext','去色 '+value+'%')
    write($('graytag'),value===100?'灰度照片':value===0?'彩色照片':'去色 '+value+'%')
-   write($('grayreply'),value===100?'颜色退去了，胡须和毛发之间的明暗差还在。':value===0?'往右拖，或轻点「灰度」。':'看左下方的胡须，线条还在吗？')
+   grayCaption(value)
  }
  function tween(end){
   const start=+$('fade').value
@@ -1412,12 +1529,12 @@ async function init(){
  const c=source.getContext('2d')
  c.drawImage(pics['cat-reference'],0,0)
  pixels=c.getImageData(0,0,W,H).data
- prepareRGB();pick();prepareGray();resolution();jpeg();ai();ending();lens()
+ prepareRGB();prepareGray();pick();resolution();jpeg();ai();ending();lens()
  const entry=location.hash.slice(1)||document.body.dataset.start
  // Decoding the photo and populating the pixel grids can move the sections below them.
  // Older bookmarks also open the replacement example.
  if(entry==='plate'||entry==='proof')$('shirts').scrollIntoView()
- else if(['averages','jpeg','ai','shirts'].includes(entry))$(entry).scrollIntoView()
+ else if(['gray','averages','jpeg','ai','shirts'].includes(entry))$(entry).scrollIntoView()
  document.body.dataset.ready='1'
 }
 init()

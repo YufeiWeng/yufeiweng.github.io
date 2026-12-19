@@ -139,31 +139,70 @@ function nightScene(cat){
  c.lineCap=c.lineJoin='round'
  rect(0,0,600,600,'#1c4657')
  dot(106,106,50,'#f9d994');dot(127,86,45,'#1c4657')
- for(const [x,y,r] of [[52,182,10],[238,120,12],[179,57,6],[402,41,9],[500,139,17],[535,75,6],[307,182,5],[64,358,6]])star(x,y,r)
- for(const [x,y] of [[30,40],[83,236],[274,59],[360,151],[459,87],[565,215],[168,196],[211,362]])dot(x,y,3,'#d3ede0')
+ const stars=cat?[[52,182,10],[159,43,6],[402,41,9],[527,139,17],[555,75,6],[64,358,6]]
+                :[[52,182,10],[238,120,12],[179,57,6],[402,41,9],[500,139,17],[535,75,6],[307,182,5],[64,358,6]]
+ const skyDots=cat?[[30,40],[274,59],[100,185],[550,185],[546,339]]
+                  :[[30,40],[83,236],[274,59],[360,151],[459,87],[565,215],[168,196],[211,362]]
+ for(const [x,y,r] of stars)star(x,y,r)
+ for(const [x,y] of skyDots)dot(x,y,3,'#d3ede0')
  path('M0 480 Q65 452 109 469 T224 439 T356 392 Q425 386 480 417 L600 350 V600 H0Z','#2f6c73')
  path('M0 539 Q65 451 199 502 T370 508 Q435 439 600 468 V600 H0Z','#184056')
  if(cat){
-  path('M213 600 Q216 489 323 445 Q358 420 355 385 L579 346 L650 600Z',orange)
-  path('M452 441 Q385 441 361 508 Q379 503 394 493 Q350 545 355 610 H600 V443Z',cream)
-  path('M226 539 Q255 538 294 564 Q264 557 219 568Z M265 484 Q310 491 318 524 Q285 495 243 511Z',rust)
-  path('M310 220 Q279 104 293 56 Q359 76 407 146 Q454 134 516 154 Q566 96 604 94 L647 282 Q616 443 485 469 Q385 485 331 399 L361 372 Q347 306 385 268Z',orange)
-  path('M318 189 Q304 131 306 91 Q353 116 380 161Z M541 165 Q568 132 603 120 L598 211Z','#de7357')
-  path('M310 221 Q337 141 437 141 Q562 136 609 224 L626 383 Q593 440 510 454 Q394 467 326 390 Q284 330 310 221Z',orange)
-  path('M396 149 Q403 190 435 202 L423 142Z M452 141 L470 192 L485 145Z M516 155 Q501 193 497 200 L544 168Z M304 244 L354 269 L300 266Z M300 284 L337 305 L300 306Z M607 249 L555 271 L605 277Z M601 305 L556 314 L605 341Z',rust)
-  path('M373 224 Q399 202 430 233 Q408 218 373 224Z M502 226 Q544 205 561 233 Q528 219 502 226Z',ink)
-  for(const x of [405,529]){
-   dot(x,254,21,ink);dot(x,256,17,'#bbcc86')
-   path('M'+x+' 237 q-13 16 0 34 q13 -18 0 -34',ink);dot(x-7,248,5,'#fff')
+  const ginger='#ffb360',stripe='#cb5734',peach='#f68166'
+  // Reflect the ear, cheek and whiskers about the nose. Both eyes look at the moon.
+  const pair=draw=>{
+   c.save();draw();c.translate(652,0);c.scale(-1,1);draw();c.restore()
   }
-  path('M356 391 Q382 350 389 315 Q422 263 466 299 Q529 262 596 350 Q596 425 510 454 Q413 470 356 391',cream)
-  for(const [x,y] of [[411,319],[428,329],[405,339],[512,323],[532,318],[525,342]])dot(x,y,3,rust)
-  path('M443 297 Q461 289 485 297 L467 317Z','#a34138')
-  path('M467 316 V335 Q448 361 430 342 M467 335 Q484 360 501 342',ink,5)
-  path('M417 325 Q285 368 113 431 M414 305 Q270 233 68 193 M519 306 L620 270 M524 330 L620 365',cream,4)
-  path('M74 300 H405',cream,6)
-  path('M301 448 Q340 505 501 477',rust,21)
-  dot(394,488,26,'#dda347');dot(390,484,20,'#fed77e');dot(390,482,5,ink)
+
+  function striped(shape,draw){
+   const p=new Path2D(shape)
+   c.save();c.fillStyle=orange;c.fill(p);c.clip(p);draw();c.restore()
+  }
+
+  // Tail behind the shoulder, white bib and a small bell.
+  striped('M224 626 C82 641 20 557 39 475 Q52 403 124 401 C169 401 163 469 122 467 Q103 466 102 490 C101 539 146 566 224 552Z',()=>{
+   path('M32 451 Q72 443 105 481 L183 478 L169 381 H42Z',cream)
+   path('M20 478 Q63 502 116 486 V511 Q76 526 22 511Z M52 565 Q91 557 122 522 L143 542 Q130 574 98 594Z',stripe)
+  })
+  striped('M152 600 Q155 486 216 430 L221 360 H431 L436 430 Q497 486 500 600Z',()=>{
+   pair(()=>{
+    path('M176 463 Q232 473 246 506 Q196 488 157 496Z M143 533 Q206 531 225 565 Q188 552 139 572Z',stripe)
+   })
+  })
+  path('M245 395 H407 Q400 455 447 514 L424 507 Q449 553 452 600 H200 Q203 553 228 507 L205 514 Q252 455 245 395Z',cream)
+  path('M218 389 Q326 441 434 389','#963b34',27)
+  path('M218 384 Q326 429 434 384','#df5743',18)
+  dot(326,442,29,'#cc7331');dot(326,438,26,'#ffcf57')
+  path('M310 434 Q314 423 324 422',cream,6)
+  dot(326,445,6,'#8f432b');path('M326 446 V463','#8f432b',5)
+
+  // Rounded ear tips, with the forehead in front of the inner ears.
+  pair(()=>{
+   path('M171 209 Q158 134 182 69 Q187 55 202 61 Q256 81 285 137Z',orange)
+   path('M189 186 Q182 137 196 84 Q233 102 259 142Z',peach)
+   path('M192 181 L193 143 L206 157 L210 139 L234 161Z','#ffcf85')
+  })
+  path('M326 111 C222 111 167 173 159 253 L147 245 Q144 272 158 291 L146 290 C163 355 240 399 326 399 C412 399 489 355 506 290 L494 291 Q508 272 505 245 L493 253 C485 173 430 111 326 111Z',ginger)
+  pair(()=>{
+   path('M163 227 Q165 216 169 206 Q192 214 202 243 Q185 230 163 227Z M154 284 Q176 268 211 271 Q187 278 172 292Z',stripe)
+   path('M257 121 Q270 116 285 114 L293 167 Q266 147 257 121Z',stripe)
+  })
+  path('M305 112 Q326 110 347 112 Q345 147 326 180 Q307 147 305 112Z',stripe)
+  pair(()=>{
+   path('M217 241 Q214 222 208 215 Q219 216 230 205Z',ink)
+  })
+  for(const x of [253,399]){
+   dot(x,231,37,ink);dot(x,233,32,'#bed986')
+   dot(x-5,229,26,ink);dot(x-14,216,8,'#fff');dot(x+6,235,4,cream)
+  }
+  path('M326 266 C299 266 275 273 259 297 Q243 329 206 345 Q248 391 326 391 Q404 391 446 345 Q409 329 393 297 C377 273 353 266 326 266Z',cream)
+  path('M306 284 Q326 277 346 284 Q347 291 326 305 Q305 291 306 284Z','#9a4036')
+  path('M326 304 V316 M295 322 Q309 339 326 316 Q343 339 357 322',ink,6)
+  pair(()=>{
+   dot(286,299,3.5,rust);dot(274,311,3.5,rust);dot(289,314,3.5,rust)
+   path('M266 287 Q184 247 94 225 M267 318 Q189 336 99 385',cream,6)
+  })
+  path('M45 300 H263 M389 300 H555',cream,6)
  }else{
   path('M336 112 H552 M364 126 H481 M56 221 H164 M109 235 H208','#77acac',5)
   path('M74 300 H538',cream,6)
@@ -190,10 +229,12 @@ function story(){
  const contexts=[ctx('story-a'),ctx('story-b')]
  const slider=$('scene-size'),button=$('story-play')
  function paint(t){
-  const side=80+520*ease(t/100),off=(600-side)/2,open=t>=80
+  const u=ease(t/100),side=80+520*u,off=(600-side)/2,open=t>=80
+  // Start on the bare whisker and ease the crop toward the full portrait.
+  const left=(1-u)*(57+212*u)
   setRange(slider,t,'视野展开 '+t+'%')
   for(const [i,c] of contexts.entries()){
-   c.drawImage(originals[i],i?off:off*.72,off,side,side,0,0,600,600)
+   c.drawImage(originals[i],i?off:left,off,side,side,0,0,600,600)
    const name=(i?'乙':'甲')+(open?(i?' · 晾衣绳':' · 猫胡须'):'')
    write($(i?'story-tag-b':'story-tag-a'),name)
    aria(c.canvas,'label',open?name:name+'，白线和周围的图案')

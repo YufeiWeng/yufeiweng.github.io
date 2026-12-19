@@ -1,6 +1,7 @@
 <footer><details><summary>照片、模型和实验说明</summary>
 <p>《Chelsea the cat》，摄影 Stefan van der Walt。来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。从原图裁取 448 × 288 像素。放大与取色参考坎特伯雷大学的 <a href="https://www.csfieldguide.org.nz/en/interactives/pixel-viewer/" target="_blank" rel="noreferrer">Pixel Viewer</a>。倍率以整图适应画框时为 1 倍。</p>
-<p>屏幕示意图把红、绿、蓝发光单元并排画出。不同屏幕可能采用其他排列。灰度由 RGB 加权计算。缩小实验对每块 4 × 4 像素分通道取平均，放大使用双线性插值。</p>
+<p>屏幕示意图把红、绿、蓝发光单元并排画出。不同屏幕可能采用其他排列。缩小实验对每块 4 × 4 像素分通道取平均，放大使用双线性插值。</p>
+<p>灰度有多种算法。这里用 <a href="https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html" target="_blank" rel="noreferrer">OpenCV 的 RGB 转灰度公式</a>，把 0.299 × 红、0.587 × 绿、0.114 × 蓝相加，最后四舍五入。显示灰色时，把红、绿、蓝都设成这个数。滑块演示原色到灰色的过渡，算式始终使用原图的颜色。</p>
 <p><a href="https://developer.mozilla.org/zh-CN/docs/Web/Media/Guides/Formats/Image_types#jpeg（联合图像专家小组图像）" target="_blank" rel="noreferrer">JPEG 照片</a>的文件名常以 .jpg 或 .jpeg 结尾。实验在本机用同一份原图分别保存两张 JPEG，以质量 95 的文件作参照。质量数字是浏览器的保存设置，不能直接当作保留了多少细节的百分比。1 KB 等于 1000 字节。文件大小和节省比例按本机实际结果计算，不同浏览器的结果可能不同。这里没有模拟微信的具体处理算法。</p>
 <p><a href="https://arxiv.org/abs/2209.11345" target="_blank" rel="noreferrer">Swin2SR，Conde 等，2022</a>。使用 <a href="https://huggingface.co/Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr" target="_blank" rel="noreferrer">Real-World ×4 PSNR 版</a>预先计算。T 恤为自制教学示意图。两张图都由同一模型独立放大。</p>
 <p>两张 T 恤图各有 96 × 96 个像素。我们特意把条纹画成蓝白各宽两格。每块 4 × 4 的条纹都有 8 格蓝和 8 格白。取平均后，横纹和竖纹都变成了同一种蓝灰色。两张 24 × 24 的小图完全相同，AI 放大得到的两张图也完全相同。换成更宽的条纹，或换一种缩图方法，结果可能不同。</p>

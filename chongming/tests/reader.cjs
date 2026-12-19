@@ -14,7 +14,7 @@ async function read(browser,width,full=false,normal=false){
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  page.on('request',r=>{if(/^https?:/.test(r.url())&&(!url||!(r.url().startsWith(url)&&r.resourceType()==='document')))errors.push(r.url())})
- const entry=width===375?'jpeg':width===990?'ai':null
+ const entry=width===375?'jpeg':width===990?'ai':width===451?'gray':null
  if(url)await page.goto(url)
  else{
    if(entry)await page.evaluate(hash=>{location.hash=hash},entry)
@@ -40,6 +40,9 @@ async function read(browser,width,full=false,normal=false){
  assert.equal(await glosses.count(),9)
  assert(await glosses.evaluateAll(items=>items.every(el=>el.textContent.trim()&&el.clientHeight>0&&el.getBoundingClientRect().right<=innerWidth)))
  await same('#gray .kicker small','用一个数表示明暗，0 是黑，255 是白。')
+ await same('#gray-result','三项相加　163.011 ≈ 163')
+ await same('#graynumber','灰度 163')
+ assert.deepEqual(await page.locator('#gray-rows b').allTextContents(),['191','57.109','154','90.398','136','15.504'])
  const logo=page.locator('header .brand .logo')
  assert(await logo.evaluate((el,svg)=>el.isEqualNode(new DOMParser().parseFromString(svg,'text/html').querySelector('svg')),mark))
  const icon=await page.locator('link[rel="icon"]').getAttribute('href')
@@ -81,6 +84,7 @@ async function read(browser,width,full=false,normal=false){
  else{await page.mouse.move(box.x+10,box.y+12);await page.mouse.down();await page.mouse.move(x,y,{steps:5});await page.mouse.up()}
  const outcome=await page.evaluate(()=>[selection.x,selection.y])
  assert(Math.abs(outcome[0]-170)<=3&&Math.abs(outcome[1]-109)<=3,'navigator '+outcome)
+ assert.deepEqual(await page.evaluate(()=>[grayPoint.x,grayPoint.y]),outcome)
  await same('#mag','24')
  await press('#home');await same('#triplet','RGB 191 · 154 · 136')
  await page.focus('#zoom');await page.keyboard.press('ArrowLeft');assert.equal(await page.evaluate(()=>selection.x),101)
@@ -92,6 +96,32 @@ async function read(browser,width,full=false,normal=false){
  await press('#fullgray')
  await page.waitForFunction(()=>document.querySelector('#fade').value==='100')
  assert.deepEqual(await page.evaluate(()=>[...ctx('desat').getImageData(102,227,1,1).data]),[163,163,163,255])
+ await same('#grayreply','这一格的红、绿、蓝都变成了 163。')
+ if(width===390)assert.equal(await page.evaluate(()=>{
+  const data=ctx('desat').getImageData(0,0,W,H).data
+  let errors=0
+  for(let i=0;i<data.length;i+=4){
+   const expected=Math.round(.299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2])
+   if(data[i]!==expected||data[i+1]!==expected||data[i+2]!==expected||data[i+3]!==255)errors++
+  }
+  return errors
+ }),0)
+ await press('#desat')
+ const chosen=await page.evaluate(()=>[grayPoint.x,grayPoint.y])
+ assert(Math.abs(chosen[0]-224)<4&&Math.abs(chosen[1]-144)<4)
+ await page.press('#desat','ArrowRight')
+ assert.deepEqual(await page.evaluate(()=>[grayPoint.x,grayPoint.y]),[chosen[0]+1,chosen[1]])
+ const original=await page.evaluate(()=>sample(grayPoint))
+ assert.deepEqual(await page.locator('#gray-rows b:nth-child(2)').allTextContents(),original.map(String))
+ const actual=Math.round(.299*original[0]+.587*original[1]+.114*original[2])
+ await same('#graynumber','灰度 '+actual)
+ await same('#grayreply','这一格的红、绿、蓝都变成了 '+actual+'。')
+ const previous=await text('#gray-result')
+ await range('#fade',50);await same('#gray-result',previous)
+ await press('#gray-home');await same('#gray-result','三项相加　163.011 ≈ 163')
+ await press('#gray summary')
+ assert.deepEqual(await page.locator('#gray-primaries span:last-child').allTextContents(),['灰度 76','灰度 150','灰度 29'])
+ await check();await press('#gray summary')
  await range('#fade',0)
  assert.deepEqual(await page.evaluate(()=>[...ctx('desat').getImageData(102,227,1,1).data]),[191,154,136,255])
  // Check each swatch against its own image, including the new colors from interpolation.
