@@ -232,7 +232,7 @@ async function read(browser,width,full=false,normal=false){
  await press('[data-shirt=original]')
  assert(await page.evaluate(()=>$('tee-left').src===media['shirt-horizontal']&&$('tee-right').src===media['shirt-vertical']))
  await press('[data-goal=draw]');await press('[data-send=full]')
- assert.match(await text('#recommend'),/值得要原图/)
+ assert.equal(await text('#recommend'),'这时值得发原图。原片没拍清的地方，发原图也可能看不清。')
  await press('#trace');await press('#trace')
  await press('footer summary');await check()
  const theme=await page.evaluate(()=>document.documentElement.dataset.theme)

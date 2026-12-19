@@ -438,7 +438,7 @@ function ai(){
   if(which==='verify')split(model,['cat-reference','原图'],true)
   else split(['cat-linear','普通放大'],model,false)
   press('ai',which)
-  write($('aicaption'),which==='verify'?'原图里有几根细胡须，AI 没能补出来。它补出的细节也可能和原图不同。':'哪边的猫眼更清楚？再用原图核对，胡须也在原来的位置吗？')
+  write($('aicaption'),which==='verify'?'原图里有几根细胡须，AI 没能补出来。它补出的细节也可能和原图不同。':'哪边的细节更清楚？再用原图核对，胡须也在原来的位置吗？')
  }
  $('modelinput').src=media['cat-input']
  change('enhance');connect('ai',change)
@@ -503,7 +503,7 @@ function ending(){
   const close=goal==='draw',high=version==='full'
   press('goal',goal);press('send',version)
   write($('sendtag'),(high?'原图':'普通图')+(close?' · 胡须局部':' · 整张照片'))
-  write($('recommend'),chosen?close?high?'这时值得要原图。原片没拍清的地方，发原图也可能看不清。':'普通图里，白胡须的边缘很难看清。换成原图比一比。':high?'原图保留更多细节。只看表情，两张图都够用。':'普通图也能看清表情。换个用途试试。':'普通图使用前面的小图模拟。切换两张照片看看。')
+  write($('recommend'),chosen?close?high?'这时值得发原图。原片没拍清的地方，发原图也可能看不清。':'普通图里，白胡须的边缘很难看清。换成原图比一比。':high?'原图保留更多细节。只看表情，两张图都够用。':'普通图也能看清表情。换个用途试试。':'普通图使用前面的小图模拟。切换两张照片看看。')
   const from=position,to=close?1:0
   if(from===to){stop('closing');paint(to);return}
   motion('closing',490,t=>{position=from+t*(to-from);paint(position)})
