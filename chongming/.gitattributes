@@ -5,3 +5,5 @@ plate.html linguist-generated=true
 convolution.html linguist-generated=true
 features.html linguist-generated=true
 cnn.html linguist-generated=true
+ct-doctor.html linguist-generated=true
+media/ct-doctor.dat binary

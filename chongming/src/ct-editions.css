@@ -1,0 +1,7 @@
+.editions{display:flex;align-items:stretch;max-width:390px;margin:23px auto 0;padding:3px;border-radius:10px;background:var(--pale);gap:2px}
+.editions a{flex:1;display:flex;justify-content:center;align-items:center;gap:.55em;min-height:44px;text-decoration:none;color:var(--muted);font-size:13px;border-radius:8px}
+.editions b{font-weight:600;font-size:15px}
+.editions a[aria-current]{background:var(--bg);box-shadow:0 1px 5px #21201820;color:var(--red)}
+.editions a:hover{color:var(--red)}
+@media(max-width:780px){.editions{margin-top:14px}.editions+.opening{padding-top:20px}}
+@media(max-width:360px){.editions a{gap:5px;font-size:12px}.editions b{font-size:14px}}

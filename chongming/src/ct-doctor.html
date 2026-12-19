@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AI 怎么找肺结节？ · 医生版 · 重明</title>
+<meta name="description" content="在同一组胸部 CT 上翻看 3D RetinaNet 的真实检测结果，从传统图像处理、三维卷积、候选框去重到阅片复核，介绍开源模型和商业产品的公开功能。">
+<!--icon--><style>/*styles*//*editions*//*doctorStyles*/
+</style>
+</head>
+<body class="lesson ct doctor">
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">医学影像</span>
+  <span class="location" id="location">肺结节检测</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden><div class="menu-title apart">医生版　肺结节检测<small id="menu-count">01 / 06</small></div>
+    <a href="#first">核对三处提示</a>
+    <a href="#density">传统方法怎么初筛</a>
+    <a href="#learn">三维网络怎样画框</a>
+    <a href="#merge">候选框怎样去重</a>
+    <a href="#review">分数门槛与漏检</a>
+    <a href="#models">开源模型与商业产品</a>
+    <a class="chapter-link" href="ct.html">大众版　看懂 CT</a>
+    <a class="chapter-link" href="detection.html">视觉入门　目标检测</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <div class="editions" role="navigation" aria-label="选择胸部 CT 版本">
+  <a href="ct.html"><b>大众版</b>看懂 CT</a>
+  <a href="ct-doctor.html" aria-current="page"><b>医生版</b>AI 找结节</a>
+ </div>
+ <section class="spread opening" id="first">
+  <div class="lead">
+   <div class="kicker"><b><span>01</span>肺结节检测</b><small>标出值得复核的位置。</small></div>
+   <h1>AI 怎么找到<br>肺结节？</h1>
+   <p>我们围绕一个已标注的肺结节，截取了连续 80 层胸部 CT。开源模型 3D RetinaNet 在这块局部影像中提示了三处。哪一处与公开标注吻合？</p>
+   <p class="guide">选 A、B 或 C，翻看右图的相邻层。再依次点「模型框」和「核对标注」，留意右图层号的变化。</p>
+  </div>
+  <figure class="lab">
+   <div class="actions choices" role="group" aria-label="选择提示位置，数字为检测分数">
+    <button data-site="0"></button><button data-site="1"></button><button data-site="2"></button>
+   </div>
+   <div class="cine">
+    <canvas id="locator" width="800" height="640" role="img" aria-label="固定定位图，虚线框为右图取景范围"></canvas>
+    <canvas id="patch" width="480" height="480" role="img" aria-label="所选位置的相邻层局部图"></canvas>
+   </div>
+   <div class="cine-leg"><span id="fixed-layer"></span><span id="local-layer"></span></div>
+   <div class="flip">
+    <button id="previous" aria-label="局部图上一层">←</button>
+    <input type="range" id="layer" aria-label="局部图层号" min="31" max="53" value="42">
+    <button id="next" aria-label="局部图下一层">→</button>
+   </div>
+   <div class="actions choices" role="group" aria-label="局部图叠加内容">
+    <button data-overlay="none">看原图</button><button data-overlay="box">模型框</button><button data-overlay="check">核对标注</button>
+   </div>
+   <figcaption class="caption" id="finding" aria-live="polite"></figcaption>
+   <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16</a> · 已脱敏、裁剪<br>MONAI 模型实际输出 · 局部演示，仅供教学</p>
+  </figure>
+  <p class="take">A、B、C 旁的数字是检测分数。分数越高，模型认为这处越像结节。检测分数不代表恶性概率。</p>
+  <details class="deeper"><summary>怎样核对这三处提示？</summary>
+   <p>本例与大众版来自同一次扫描。我们根据公开标注选取了演示范围。模型只读入影像。运行结束后，我们再将检测框的中心与公开标注对照。这里的第 41 层对应大众版第 12 层。</p>
+   <p>在 LUNA16 中，同一处病灶须经 4 位读片者中至少 3 位标为直径不小于 3 毫米的结节，才纳入参考标准。本例只有一处符合。按这项评测的位置匹配规则，检测中心落在参考结节的半径内就算匹配。</p>
+   <p id="distance"></p>
+   <p>按 LUNA16 规则，匹配不到参考结节的提示还要分两种。落在指定忽略区域的提示不计分，其余计为假阳性。这里仅核对阳性参考标注，没有对整套扫描评分。缺少匹配标注也不能直接说明该处在临床上没有结节。</p>
+  </details>
+ </section>
+ <section class="spread" id="density">
+  <div class="lead">
+   <div class="kicker"><b><span>02</span>传统视觉方法</b><small>先用规则找出候选区域。</small></div>
+   <h2>只按密度筛，<br>能排除血管吗？</h2>
+   <p>回到 A，先试试传统方法。我们只保留 CT 值达到阈值的像素，再把上下左右相连的像素归为一片。</p>
+   <p class="guide">拖动阈值。什么时候两片连成了一片？什么时候细小的分支消失了？</p>
+  </div>
+  <figure class="lab">
+   <div class="duo">
+    <div><canvas id="original" role="img" aria-label="A 处第 42 层局部图"></canvas>A · 第 42 层</div>
+    <div><canvas id="mask" role="img" aria-label="达到阈值的像素为青色"></canvas>青色为保留的像素</div>
+   </div>
+   <div class="slider"><label for="cut">CT 值阈值</label><input type="range" min="-650" max="100" step="10" id="cut" value="-300"><output for="cut" id="hu-cut"></output></div>
+   <div class="tally"><span>保留 <b id="pixels-in"></b> 个像素</span><span>连成 <b id="regions"></b> 片</span></div>
+   <figcaption class="caption">单层规则演示 · 包括孤立像素 · 未运行 AI</figcaption>
+   <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16</a> · 局部裁剪</p>
+  </figure>
+  <p class="take">只按密度筛，血管也可能留下来。单看一层，血管横截面可能像个亮圆点。连续翻几层，更容易辨认它的管状走行。</p>
+  <details class="deeper"><summary>传统计算机视觉（CV）还会看什么？</summary>
+   <p>一种做法是先划出肺野，按密度、大小和三维形状找候选区，再用纹理、球形程度等特征训练分类器，减少误报。贴着血管的结节容易与血管连在一起，低密度结节也可能在按密度初筛时被漏掉。</p>
+  </details>
+ </section>
+ <section class="spread" id="learn">
+  <div class="lead">
+   <div class="kicker"><b><span>03</span>三维卷积</b><small>把相邻层一起纳入计算。</small></div>
+   <h2>模型怎样学会画框？</h2>
+   <p>如果把相邻层一起交给网络呢？训练时，网络根据预测与标注的差距反复调整参数，逐渐学会为每个初始框打分，并预测框的位置和大小该怎样调整。</p>
+   <p class="guide">这三个初始框都在 A 附近。任选一个，点「看模型怎样调框」，对照横断面和冠状面看它怎样移动。</p>
+  </div>
+  <figure class="lab">
+   <div class="actions choices" role="group" aria-label="选一个初始锚框">
+    <button data-seed="0">初始框 1</button><button data-seed="1">初始框 2</button><button data-seed="2">初始框 3</button>
+   </div>
+   <div class="orthogonal">
+    <div><canvas id="axial" role="img" aria-label="A 附近锚框与预测框的横断面"></canvas>横断面 · 第 42 层</div>
+    <div><canvas id="coronal" role="img" aria-label="A 附近锚框与预测框的冠状面"></canvas>冠状面 · 23 层重建</div>
+   </div>
+   <div class="key"><span>初始框</span><span>预测框</span></div>
+   <div class="actions"><button id="regress" class="solid">看模型怎样调框</button></div>
+   <figcaption id="regression" class="caption" aria-live="polite"></figcaption>
+   <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16</a><br>初始框和预测框来自模型，调框动画为示意</p>
+  </figure>
+  <p class="take">三个框起点不同，调整后却围住了同一处。这就是一次检测会出现重复提示的原因之一。</p>
+  <details class="deeper" open><summary>从局部 CT 影像到一批候选框</summary>
+   <p><b>看邻层。</b>3D RetinaNet 用三维卷积提取特征，再把细节和更大范围的结构结合起来。两个圆点在同一层上看起来很像，如果在相邻层上的延续方式不同，网络提取的特征也可能不同。</p>
+   <p><b>放初始框。</b>模型使用三种疏密不同的三维特征网格。在每个网格位置，它都预设三个不同形状的立体框，叫作锚框。这次一共放了 <span id="anchors"></span> 个。</p>
+   <p><b>打分和调框。</b>网络同时预测每个锚框的检测分数和位置、大小的调整量。训练时，模型会重点学习那些容易被误认成结节的背景。如果给背景打了高分，训练算法就会根据这个误差调整网络参数。本次推理保留了分数高于 0.02 的有效候选框，共 38 个。</p>
+  </details>
+ </section>
+ <section class="spread" id="merge">
+  <div class="lead">
+   <div class="kicker"><b><span>04</span>去重</b><small>保留高分框，去掉高度重叠的框。</small></div>
+   <h2>38 个框，<br>怎么变成了 3 个？</h2>
+   <p>每轮先留下得分最高的框，再去掉与它重叠过多的其他框。对剩下的框重复这个过程，叫作非极大值抑制（NMS）。</p>
+   <p class="guide">逐轮去重。注意每轮留下了哪个框，又去掉了多少个。</p>
+  </div>
+  <figure class="lab">
+   <div class="trio" id="clusters"></div>
+   <div class="key"><span>待处理</span><span>已保留</span></div>
+   <div class="tally"><span>已保留 <b id="kept"></b></span><span>已去掉 <b id="removed"></b></span><span>待处理 <b id="pending"></b></span></div>
+   <div class="actions"><button id="restart">重来</button><button class="solid" id="step">去重一轮</button></div>
+   <figcaption id="nms-note" class="caption" aria-live="polite"></figcaption>
+   <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16</a> · 三维框投影</p>
+  </figure>
+  <p class="take">去重比较的是两个框占据的空间。相邻病灶的框如果重叠过多，也可能只剩一个。</p>
+  <details class="deeper"><summary>怎样衡量重叠程度？</summary>
+   <p>把两个框相交的体积除以它们合起来的体积，得到三维交并比（IoU）。本例中，交并比大于 0.22 时，模型就去掉得分较低的框。图上只显示框在横断面上的投影，计算时还要看它们在垂直于横断面的方向上重叠了多少。</p>
+   <p id="iou-example"></p>
+  </details>
+ </section>
+ <section class="spread" id="review">
+  <div class="lead">
+   <div class="kicker"><b><span>05</span>阅片复核</b><small>分数门槛决定哪些提示会显示。</small></div>
+   <h2>少显示两个框，<br>就更准了吗？</h2>
+   <p>回到开头的三处提示。现在只显示达到门槛的框。原图始终保留，方便你在提示消失后继续复核。</p>
+   <p class="guide">把门槛调到 0.80，再推到 1.00。门槛调到多少时，连 A 处的框也消失了？</p>
+  </div>
+  <figure class="lab">
+   <div class="trio" id="visible-boxes"></div>
+   <div class="slider"><label for="limit">显示门槛</label><input type="range" min="0.02" max="1" step="0.01" value="0.02" id="limit"><output for="limit" id="limit-value"></output></div>
+   <div class="actions choices"><button data-min="0.02">0.02</button><button data-min="0.5">0.50</button><button data-min="0.8">0.80</button><button data-min="1">1.00</button></div>
+   <figcaption class="caption" id="review-note" aria-live="polite"></figcaption>
+   <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16</a> · 仅过滤已有结果，不重新运行模型</p>
+  </figure>
+  <p class="take">少显示两个框，不能说明模型更准了。复核时要对照相邻层，也要看没有框的区域。没有提示不能排除结节。</p>
+  <details class="deeper"><summary>怎样一起看敏感度和假阳性负担？</summary>
+   <p>评估检测器要用一批独立的完整检查，预先约定参考标准、匹配规则和哪些发现不计分。每设一个门槛，就得到一对数值。用每次扫描的平均假阳性数作横轴，病灶级敏感度作纵轴，把各点连起来就得到 FROC 曲线。</p>
+   <p><b>假设算例。</b>100 次扫描中，80 个参考结节检出 72 个，另有 50 处提示按评测规则计为假阳性。敏感度为 72 ÷ 80 = 90%，平均每次扫描有 50 ÷ 100 = 0.5 个假阳性。这组假设数据只用来演示两个指标的计算方法，不代表本页模型的表现。</p>
+  </details>
+ </section>
+ <section id="models">
+  <div class="lead">
+   <div class="kicker"><b><span>06</span>模型与产品</b><small>从研究代码到阅片工作站。</small></div>
+   <h2>还有哪些找结节的思路？</h2>
+   <p>开源项目可以查网络怎么训练、框怎么生成。了解闭源商业产品，则要看公开验证了哪些功能、适用于谁。展开下方条目可查看资料。</p>
+  </div>
+  <div class="catalog">
+   <div>
+    <h3>开源模型与框架</h3>
+    <details open>
+     <summary>MONAI · 3D RetinaNet</summary>
+     <p>本例用的 3D RetinaNet 先通过三维 ResNet-50 提取特征，再用特征金字塔融合不同尺度的信息，在多个尺度同时找结节、调框。</p>
+     <a href="https://huggingface.co/MONAI/lung_nodule_ct_detection" target="_blank" rel="noreferrer">模型权重与说明 ↗</a>
+    </details>
+    <details>
+     <summary>nnDetection · 自动配置检测器</summary>
+     <p>以 Retina U-Net 为基础，根据训练集的体素间距和标注框大小等信息，自动选择重采样间距、网络结构和锚框尺寸。论文在 LUNA16 上做过评估。</p>
+     <a href="https://github.com/MIC-DKFZ/nnDetection" target="_blank" rel="noreferrer">开源代码 ↗</a>　<a href="https://arxiv.org/abs/2106.00817" target="_blank" rel="noreferrer">方法论文 ↗</a>
+    </details>
+   </div>
+   <div>
+    <h3>商业产品的公开功能</h3>
+    <details open>
+     <summary>推想 · InferRead Lung CT.AI</summary>
+     <p>用深度学习提示疑似结节的位置，还提供分割、测量和随访对比。检测标记提示医生去哪里看，分割则尝试勾出边界。</p>
+     <p>该美国版本用于辅助检测 55 岁及以上无症状人群胸部 CT 中直径不小于 4 毫米的肺结节。</p>
+     <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf24/K240554.pdf#page=6" target="_blank" rel="noreferrer">FDA 510(k) · K240554 ↗</a>
+    </details>
+    <details>
+     <summary>Riverain · ClearRead CT</summary>
+     <p>血管抑制模块减弱正常结构的显示，帮助观察结节。检测模块辅助发现和描述结节，对比模块则将两次扫描配准，匹配前后同一处结节。</p>
+     <p>该美国版本用于非肿瘤患者胸部低剂量 CT 的筛查和监测，不用于监测正在接受肺癌治疗的患者。该版本的 Detect 模块定位直径至少 5 毫米的结节，层厚大于 3 毫米时不运行。</p>
+     <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf22/K221612.pdf#page=5" target="_blank" rel="noreferrer">FDA 510(k) · K221612 ↗</a>
+    </details>
+   </div>
+  </div>
+  <p class="limits-note">两份美国文件都要求 CT 扫描视野覆盖双肺。使用这两款产品时，医生还须结合原始 CT 序列阅片。这里仅介绍文件所述版本的辅助功能，不推断内部网络结构或其他地区的适用范围。本页未运行或比较这两款产品。</p>
+ </section>
+ <div class="chapter-end"><a class="read-more" href="ct.html#slices">大众版 · 看结节的三维切面</a><a class="read-more" href="#first">回到开头 ↑</a></div>
+</main>
+<footer>
+<p>本页为教学演示，不能用于诊断、筛查或制定治疗方案。资料核对于 2026 年 12 月。</p>
+<details id="sources"><summary>影像来源、授权与模型运行方法</summary>
+<p>本页真实影像来自 <a href="https://www.cancerimagingarchive.net/collection/lidc-idri/" target="_blank" rel="noreferrer">TCIA · LIDC-IDRI</a>（<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>）。使用 Bram van Ginneken 与 Colin Jacobs（2019）发布于 Zenodo 的 <a href="https://doi.org/10.5281/zenodo.3723295" target="_blank" rel="noreferrer">LUNA16 第 1 部分</a> 的胸部 CT 与中心标注，由 <a href="https://huggingface.co/datasets/MedOtter/LUNA16" target="_blank" rel="noreferrer">MedOtter 镜像</a>提供（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）。</p>
+<p>本站复核了去标识的 80 层胸部影像。网页只包含 3 张定位图和每处 23 层的 80 × 80 像素局部裁剪，均不含原始文件头和身份标识。本站按固定肺窗显示，叠加取景框、检测框和参考中心。层号按节选重新编号。原始平面内像素间距 0.78125 毫米，相邻层中心相距 1 毫米。</p>
+<p>本例来自 MONAI 公布的第 0 折验证集。使用 <a href="https://huggingface.co/MONAI/lung_nodule_ct_detection/blob/main/docs/README.md" target="_blank" rel="noreferrer">MONAI lung_nodule_ct_detection 0.6.11</a> 的公开权重，在本地离线计算。参见<a href="https://huggingface.co/MONAI/lung_nodule_ct_detection/blob/main/configs/train.json" target="_blank" rel="noreferrer">训练配置</a>与<a href="https://huggingface.co/MONAI/lung_nodule_ct_detection/blob/main/configs/inference.json" target="_blank" rel="noreferrer">推理配置</a>。</p>
+<p>选取 400 × 320 × 80 体素，调整方向，按 0.703125 × 0.703125 × 1.25 毫米重采样。将 −1024 到 300 HU 映射至 0 到 1，超出范围的值截断。整块一次推理，各尺度取分数高于 0.02 的前 1000 个框（不足则全取），裁至输入范围后去重，最多保留 300 个。框的位置映射回原图。显示分数保留三位小数，筛选使用原值。裁剪会改变模型看到的上下文，尤其要注意边缘附近的提示。</p>
+<p>Setio A. A. A. 等 (2017). <a href="https://doi.org/10.1016/j.media.2017.06.015" target="_blank" rel="noreferrer">Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images: the LUNA16 challenge</a>. Medical Image Analysis 42, 1–13.</p>
+<p>Armato III, S. G., McLennan, G., Bidaut, L., McNitt-Gray, M. F., Meyer, C. R., Reeves, A. P., Zhao, B., Aberle, D. R., Henschke, C. I., Hoffman, E. A., Kazerooni, E. A., MacMahon, H., Van Beek, E. J. R., Yankelevitz, D., Biancardi, A. M., Bland, P. H., Brown, M. S., Engelmann, R. M., Laderach, G. E., Max, D., Pais, R. C. , Qing, D. P. Y. , Roberts, R. Y., Smith, A. R., Starkey, A., Batra, P., Caligiuri, P., Farooqi, A., Gladish, G. W., Jude, C. M., Munden, R. F., Petkovska, I., Quint, L. E., Schwartz, L. H., Sundaram, B., Dodd, L. E., Fenimore, C., Gur, D., Petrick, N., Freymann, J., Kirby, J., Hughes, B., Casteele, A. V., Gupte, S., Sallam, M., Heath, M. D., Kuhn, M. H., Dharaiya, E., Burns, R., Fryd, D. S., Salganicoff, M., Anand, V., Shreter, U., Vastagh, S., Croft, B. Y., Clarke, L. P. (2015). Data From LIDC-IDRI [Data set]. The Cancer Imaging Archive. <a href="https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX" target="_blank" rel="noreferrer">https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX</a></p>
+<p lang="en">The authors acknowledge the National Cancer Institute and the Foundation for the National Institutes of Health, and their critical role in the creation of the free publicly available LIDC/IDRI Database used in this study.</p>
+</details></footer>
+<script>/*engine*/</script>
+</body></html>

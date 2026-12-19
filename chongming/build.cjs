@@ -25,8 +25,15 @@ const cnn=chapter('cnn',['cat-reference','cnn-input'],['player','cnn-train','cnn
  .replace('/*observations*/{}',()=>read('media/cnn.json').trim())
 const detection=chapter('detection',['courtyard'],['player','detection'],'lesson.css')
  .replace('/*measurements*/{}',()=>read('media/detection.json').trim())
+const editions=read('src/ct-editions.css')
 const ct=chapter('ct',[],['player','ct-volume','ct'],'lesson.css')
+ .replace('/*editions*/',()=>editions)
  .replace('/*planes*/""',()=>JSON.stringify(binary('chest.dat')))
+const doctor=chapter('ct-doctor',[],['ct-doctor'],'lesson.css')
+ .replace('/*editions*/',()=>editions)
+ .replace('/*doctorStyles*/',()=>read('src/ct-doctor.css'))
+ .replace('/*doctorData*/""',()=>JSON.stringify(binary('ct-doctor.dat')))
+ .replace('/*findings*/{}',()=>read('media/ct-doctor.json').trim())
 // These standalone pages are served directly at /chongming/ by the static site.
 const pages={
  'index.html':text,
@@ -36,6 +43,7 @@ const pages={
  'cnn.html':cnn,
  'detection.html':detection,
  'ct.html':ct,
+ 'ct-doctor.html':doctor,
  'plate.html':text.replace('<body>','<body data-start="shirts">'),
  'average.html':text.replace('<body>','<body data-start="averages">')
 }

@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>医生怎么看胸部 CT？ · 医学影像 · 重明</title>
 <meta name="description" content="同一层胸部 CT，切换肺窗、纵隔窗和骨窗。翻动 23 层公开影像，再用模拟提示框理解误检和漏检。">
-<!--icon--><style>/*styles*/
+<!--icon--><style>/*styles*//*editions*/
 .section-view{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;text-align:center;position:relative;background:radial-gradient(ellipse at 28% 44%,#224542,#102929 52%,#102425);color:#d6e4dc;border-radius:10px;padding:4px 0 9px;margin:14px auto 0;max-width:540px;font-size:clamp(12px,1.6vw,14px);line-height:1.55}
 @media(min-width:781px){.ct #slices{grid-template-columns:1fr 1.15fr;column-gap:clamp(30px,5vw,64px)}}
 .section-view canvas{width:100%;user-select:none;-webkit-touch-callout:none}
@@ -35,6 +35,7 @@
     <a href="#window">亲手调窗</a>
     <a href="#slices">跟着结节翻片</a>
     <a href="#alerts">AI 的提示可靠吗</a>
+    <a class="chapter-link" href="ct-doctor.html">医生版　AI 找结节</a>
     <a class="chapter-link" href="index.html">视觉入门　像素</a>
     <a class="chapter-link" href="detection.html">视觉入门　目标检测</a>
    </div>
@@ -44,6 +45,10 @@
 </header>
 <main>
  <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <div class="editions" role="navigation" aria-label="选择胸部 CT 版本">
+  <a href="ct.html" aria-current="page"><b>大众版</b>看懂 CT</a>
+  <a href="ct-doctor.html"><b>医生版</b>AI 找结节</a>
+ </div>
  <section class="spread opening" id="first">
   <div class="lead">
    <div class="kicker"><b><span>专题一</span>胸部 CT</b><small>分层观察胸部内部的结构。</small></div>
