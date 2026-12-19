@@ -87,7 +87,9 @@ async function ct(p,click){
  await click('#prev-plane');assert(await p.isVisible('#nodule-mark'))
  await click('#to-center');assert(!await p.isVisible('#nodule-mark'))
  await click('#plane-play');assert.equal(await p.inputValue('#plane'),'22')
+ assert.match(await txt('#plane-note'),/^距第 12 层 11 毫米。.*出现或消失/)
  await click('#plane-play');assert.equal(await p.inputValue('#plane'),'0')
+ assert.match(await txt('#plane-note'),/^距第 12 层 11 毫米。.*出现或消失/)
  await click('#truth')
  for(const [cut,counts] of [[80,[1,0,1]],[60,[1,1,1]],[40,[2,1,0]],[100,[0,0,2]]]){
   await input(p,'#alert-cut',cut)

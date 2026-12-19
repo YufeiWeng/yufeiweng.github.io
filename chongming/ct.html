@@ -943,7 +943,7 @@ function slices(){
   write($('to-center'),mark.hidden?'看标注':'隐藏标注')
   aria($('to-center'),'pressed',!mark.hidden)
   const distance=Math.abs(index-11)
-  write($('plane-note'),distance?'距标注中心所在层 '+distance+' 毫米。注意放大图中间的白影。':
+  write($('plane-note'),distance?'距第 12 层 '+distance+' 毫米。看放大图中央，白影在哪一层出现或消失？':
    labels?'圆圈提示公开标注的结节中心位置，不表示边界。':'这一层最靠近标注中心。点「看标注」核对位置。')
  }
  const play=player({button:$('plane-play'),slider,render:show,ms:305,startText:'播放',replay:'重播'})
