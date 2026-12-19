@@ -185,7 +185,7 @@ function wholeSweep(){
    write(eq,v[4]+' × 4 − '+sum+' = '+(d<0?'−'+(-d):d))
    if(Math.abs(d)>255){write(note,'差的大小超过 255，新图里显示为白色。');return}
    if(d<0){write(note,'只看差的大小，所以 −'+(-d)+' 记作 '+(-d)+'。');return}
-   write(note,'四个差相加，差得越多，边缘越亮。')
+   write(note,'中间格的灰度乘 4，再减去上下左右四格的灰度之和。结果离 0 越远，边缘越亮。')
   }
   if(point===size-1)write(note,'448 × 288 格全部写完。点任一张图，查看那一格。')
   else if(initial&&mode==='smooth')write(note,'现在停在白胡须。九格乘好再相加，除以 '+rule.div+'。')
