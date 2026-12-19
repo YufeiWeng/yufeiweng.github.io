@@ -1,0 +1,105 @@
+<section id="first" data-label="给相册一句话" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十一章</span>图文检索</b><small>用一句话，从一组图片里找出相符的那张。</small></div>
+  <h1>照片没写名字，<br>怎么搜得到？</h1>
+  <p>想找那张三只猫的合影，相册里偏偏还有一张猫脸特写。只说「猫」还不够，试着多给一点线索。</p>
+  <p class="guide">换一句描述，看看同一组照片里哪张排第一。</p>
+ </div>
+ <figure class="lab">
+  <div class="well">
+   <div class="search-line"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span id="search-text"></span></div>
+   <div class="tagged"><img id="match" alt="" width="448" height="288"><span class="badge">最匹配</span></div>
+   <div id="album" class="album"></div>
+  </div>
+  <div class="actions"><button data-query="2">搜合影</button><button data-query="0">搜特写</button><button data-query="1">搜衣服</button></div>
+  <figcaption id="match-note" class="caption" role="status"></figcaption>
+  <p class="credit"><a href="#sources">Chinese-CLIP 离线实测</a> · 选用三张图和预先写好的搜索词</p>
+ </figure>
+ <p class="take">CLIP 能把图片和文字各自变成一串数，让两串数可以直接比较。训练时，它要学会判断哪些图片和文字相配。</p>
+</section>
+<section id="pairs" data-label="给三张图配说明" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>对比学习</b><small>把原本配成对的图文和其他组合放在一起比较，学习怎样打分。</small></div>
+  <h2>哪句话是写给哪张图的？</h2>
+  <p>假设你在整理相册，三条说明的顺序被打乱了。每条说明都要跟三张图片比一比。</p>
+  <p class="guide">每行点一个格子，把说明配给上方的图片。选错了可以重选。</p>
+ </div>
+ <figure class="lab">
+  <div id="board"></div>
+  <div class="actions"><button id="board-reset">重新配对</button><button id="show-pairs" class="solid">看参考配对</button></div>
+  <figcaption id="board-note" class="caption" role="status"></figcaption>
+  <p class="credit">配对练习 · 本站编写图注，点击只改变选择。</p>
+ </figure>
+ <p class="take">训练时，CLIP 既要根据文字找图，也要根据图片找文字。每次调整，目标都是让原本配对的图文比其他组合得分更高。</p>
+</section>
+<section id="angle" data-label="用箭头比较两串数" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>图文对齐</b><small>让匹配的图片和文字，在同一个空间里指向相近的方向。</small></div>
+  <h2>一张图和一句话，<br>怎么算相似？</h2>
+  <p>可以把开头那两串数想成两根箭头，看看它们的方向有多接近。</p>
+  <p>一串有顺序的数字叫向量。先只用两个数，第一个表示向右走多远，负数表示向左。第二个表示向上走多远。把起点和终点一连，就画出一根箭头。</p>
+  <p class="guide">代表图片的箭头固定不动。拖动滑块，转动代表文字的箭头。先让两根箭头重合，再让它们指向相反的方向。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="apart"><span class="mini">二维教学示意</span><span class="mini">同向得 1 分，反向得 −1 分</span></div>
+  <svg viewBox="0 0 400 219" id="compass" role="img" aria-label="两根等长箭头，图片向右，文字可以转动">
+   <path d="M51 168A149 149 0 0 1 349 168" stroke="var(--border)" stroke-dasharray="4 5" stroke-width="2" fill="none"/>
+   <path d="M200 9V185M26 168H374" stroke="var(--border)" stroke-width="1.5"/>
+   <path id="arc" fill="var(--redpale)"/>
+   <g fill="var(--jade)"><path d="M200 163h122v-9l27 14-27 14v-9H200z"/><text x="343" y="207" text-anchor="middle">图片</text></g>
+   <g fill="var(--red)"><path id="needle" d="M200 166h129v-7l20 9-20 9v-7H200z"/><text id="word-label" text-anchor="middle">文字</text></g>
+   <circle cx="200" cy="168" r="5" fill="var(--ink)"/>
+  </svg>
+  <div class="mini" id="coords"></div>
+  <div class="readout" id="cosine"></div>
+  <label class="slider">夹角 <input id="turn-text" type="range" min="0" max="180" value="60"><output id="degrees" for="turn-text"></output></label>
+  <div class="actions"><button data-angle="0">同向</button><button data-angle="90">垂直</button><button data-angle="180">反向</button></div>
+  <figcaption id="direction" class="caption" role="status"></figcaption>
+ </figure>
+ <details class="deeper"><summary>真实的模型用了几个数？</summary>
+  <p>本章使用的 Chinese-CLIP 有两套编码器，一套读图，一套读中文，各自算出 512 个数。把两根箭头都缩放到长度为 1，对应的数两两相乘，再全部相加，就得到了余弦相似度。</p>
+  <p>以猫脸特写和「一只猫的脸部特写」为例，以下各列出开头四个数，算分时用的是全部 512 个数。</p>
+  <div id="vectors"></div>
+ </details>
+</section>
+<section id="choice" data-label="候选会改变什么" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>候选范围</b><small>换一组备选说明，第一名和分到的比例都可能变。</small></div>
+  <h2>小狗和老虎，非选一个呢？</h2>
+  <p>这回反过来，给开头那张猫脸特写找一句说明。我们先故意不给「猫」这个选项。模型再怎么选，也只能在两句错误的描述里排个先后。</p>
+  <p class="guide">加上「猫」，看看「老虎」的相似度和百分比，哪个变了？</p>
+ </div>
+ <figure class="lab">
+  <img id="chelsea" width="448" height="288" alt="猫咪 Chelsea 的脸部特写">
+  <div class="actions"><button data-set="0">只有狗和老虎</button><button data-set="1">加上猫</button></div>
+  <div class="ranking">
+   <div class="rank"><span>备选说明</span><span>相似度</span><span>所占比例</span></div>
+   <div id="ranks"></div>
+  </div>
+  <figcaption class="caption" id="choice-note" role="status"></figcaption>
+ </figure>
+ <p class="take">相似度只比较这一张图和这一句话。百分比把所有备选说明放在一起算，总共分完 100%。只有狗和老虎两个选项时，「老虎」占了约八成。这并不表示照片里有八成可能是老虎。</p>
+ <details class="deeper"><summary>为什么分数差一点，比例却差很多？</summary>
+  <p>这版模型先把相似度乘上约 100，再用一种叫 softmax 的方法把分数变成正数，按比例分配 100%。乘的数越大，高分和低分所占的比例就越悬殊。</p>
+ </details>
+</section>
+<section id="stripe-test" data-label="找一件竖纹上衣" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>检索误差</b><small>模型给图片排名时，也可能忽略你在意的细节。</small></div>
+  <h2>想买竖条纹上衣，<br>它会找对吗？</h2>
+  <p>第一章的两件 T 恤又来了。两件都是蓝白条纹，只差方向。这一次，正确的图片就在候选里。</p>
+  <p class="guide">先搜横条纹，再搜竖条纹。看两张图下面的相似度。</p>
+ </div>
+ <figure class="lab">
+  <div class="actions"><button data-stripe="5">搜横条纹</button><button data-stripe="6">搜竖条纹</button></div>
+  <div id="stripe-query" class="readout"></div>
+  <div class="pair" id="shirts-pair"></div>
+  <figcaption class="caption" id="stripe-note" role="status"></figcaption>
+  <p class="credit">原图输入 · Chinese-CLIP 实测 · 保留四位小数</p>
+ </figure>
+ <p class="take">这里的 CLIP 只给现成的图片和文字打分。回到开头那三只猫，如果不给备选答案，能看图的模型又是怎样一步步写出回答的？</p>
+</section>
+<!--sources-->
+<p>《Chelsea the cat》由 Stefan van der Walt 拍摄，取自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>，裁为 448 × 288。条纹上衣由本站绘制，院落图沿用第六章的生成图。</p>
+<p>使用 <a href="https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16" target="_blank" rel="noreferrer">Chinese-CLIP ViT-B/16</a> 默认图片预处理，四张图和七句中文分别预先编码。页面根据保存的单位向量计算相似度，使用本模型的缩放系数计算候选比例。第 02、03 节练习独立设计，配对和箭头不参与真实训练。这些结果只对应本例的图片、文字和模型。</p>
+<p>参考 <a href="https://openai.com/index/clip/" target="_blank" rel="noreferrer">OpenAI 的 CLIP 介绍</a>、<a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noreferrer">CLIP 原论文</a>、<a href="https://arxiv.org/abs/2211.01335" target="_blank" rel="noreferrer">Chinese CLIP 技术报告</a>和<a href="https://huggingface.co/docs/transformers/model_doc/chinese_clip" target="_blank" rel="noreferrer">模型文档</a>。</p>

@@ -1,0 +1,33 @@
+.clip .search-line{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);font-size:16px}
+.clip .search-line svg{height:20px;fill:none;stroke:var(--jade);stroke-width:2}
+.clip #match{object-fit:contain;aspect-ratio:14/9;background:#f1ede5}
+.clip .album{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.clip .album img,.clip #board img{height:auto;aspect-ratio:1.36;object-fit:contain;background:#f1ede5;align-self:center}
+.clip .album .selected{outline:2px solid var(--red);outline-offset:2px}
+.clip #board{display:grid;grid-template-columns:1.75fr repeat(3,1fr);gap:8px;align-items:stretch}
+.clip #board .desc,.clip #board .mini{align-self:center;font-size:14px;line-height:1.7}
+.clip #board button{background:var(--pale);font-size:18px;border-color:transparent;min-height:54px}
+.clip #board button[aria-pressed=true]{color:var(--jade);border-color:var(--jade);background:var(--sea)}
+.clip #board button.mismatch{color:var(--red);border-color:var(--red);background:var(--redpale)}
+.clip #compass{width:min(100%,435px);margin:10px auto}
+.clip #compass text{font-size:17px;font-weight:600}
+.clip .readout{text-align:center}
+.clip #vectors{padding:6px 14px;border-radius:6px;background:var(--pale);font-size:14px}
+.clip #chelsea{max-width:380px;margin:auto}
+.clip .ranking{margin-top:12px}
+.clip .rank{display:grid;grid-template-columns:1.7fr 1fr 1fr;align-items:center;padding:8px 6px;border-bottom:1px solid var(--border);font-size:15px;text-align:right}
+.clip .rank span:first-child{text-align:left}
+.clip .rank.selected{color:var(--jade);background:var(--sea)}
+.clip #stripe-query{margin:14px 0}
+.clip .garment{border-radius:10px;text-align:center;padding:10px;border:1px solid var(--border);font-size:15px}
+.clip .garment img{image-rendering:pixelated;margin-bottom:9px}
+.clip .garment strong{display:block;font-size:14px}
+.clip .garment.selected{border-color:var(--red);color:var(--red);background:var(--redpale)}
+@media(max-width:480px){
+ .clip #board{gap:5px}
+ .clip #board .desc,.clip .rank{font-size:13px}
+ .clip .rank{grid-template-columns:minmax(0,1fr) 4.5em 5.1em;padding:8px 2px}
+ .clip .garment{font-size:13px;padding:7px}
+ .clip #angle .apart{flex-wrap:wrap}
+}
+.clip #coords{text-align:center;margin:8px 0}

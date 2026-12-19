@@ -5,6 +5,44 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
 const widths=[320,360,375,390,414,430,451,476,525,768,781,820,990,1280,1440]
 const route='https://reader.test/chongming/'
 const chapters={
+ async clip({p,select,tap,range,value,data}){
+  const {visual,text}=data
+  assert.equal(visual.length,4);assert.equal(text.length,7)
+  for(const vector of [...text,...visual]){
+   assert.equal(vector.length,512)
+   assert(Math.abs(Math.hypot(...vector)-1)<1e-5)
+  }
+  for(const j of [0,1,2]){
+   await select('query',j)
+   assert.equal(await value('search-text'),data.labels[j])
+   assert(await p.evaluate(i=>document.querySelectorAll('#album img')[i].src===document.getElementById('match').src,j))
+  }
+  const board=p.locator('#board button')
+  await tap('#board-reset');await board.first().tap();assert.match(await value('board-note'),/再看/)
+  for(const i of [1,5,6])await board.nth(i).tap()
+  assert.match(await value('board-note'),/三张/)
+  await tap('#board-reset');await tap('#show-pairs')
+  assert.equal(await p.locator('#board [aria-pressed=true]').count(),3)
+  for(const n of [0,90,180]){
+   await select('angle',n)
+   assert((await value('cosine')).endsWith((1-n/90).toFixed(2)))
+  }
+  await range('turn-text',60);assert.match(await value('cosine'),/0.50/)
+  const tiger=()=>p.locator('#ranks .rank').nth(1).locator('span').last().textContent()
+  await select('set',0)
+  assert.equal(await tiger(),'0.4109')
+  assert.match(await value('choice-note'),/8[01]\.\d+%/)
+  await select('set',1);assert.equal(await tiger(),'0.4109')
+  assert.match(await value('choice-note'),/0.30%/)
+  for(const j of [5,6]){
+   await select('stripe',j)
+   assert.match(await p.locator('.garment.selected').textContent(),/横纹/)
+   for(const [i,v] of [visual[1],visual[3]].entries()){
+    const n=text[j].reduce((s,x,k)=>s+v[k]*x,0)
+    assert((await p.locator('.garment').nth(i).textContent()).includes(n.toFixed(4)))
+   }
+  }
+ },
  async attention({p,select,tap,range,value,data}){
   const {tokens,rows,top}=data
   assert.equal(tokens.join(''),'小猫趴在窗台上，它在晒太阳。')
