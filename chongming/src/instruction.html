@@ -1,0 +1,103 @@
+<section id="first" data-label="只写地点" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十二章</span>指令微调</b><small>用任务和示范回答，继续训练已有的模型。</small></div>
+  <h1>明明答对了，<br>为什么还要改？</h1>
+  <p>你要去接小猫小橘，想把朋友留言里的见面地点直接填进地图的搜索框。你请助手从留言里提取地点，<strong>只写地点</strong>。</p>
+  <p class="guide">选一条回复填入搜索框。哪条可以直接用，连一个字都不用删？</p>
+ </div>
+ <figure class="lab">
+  <div class="letter">
+   <svg viewBox="0 0 460 130" aria-hidden="true">
+    <rect width="460" height="130" fill="#d3e7dc"/>
+    <path d="M0 77Q120 68 175 105T460 75" stroke="#92c7d3" stroke-width="33" fill="none"/>
+    <path d="M-25 21L489 115M131-10L54 167M433-4L297 144M259-8L208 150" fill="none" stroke="#fffaf0" stroke-width="12"/>
+    <path d="M0 65L247 17 460 60" stroke="#f6c882" fill="none" stroke-width="9"/>
+    <path d="M302 99h109m-96 0V60h81v39M338 99V72h32v27" fill="#b56641" stroke="#935036" stroke-width="5"/>
+    <path d="M299 60Q317 58 332 35h43q19 24 39 25q-49 12-115 0" fill="#2d5954"/>
+    <path d="M350 76h9v25h-9z" fill="#71493a"/>
+    <path d="M77 94L213 79L230 31L299 44" fill="none" stroke="#166d64" stroke-width="5" stroke-dasharray="7 6"/>
+    <circle cx="77" cy="94" r="9" stroke="white" stroke-width="4" fill="#166d64"/>
+    <path d="M299 57Q264 12 299 9Q334 12 299 57Z" fill="#ad3928"/><circle cx="299" cy="26" r="7" fill="#fff6dc"/>
+   </svg>
+   <p class="readout">周五下午三点到东门接小橘。</p>
+   <div class="search" id="destination" role="status">等待填入地点</div>
+  </div>
+  <div class="quiz"><button data-pick="0">在东门接小橘。</button><button data-pick="1">东门</button><button data-pick="2">周五下午三点</button></div>
+  <figcaption id="feedback" class="caption" role="status">这三条都是我们写的候选回复，稍后再看模型的回答。</figcaption>
+ </figure>
+ <p class="take">“在东门接小橘”说得没错，可搜索框里只需要“东门”。一句话接得通顺，离按要求办事还有一步。</p>
+</section>
+<section id="example" data-label="怎样教它停下" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>示范回答</b><small>告诉模型，遇到这种要求时应该怎样答。</small></div>
+  <h2>写完「东门」，<br>怎么知道该停了？</h2>
+  <p>沿用上一章的办法，还是预测下一块。这回我们准备好一问一答，只在助手回答的部分给预测打分。</p>
+  <p class="guide">点两次「下一块」，看写完「门」之后，模型还要学着预测什么。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="turns">
+   <div class="reply"><span class="mini">用户的话 · 只作为前文</span><span id="user-example"></span></div>
+   <div class="reply"><span class="mini">助手的回答 · 逐个词元计算损失</span><div class="tokens" id="teacher"></div></div>
+  </div>
+  <div class="actions"><button id="again">从头看</button><button class="solid" id="advance">下一块</button></div>
+  <figcaption class="caption" id="teaching" role="status"></figcaption>
+  <p class="credit">教学示意 · 用真实分词展示一种微调方式，未在这里训练大模型</p>
+ </figure>
+ <p class="take">示范里连“到这里结束”也有对应的词元。用许多这样的例子继续训练，让模型学着遵守要求，就是一种指令微调。</p>
+</section>
+<section id="versions" data-label="比较两版模型" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>模型实测</b><small>输入相同，比较基础版和指令版的续写。</small></div>
+  <h2>换成指令版，<br>就能只答两个字吗？</h2>
+  <p>把同一段文字分别交给两版 Qwen。基础版主要学过接着写，指令版还接受了按要求回答等训练。</p>
+  <p class="guide">先看两版写完「东门」后有没有停。再换成「只写猫名」，哪一版一开头就写了「小橘」？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-request="0">只写地点</button><button data-request="1">只写猫名</button></div>
+  <div class="mini">两版收到的相同文字</div>
+  <div id="plain" class="input-text"></div>
+  <div class="reply"><span class="mini">基础版 · 原样续写</span><span id="base-reply"></span></div>
+  <div class="reply"><span class="mini">指令版 · 原样续写</span><span id="instruct-reply"></span></div>
+  <p class="credit"><a href="#sources">Qwen2.5-0.5B 系列实测</a> · 两段都到 24 个词元上限才截断</p>
+  <figcaption class="caption" id="delta" role="status"></figcaption>
+ </figure>
+ <p class="take">两次测试中，指令版都在开头给出了正确答案，却没有及时停下。刚才我们用普通文字写了“用户”和“助手”。换成模型约定的对话格式会怎样？</p>
+</section>
+<section id="template" data-label="换成对话格式" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>对话模板</b><small>把角色、内容和分界标记按约定排好。</small></div>
+  <h2>聊天框在背后<br>加了什么？</h2>
+  <p>回到「只写地点」这道题。模型、留言和要求都不变。这次按它的对话模板组织输入，补上默认的系统说明，用专门的标记分隔各段。</p>
+  <p class="guide">切换到「对话模板」，看模型写到哪里停下。展开「看实际输入」，看看程序加了什么。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-format="instruct">普通文字</button><button data-format="chat">对话模板</button></div>
+  <div id="roles"></div>
+  <details><summary>看实际输入</summary><pre id="raw"></pre></details>
+  <div class="reply"><span class="mini">同一个指令版 · 提取地点</span><span id="reply"></span></div>
+  <div class="tokens" id="stopped"></div>
+  <figcaption class="caption" id="format-note" role="status"></figcaption>
+ </figure>
+ <p class="take">这次用上对话模板后，模型写完「东门」就停了。用聊天应用时，这些格式通常由程序处理。</p>
+</section>
+<section id="evidence" data-label="留言里没写的事" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>核对原文</b><small>既看是否照做，也看回答有没有依据。</small></div>
+  <h2>要是问电话号码呢？</h2>
+  <p>同一条留言，这回问一个原文没写的细节。我们在要求里写明，找不到就答「未提及」。</p>
+  <p class="guide">点「电话号码」，再对照原文核实。也试试地点和猫名。</p>
+ </div>
+ <figure class="lab panel">
+  <div id="message" class="readout"></div>
+  <div class="actions"><button data-field="0">地点</button><button data-field="1">猫名</button><button data-field="2">电话号码</button></div>
+  <div class="reply"><span class="mini">这次的要求</span><span id="ask"></span></div>
+  <div class="reply"><span class="mini">指令版 · 用对话模板得到的原答</span><strong id="actual"></strong></div>
+  <figcaption id="evidence-note" class="caption" role="status"></figcaption>
+ </figure>
+ <p class="take">回答符合要求吗？内容在原文里有依据吗？这两点要分别核对。要是线索藏在照片里呢？下一章，试试用一句话从相册里找出小猫的合影。</p>
+</section>
+<!--sources-->
+<p>本站实测 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B" target="_blank" rel="noreferrer">Qwen2.5-0.5B</a> 与 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noreferrer">同系列指令版</a>（Apache 2.0）。CPU 逐次选择概率最高的词元，最多生成 24 个新词元。原答保留模型生成的换行和称呼，单独标出停止状态。网页离线回放，地点和留言均为虚构。</p>
+<p>第 02 节以只对助手部分计算损失为例，省略输入中的格式标记。不同训练方案的做法会有差异。第 03 节两版输入的词元编号完全相同。第 04 节同时加入默认系统说明和角色标记，不能把变化归给某一个标记。第 05 节每次从一段新对话开始。</p>
+<p>指令微调是预训练之后的一种训练方法。<a href="https://arxiv.org/abs/2412.15115" target="_blank" rel="noreferrer">Qwen2.5 技术报告</a>还介绍了利用偏好反馈等训练方法。比较成品模型无法单独测出微调的作用，三个例子也不能代表整体表现。</p>
+<p>参考 <a href="https://huggingface.co/docs/trl/en/sft_trainer" target="_blank" rel="noreferrer">Hugging Face 监督微调教程</a>、<a href="https://huggingface.co/docs/transformers/en/chat_templating" target="_blank" rel="noreferrer">对话模板文档</a>和 <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noreferrer">InstructGPT 论文</a>。教学插图与题目由本站制作。</p>
