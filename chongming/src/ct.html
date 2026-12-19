@@ -7,7 +7,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>医生怎么看胸部 CT？ · 医学影像 · 重明</title>
 <meta name="description" content="同一层胸部 CT，切换肺窗、纵隔窗和骨窗。翻动 23 层公开影像，再用模拟提示框理解误检和漏检。">
-<!--icon--><style>/*styles*/</style>
+<!--icon--><style>/*styles*/
+.section-view{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;text-align:center;position:relative;background:radial-gradient(ellipse at 28% 44%,#224542,#102929 52%,#102425);color:#d6e4dc;border-radius:10px;padding:4px 0 9px;margin:14px auto 0;max-width:540px;font-size:clamp(12px,1.6vw,14px);line-height:1.55}
+@media(min-width:781px){.ct #slices{grid-template-columns:1fr 1.15fr;column-gap:clamp(30px,5vw,64px)}}
+.section-view canvas{width:100%;user-select:none;-webkit-touch-callout:none}
+#volume{cursor:grab;touch-action:pan-y pinch-zoom}
+#volume:active{cursor:grabbing}
+#volume:focus-visible{outline-color:#ffda75;outline-offset:-3px}
+.section-view .face{position:relative;width:71%;justify-self:center;border:1px solid #ebd39580;border-radius:3px;background:linear-gradient(90deg,#e9eac510 1px,transparent 1px),linear-gradient(#e9eac510 1px,transparent 1px);background-size:12.5% 12.5%}
+.section-view #crosscut{border-radius:0}
+#no-cut{position:absolute;inset:0;display:grid;place-items:center;color:#f7dda1}
+.section-view svg{position:absolute;left:53%;top:43%;width:6%;color:#efcf89}
+.section-view b{font-weight:500;color:#ffda75}
+</style>
 </head>
 <body class="lesson ct">
 <header>
@@ -84,26 +96,34 @@
  </section>
  <section class="spread" id="slices">
   <div class="lead">
-   <div class="kicker"><b><span>03</span>翻片</b><small>换到身体里相邻的横截面。</small></div>
+   <div class="kicker"><b><span>03</span>翻片</b><small>固定肺窗，换到相邻的一层。</small></div>
    <h2>这团白影，<br>怎么忽大忽小？</h2>
-   <p>把一颗葡萄切成薄片，边上的片小，中间的片大。肺里的一小团白影也有类似的变化。试着找找这组图里标注的肺结节。</p>
-   <p class="guide">固定肺窗，从第 1 层翻到第 23 层。看黄框里的同一个位置。</p>
+   <p>切一颗葡萄，靠近两头的切片小，中间的切片大。肺里的结节也会这样吗？</p>
+   <p class="guide">先点「看标注」找到第 12 层的结节，再拖动「翻片」，对照金色截面和 CT 里的白影。</p>
+   <div class="section-view">
+    <canvas id="volume" width="432" height="360" tabindex="0" role="slider" aria-label="左右拖动或用方向键旋转白影的三维示意图" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="-26" aria-valuetext="-26 度"></canvas>
+    <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 9H22M15 2L22 9L15 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+    <div class="face"><canvas id="crosscut" width="272" height="272" role="img" aria-label="模型在当前层的横截面"></canvas><span id="no-cut">未切到模型</span></div>
+    <span>三维示意 · 左右拖动旋转</span><b>这一层的截面</b>
+   </div>
   </div>
   <figure class="lab">
    <div class="cine">
     <div class="ct-field"><canvas id="overview" width="200" height="160" role="img" aria-label="当前胸部切片，黄框指向放大区域"></canvas><i class="roi"></i></div>
     <div class="ct-field"><canvas id="detail" width="96" height="96" role="img" aria-label="同层黄框内的放大图"></canvas><i id="nodule-mark" hidden></i></div>
    </div>
-   <div class="apart cine-leg"><span>全图 · 固定肺窗</span><span>黄框内放大</span></div>
+   <div class="apart cine-leg"><span>真实 CT · 肺窗</span><span>黄框内放大</span></div>
    <div class="slider"><label for="plane">翻片</label><input id="plane" type="range" min="0" max="22" value="0"><output id="slice-number" for="plane"></output></div>
    <div class="actions transport-ct"><button id="prev-plane">上一层</button><button id="plane-play">播放</button><button id="next-plane">下一层</button><button id="to-center">看标注</button></div>
    <figcaption class="caption" id="plane-note" aria-live="polite"></figcaption>
-   <p class="credit">真实 CT · <a href="#sources">TCIA / LIDC-IDRI · LUNA16 中心标注</a> · 相邻层中心相距 1 毫米</p>
+   <p class="credit">三维图根据这组 CT 估算 · 相邻层中心相距 1 毫米<br><a href="#sources">TCIA / LIDC-IDRI · LUNA16</a></p>
   </figure>
-  <p class="take">调窗是在同一层换灰度。翻片是在同一次扫描里换位置，看到的是不同的截面。</p>
-  <details class="deeper"><summary>黄框和圆圈分别代表什么？</summary>
+  <p class="take">调窗改变明暗，翻片改变切面的位置。同一个结节，切到不同位置，截面就有大有小。</p>
+  <details class="deeper"><summary>三维图怎么做的？黄框和圆圈表示什么？</summary>
+   <p>把这 23 层 CT 按实际间距叠起来，在标注中心附近找出连成一团的较亮区域，再把表面磨平一些，就得到了上方的三维模型。金色平面代表当前这一层。旁边的方格图把截面放大，方向始终和 CT 一致。</p>
+   <p>三维图只用来示意。附近的血管可能和白影连在一起，细小的分支也可能被略去。模型的轮廓不能用来测量结节。</p>
    <p>黄框是固定的取景范围，宽约 75 毫米。原始图像横纵方向每格约 0.78 毫米，放大图保留 96 × 96 个原始采样点。全图隔一格取一个点，方便手机浏览。</p>
-   <p>圆圈只在最靠近公开标注中心的第 12 层显示，提示位置。数据提供中心坐标和直径，没有这里每一层的精确轮廓。白影的外观不能单独用来判断良恶性。</p>
+   <p>圆圈只在最靠近公开标注中心的第 12 层显示，提示位置。这里用的 LUNA16 标注给出了中心坐标和直径，没有逐层勾画结节轮廓。白影的外观不能单独用来判断良恶性。</p>
   </details>
  </section>
  <section class="spread" id="alerts">
@@ -137,7 +157,7 @@
 <p>本页是教学演示。不能用来诊断、筛查或制定治疗方案。</p>
 <details id="sources"><summary>影像来源、授权与显示方法</summary>
 <p>第 01 至 03 节的真实影像来自 <a href="https://www.cancerimagingarchive.net/collection/lidc-idri/" target="_blank" rel="noreferrer">TCIA · LIDC-IDRI</a>（<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>）。使用 Bram van Ginneken 与 Colin Jacobs（2019）发布于 Zenodo 的 <a href="https://doi.org/10.5281/zenodo.3723295" target="_blank" rel="noreferrer">LUNA16 第 1 部分</a> 的胸部 CT 与中心标注，由 <a href="https://huggingface.co/datasets/MedOtter/LUNA16" target="_blank" rel="noreferrer">MedOtter 镜像</a>提供（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）。</p>
-<p>影像库已去标识化。本站复核所用 23 层，仅保留胸部裁剪区的 CT 值，移除文件头、标识和其他元数据。层号从节选的第 1 层重新起算。调窗、取景框和中心提示由本站绘制。模拟灰阶与第 04 节的人工作图不取自病例。</p>
+<p>影像库已去标识化。本站复核所用 23 层，仅保留胸部裁剪区的 CT 值，移除文件头、标识和其他元数据。层号从节选的第 1 层重新起算。本站调窗并绘制取景框、中心提示和三维示意图。三维图取自同一组去标识的 CT，在局部平滑后以 −325 HU 为阈值，用半径 1.8 毫米的球形邻域先腐蚀，保留标注中心所在的连通区域，再膨胀并平滑显示。参数仅用于本例教学。模拟灰阶与第 04 节的人工作图不取自病例。</p>
 <p>显示依据 <a href="https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.11.2.html#sect_C.11.2.1.2" target="_blank" rel="noreferrer">DICOM PS3.3 C.11.2.1.2</a>。延伸阅读 <a href="https://www.radiologyinfo.org/en/info/chestct" target="_blank" rel="noreferrer">ACR 与 RSNA · 胸部 CT</a>、<a href="https://www.radiologycafe.com/frcr-physics-notes/ct-imaging/acquiring-an-image-part-2/" target="_blank" rel="noreferrer">Radiology Cafe · CT 值</a>。</p>
 <p>Setio A. A. A. 等 (2017). <a href="https://doi.org/10.1016/j.media.2017.06.015" target="_blank" rel="noreferrer">Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images: the LUNA16 challenge</a>. Medical Image Analysis 42, 1–13.</p>
 <p>Armato III, S. G., McLennan, G., Bidaut, L., McNitt-Gray, M. F., Meyer, C. R., Reeves, A. P., Zhao, B., Aberle, D. R., Henschke, C. I., Hoffman, E. A., Kazerooni, E. A., MacMahon, H., Van Beek, E. J. R., Yankelevitz, D., Biancardi, A. M., Bland, P. H., Brown, M. S., Engelmann, R. M., Laderach, G. E., Max, D., Pais, R. C. , Qing, D. P. Y. , Roberts, R. Y., Smith, A. R., Starkey, A., Batra, P., Caligiuri, P., Farooqi, A., Gladish, G. W., Jude, C. M., Munden, R. F., Petkovska, I., Quint, L. E., Schwartz, L. H., Sundaram, B., Dodd, L. E., Fenimore, C., Gur, D., Petrick, N., Freymann, J., Kirby, J., Hughes, B., Casteele, A. V., Gupte, S., Sallam, M., Heath, M. D., Kuhn, M. H., Dharaiya, E., Burns, R., Fryd, D. S., Salganicoff, M., Anand, V., Shreter, U., Vastagh, S., Croft, B. Y., Clarke, L. P. (2015). Data From LIDC-IDRI [Data set]. The Cancer Imaging Archive. <a href="https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX" target="_blank" rel="noreferrer">https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX</a></p>

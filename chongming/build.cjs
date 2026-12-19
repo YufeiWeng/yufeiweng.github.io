@@ -25,7 +25,7 @@ const cnn=chapter('cnn',['cat-reference','cnn-input'],['player','cnn-train','cnn
  .replace('/*observations*/{}',()=>read('media/cnn.json').trim())
 const detection=chapter('detection',['courtyard'],['player','detection'],'lesson.css')
  .replace('/*measurements*/{}',()=>read('media/detection.json').trim())
-const ct=chapter('ct',[],['player','ct'],'lesson.css')
+const ct=chapter('ct',[],['player','ct-volume','ct'],'lesson.css')
  .replace('/*planes*/""',()=>JSON.stringify(binary('chest.dat')))
 // These standalone pages are served directly at /chongming/ by the static site.
 const pages={

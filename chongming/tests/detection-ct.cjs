@@ -84,6 +84,7 @@ async function ct(p,click){
  assert(Math.abs(markX-47.758)<.03&&Math.abs(markY-48.498)<.03,
   'annotation center in crop '+[markX,markY])
  await click('#next-plane');assert(!await p.isVisible('#nodule-mark'))
+ assert.match(await txt('#plane-note'),/白影的大小/)
  await click('#prev-plane');assert(await p.isVisible('#nodule-mark'))
  await click('#to-center');assert(!await p.isVisible('#nodule-mark'))
  await click('#plane-play');assert.equal(await p.inputValue('#plane'),'22')
@@ -100,6 +101,50 @@ async function ct(p,click){
  }
  await click('.credit a[href="#sources"]')
  assert(await p.locator('#sources').evaluate(e=>e.open))
+}
+async function checkSliceView(p){
+ // Project the 2D section onto each original CT and check the visible 3D cut.
+ const stats=await p.evaluate(()=>{
+  const views=[]
+  for(let i=0;i<23;i++){
+   $('plane').value=i;$('plane').dispatchEvent(new Event('input'))
+   const n=$('crosscut').width,data=ctx('crosscut').getImageData(0,0,n,n).data
+   let area=0,bright=0
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(data[4*(y*n+x)+3]>=128){
+    const sample=v=>Math.round(48+((v+.5)/n-.5)*20/.78125)
+    area++
+    if(scans.stack[i].crop[sample(y)*96+sample(x)]>=-325)bright++
+   }
+   const {width,height}=$('volume'),image=ctx('volume').getImageData(0,0,width,height).data
+   let face=0,cy=0
+   for(let k=0;k<image.length;k+=4){
+    if(image[k]>245&&image[k+1]>150&&image[k+2]<125&&image[k+3]>245){
+     face++;cy+=Math.floor(k/4/width)
+    }
+   }
+   views.push({area,bright,face,y:cy/face,hit:$('no-cut').hidden,label:$('crosscut').getAttribute('aria-label')})
+  }
+  return views
+ })
+ for(const [i,s] of stats.entries()){
+  assert(s.label.startsWith('第 '+(i+1)+' 层'))
+  assert.equal(s.hit,s.area>0)
+  assert.equal(s.hit,i>=4&&i<=20)
+  if(!s.hit)continue
+  assert(s.bright/s.area>.94,'section matches corresponding bright CT area, layer '+(i+1))
+  assert(s.face>100&&Math.abs(s.y-(180-(i-11)*10.8))<27,'moving plane, layer '+(i+1))
+ }
+ assert(stats[11].area>stats[5].area*2&&stats[11].area>stats[19].area*2)
+ await input(p,'#plane',21)
+ assert.match(await p.textContent('#plane-note'),/未必在同一层出现或消失/)
+ await input(p,'#plane',11)
+ const snapshot=()=>p.evaluate(()=>['volume','crosscut','detail'].map(s=>$(s).toDataURL()))
+ const initial=await snapshot()
+ await p.press('#volume','ArrowRight')
+ await p.evaluate(()=>new Promise(requestAnimationFrame))
+ const turned=await snapshot()
+ assert(turned[0]!==initial[0]&&turned[1]===initial[1]&&turned[2]===initial[2])
+ assert.equal(await p.inputValue('#plane'),'11')
 }
 async function checkPixels(p){
  // Recompute all displayed values independently with the DICOM window endpoints.
@@ -139,7 +184,7 @@ async function chapter(b,name){
  try{
   await p.setContent(fs.readFileSync(file(name+'.html'),'utf8'));await ready(p)
   const click=s=>p.tap(s)
-  if(name==='ct'){await ct(p,click);await checkPixels(p)}
+  if(name==='ct'){await ct(p,click);await checkPixels(p);await checkSliceView(p)}
   else await detection(p,click)
   await p.evaluate(()=>{document.querySelectorAll('details').forEach(e=>e.open=true)})
   await click('#contents')

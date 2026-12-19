@@ -109,12 +109,14 @@ function adjustWindow(){
 }
 function slices(){
  const slider=$('plane'),mark=$('nodule-mark')
+ const section=sliceView(scans.stack)
  let current=0,labels=false
  function show(index){
   current=index
   const {full,crop}=scans.stack[index]
   display('overview',full,...windows.lung)
   display('detail',crop,...windows.lung)
+  const intersects=section(index)
   setRange(slider,index,'第 '+(index+1)+' 层，共 23 层')
   write($('slice-number'),(index+1)+' / 23 层')
   $('prev-plane').disabled=index===0
@@ -123,7 +125,8 @@ function slices(){
   write($('to-center'),mark.hidden?'看标注':'隐藏标注')
   aria($('to-center'),'pressed',!mark.hidden)
   const distance=Math.abs(index-11)
-  write($('plane-note'),distance?'距第 12 层 '+distance+' 毫米。看放大图中央，白影在哪一层出现或消失？':
+  const hint=intersects?'看放大图中央，白影的大小有什么变化？':'金色截面和 CT 里的白影未必在同一层出现或消失。'
+  write($('plane-note'),distance?'距第 12 层 '+distance+' 毫米。'+hint:
    labels?'圆圈提示公开标注的结节中心位置，不表示边界。':'这一层最靠近标注中心。点「看标注」核对位置。')
  }
  const play=player({button:$('plane-play'),slider,render:show,ms:305,startText:'播放',replay:'重播'})
