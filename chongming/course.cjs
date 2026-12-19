@@ -7,6 +7,7 @@ const lessons=[
  {slug:'language',name:'语言模型',series:'语言入门',title:'小猫喜欢吃什么？',description:'让语言模型接半句话。看同一句怎么拆成词元，看模型接着写，也试试替它选一个不同的开头。',images:['courtyard'],records:['language']},
  {slug:'attention',name:'Transformer 与注意力',series:'语言入门',title:'一句话里的「它」指谁？',description:'跟着句子滑动，看看语言模型能用哪些词，从一条连线到 24 层、336 个注意力头。',images:[],records:['attention']},
  {slug:'clip',name:'图文对齐与 CLIP',series:'图文入门',title:'给相册一句话，它怎么找到照片？',description:'用中文在相册里找照片，转动两根箭头，看看图和文字怎么算相似。用两件条纹 T 恤试试模型会不会找错。',images:['courtyard','cat-reference','shirt-horizontal','shirt-vertical'],records:['clip']},
+ {slug:'multimodal',name:'VLM 工作原理',series:'图文入门',title:'看着同一张图，AI 怎样答出三只猫？',description:'改变取景，观察模型读到的图块和词元。回放真实的生成步骤，检查听起来肯定的答案有没有依据。',images:['courtyard'],records:['multimodal']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]

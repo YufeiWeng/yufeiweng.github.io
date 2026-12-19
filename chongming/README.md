@@ -1,12 +1,26 @@
-# 重明 · 视觉入门 v0.12
+# 重明 · 视觉与语言入门 v0.13
 
 [重明](https://yweng.dev/chongming/) 延续同一根白胡须，带读者从像素、边缘走到滤镜、卷积与特征。第一章观察混色、灰度、分辨率、JPEG 压缩与 AI 超分辨率。第二章观察相邻像素的明暗差和颜色差，再把照片变成线稿。第三章从给照片去噪出发，动手调出模糊、锐化、边缘与浮雕。第二、三章的实验可以用本机照片。第四章从两处相同的边缘值出发，画几笔试试手写规则会在哪里认错。第五章训练一张找线的小表，再逐层观察真实卷积神经网络处理同一张猫照时的反应。
 
 ## 从哪一章开始
 
-用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html` 或 `ct.html`。七章及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
+用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html`、下表中的页面或 `ct.html`。十二章及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
 
 正式入口为 `/chongming/`。直接访问 `/chongming` 时，脚本会补上末尾的斜线，使相对链接指向正确的章节。
+
+### 第八至十二章 · 从合影到看图问答
+
+| 章节 | 可做的实验 | 本地重现脚本 |
+| --- | --- | --- |
+| [第八章 · 初识 VLM](vlm.html) | 给三只猫的合影换问法，核对观察、推断与创作 | `tools/vlm.py` |
+| [第九章 · 语言模型](language.html) | 查看分词和候选概率，沿两条路径续写 | `tools/language.py` |
+| [第十章 · Transformer 与注意力](attention.html) | 改变可见范围，查看 24 层、每层 14 个头的权重 | `tools/attention.py` |
+| [第十一章 · 图文对齐与 CLIP](clip.html) | 从 512 维向量计算图文相似度，检查候选和条纹方向的影响 | `tools/clip.py` |
+| [第十二章 · VLM 工作原理](multimodal.html) | 切换取景和提问，点选视觉位置，逐步回放实际回答 | `tools/multimodal.py` |
+
+课程目录由 `course.cjs` 生成。公共页面、样式和控件放在 `src/reading.*`。各章的 HTML 片段、CSS、JS 和 `media` 里的预计算 JSON 使用同名文件。执行 `node build.cjs` 会更新站点的独立 HTML。页面不请求推理服务，打开页面无需 Python、模型或网络。
+
+如需重算数据，使用 Python 3.12、PyTorch 2.6.0 CPU、Transformers 4.57.6、Pillow 11.3.0、NumPy 1.26.4。第八和十二章用 [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct)，第九和十章用 [Qwen2.5-0.5B 基础版](https://huggingface.co/Qwen/Qwen2.5-0.5B)，第十一章用 [Chinese-CLIP ViT-B/16](https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16)。版本号见各脚本或其导入的前一章脚本。模型文件留在站点外。按章序运行 `python -B tools/vlm.py /path/to/checkpoint` 等命令，每次传对应模型的本地目录。第八章从已有 JSON 读取问题，第十二章会核对其中三条原答。脚本更新同名 JSON，提交前应对比原数据，检查文案与数值是否仍然一致。硬件、精度和依赖版本会影响输出。
 
 ### 第七章《图像分割》
 
@@ -170,6 +184,7 @@ node tests/features.cjs
 node tests/cnn.cjs
 node tests/detection-ct.cjs
 node tests/segmentation.cjs
+node tests/reading.cjs
 ```
 
 默认测试直接载入打包后的 HTML 并关闭网络。前四章用 14 种模拟屏宽，第五章加测 476 像素，一共覆盖 320 至 1440 CSS 像素。320、390、768、820、1280 和 1440 逐项测试。第一章核对放大镜、定位、颜色读取、添加光、灰度、尺寸对照、合并、压缩、条纹和发图选择。第二章核对两章切换、原图与灰度值、门槛临界值、方向、等灰度色、阴影、本机处理、清除及 PNG 文件。第三章对照原图逐像素核算四种滤镜，验证平均、滑窗、权重、锐化、私人照片的本地处理与清除，检查小节链接及三章跳转。第四章复算所有像素的连续长度，测试方向切换、触屏绘制、撤销、插画初始画面和四章跳转。第五章检查训练更新、照片上的真实数值、窗角组合、感受野、12 个通道、触控遮挡、分类结果和五章跳转。另测触控滑动、动画中断和减少动态效果。尚未完成微信及 iOS 真机验证。
@@ -177,6 +192,8 @@ node tests/segmentation.cjs
 第六章与医学影像专题的测试覆盖 15 种视口，检查拖框、分数门槛、去重、遮挡、调窗、各层灰度值、标记显隐及跨篇跳转。
 
 第七章用 15 种模拟宽度检查布局，逐张核对解码后的分数图摘要和导出的 PNG 像素。另测键盘、触屏、深色模式、减弱动画、取消过渡、分数边界、跨章导航和分享链接。WebView 及微信真机上的长按保存尚待实测。
+
+第八到十二章共用 `tests/reading.cjs`，可追加单章文件名（不含扩展名），例如 `node tests/reading.cjs attention`。脚本核对 15 种宽度的布局、触摸操作、明暗模式、动画和减少动态效果、跨章引用、模型数据和关键实验。
 
 ## 素材和边界
 

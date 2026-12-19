@@ -5,6 +5,61 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
 const widths=[320,360,375,390,414,430,451,476,525,768,781,820,990,1280,1440]
 const route='https://reader.test/chongming/'
 const chapters={
+ async multimodal({p,select,tap,range,value,data}){
+  const {runs,samples}=data,original=JSON.parse(read('media/vlm.json'))
+  for(const [i,j] of [[0,0],[3,1],[4,3]]){
+   assert.equal(runs[i].a,original.answers[j].a)
+   assert.equal(runs[i].q,original.answers[j].q)
+  }
+  assert.equal(samples.length,216)
+  assert(samples.every(v=>v.length===8&&v.every(Number.isFinite)))
+  for(const r of runs){
+   assert.equal(r.tokens.join(''),r.q)
+   assert.equal(r.steps.at(-1)[0],'<|im_end|>')
+   assert.equal(r.steps.slice(0,-1).map(t=>t[0]).join(''),r.a)
+   assert.equal(r.grid[0]*r.grid[1],r.image*4)
+   assert.equal(r.length,r.tokens.length+10+r.image)
+  }
+  for(const s of [1,2,0]){
+   await select('shot',s)
+   await p.waitForFunction(a=>document.getElementById('shot-answer').textContent.endsWith(a),runs[s].a)
+   assert.equal(await value('fixed-query'),runs[s].q)
+  }
+  for(const g of [0,1,2])await select('grid',g)
+  assert.match(await value('patch-count'),/216/)
+  await tap('#patch-map')
+  const old=await value('samples')
+  await p.locator('#patch-map').press('ArrowRight')
+  assert.notEqual(await value('samples'),old)
+  const [row,col]=(await value('vector-pos')).match(/\d+/g).map(Number)
+  assert.deepEqual(await p.locator('#samples span').allTextContents(),samples[(row-1)*18+col-1].map(n=>n.toFixed(3)))
+  for(const k of [3,0]){
+   await select('task',k)
+   assert.equal(await value('question-list'),runs[k].q)
+   assert.equal(await value('full-q'),runs[k].q)
+   await tap('#forward');assert.equal(await value('spoken'),runs[k].steps[0][0])
+   await range('seek',k===3?7:4)
+   assert.match(await value('token-note'),k===3?/黑白/:/三/)
+   await tap('#rewind');await tap('#play-sequence')
+   if(await p.evaluate(()=>reduced.matches)){
+    assert.equal(await value('spoken'),runs[k].a)
+    assert(await p.locator('#forward').isDisabled())
+   }else{
+    await tap('#play-sequence')
+    const paused=await value('spoken')
+    await p.waitForTimeout(810)
+    assert.equal(await value('spoken'),paused)
+   }
+  }
+  await select('replay',3)
+  assert.equal(await value('question-list'),runs[3].q)
+  assert.match(await value('family-prob'),/91.7%/)
+  for(const i of [0,1]){
+   await select('proof',i)
+   assert.equal(await value('family-text'),runs[4].a)
+   assert(await p.locator('#family-full').isVisible())
+  }
+ },
  async clip({p,select,tap,range,value,data}){
   const {visual,text}=data
   assert.equal(visual.length,4);assert.equal(text.length,7)

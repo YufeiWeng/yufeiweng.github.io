@@ -1,0 +1,29 @@
+.multimodal #patch-map{cursor:crosshair;touch-action:manipulation}
+.multimodal .patch-info,.multimodal .mini-question,.multimodal .vision-input{display:flex;align-items:center;gap:18px}
+.multimodal .patch-info{margin-top:12px}
+.multimodal #patch-close{width:24%;max-width:100px;image-rendering:pixelated;border:2px solid #efbe47}
+.multimodal .patch-info strong{font-size:clamp(15px,2.7vw,18px)}
+.multimodal #values{font-size:14px;text-align:center}
+.multimodal #values summary{padding:10px 0;color:var(--red);min-height:44px}
+.multimodal #samples{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px auto}
+.multimodal #samples span{border-radius:4px;color:var(--jade);background:var(--sea);padding:6px 0}
+.multimodal .vision-input,.multimodal .question-input,.multimodal .joint-model{padding:13px 16px;background:var(--bg);border-radius:8px;line-height:1.7}
+.multimodal .vision-input canvas{width:35%}
+.multimodal .plus{text-align:center;line-height:1.65;color:var(--red);font-size:18px}
+.multimodal .joint-model{text-align:center;background:transparent;color:var(--jade);font-weight:600;padding:0}
+.multimodal .lab .mini-question img{width:26%}
+.multimodal .mini-question{font-size:15px;padding-bottom:12px;border-bottom:1px solid var(--border);line-height:1.65}
+.multimodal #spoken{margin-top:14px;min-height:3.35em}
+.multimodal .tokens{margin:10px 0 0}
+.multimodal #output-words{min-height:86px;align-content:start}
+.multimodal .quiz{margin-top:14px}
+.multimodal #family-line{font:600 22px/2 var(--serif)}
+.multimodal #family-line mark{color:var(--red);background:var(--redpale);padding:2px 4px}
+.multimodal .lab [hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.multimodal .token.active,.multimodal #question-list{animation:join-in .28s both}@keyframes join-in{from{opacity:.3;transform:translateY(5px)}}}
+@media(max-width:440px){
+ .multimodal .patch-info,.multimodal .vision-input,.multimodal .mini-question{gap:10px}
+ .multimodal .vision-input,.multimodal .question-input,.multimodal .joint-model{padding:12px;font-size:14px}
+ .multimodal #output-words{min-height:126px}
+ .multimodal #family-line{font-size:19px}
+}
