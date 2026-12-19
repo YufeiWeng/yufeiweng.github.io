@@ -52,9 +52,12 @@ function filterLab(){
   if(params.abs)steps.push('结果为负就去掉负号')
   if(params.div!==1)steps.push('除以 '+params.div)
   if(params.add)steps.push(params.add<0?'再减 '+(-params.add):'再加 '+params.add)
-  if(steps.length===1)steps.push('就得到新的灰度')
+  if(steps.length===1)steps.push('小于 0 显示为黑色，大于 255 显示为白色')
   write($('scale-note'),steps.join('，')+'。')
-  const msg=custom?'这张小表的九个数相加是 '+total(params.k)+'。试试继续改动。':rules[preset].hint
+  const sum=total(params.k)
+  const average=preset==='blur'&&params.k.every(n=>n>=0)&&sum>0&&params.div!==sum&&!params.add&&!params.abs
+  const msg=average?'权重合计 '+sum+'，除数是 '+params.div+'。要取加权平均，展开「调整除数和亮度」，把除数调到 '+sum+'。':
+   custom?'这张小表的九个数相加是 '+sum+'。试试继续改动。':rules[preset].hint
   write($('recipe'),original?'现在看的是原图。点「回到效果」继续对比。':msg)
   $('reset-kernel').disabled=!custom
  }

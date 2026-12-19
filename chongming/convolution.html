@@ -740,7 +740,7 @@ footer p{margin:10px 0;max-width:68em}
   </div>
   <div class="experiment panel">
    <div class="spot-flow">
-    <figure><div id="spot-nine" class="nine"></div><figcaption>原来的九格</figcaption></figure>
+    <figure><div id="spot-nine" class="nine"></div><figcaption>平滑前的九格</figcaption></figure>
     <div class="flow-mark" aria-hidden="true"><span>取平均</span><i></i></div>
     <figure><div id="spot-out"></div><figcaption>新的中间格</figcaption></figure>
    </div>
@@ -882,7 +882,7 @@ footer p{margin:10px 0;max-width:68em}
    <div class="kicker"><b><span>06</span>锐化</b><small>让边缘两侧的明暗差更大。</small></div>
    <h2>怎么让胡须<br>更显眼？</h2>
    <p>用中间那格分别减去上、下、左、右四格。把这四个差加起来，看看胡须在哪里。</p>
-   <p class="guide">先点「找边缘」，再点「做锐化」，把结果加回原图。</p>
+   <p class="guide">先点「找边缘」，看四个差的总和离 0 有多远。再点「做锐化」，把带正负号的总和加回原灰度。</p>
   </div>
   <div class="experiment">
    <figure class="sharp-figure"><canvas id="sharp-photo" width="720" height="280" role="img" aria-label="白胡须的灰度特写"></canvas><span class="flag" id="sharp-tag"></span></figure>
@@ -1341,7 +1341,7 @@ function slideDemo(){
   }
   left.lineWidth=3;left.strokeRect((x+1)*s+1,(y+1)*s+1,s-2,s-2)
   write($('film-count'),(i+1)+' / 35');write($('film-eq'),meanLabel(lookup[i].sum,9))
-  const note=i===34?'35 格都算完了。原来 7 × 5 格，现在还是 7 × 5 格。':i===0?'只画虚线内的 7 × 5 格。外围一圈是照片里的邻居。':x===0?'换行了。回到下一行开头，再往右走。':i===17?'又到那格白胡须了。163 变成了 135。':'小窗右移一格，有 6 格和上一步重叠。'
+  const note=i===34?'35 格都算完了。原来 7 × 5 格，现在还是 7 × 5 格。':i===0?'只画虚线内的 7 × 5 格。外围一圈是照片里的邻居。':x===0?'这是这一行的第一格。接下来往右扫。':i===17?'又到那格白胡须了。163 变成了 135。':'同一行里，相邻的两个小窗有 6 格重叠。'
   write($('film-note'),note)
   write(run,reduced.matches?(i===34?'回到开头':'看结果'):timer?'暂停':i===34?'重播':i===0?'播放':'继续')
   $('backstep').disabled=i===0;$('nextstep').disabled=i===34
@@ -1796,9 +1796,12 @@ function filterLab(){
   if(params.abs)steps.push('结果为负就去掉负号')
   if(params.div!==1)steps.push('除以 '+params.div)
   if(params.add)steps.push(params.add<0?'再减 '+(-params.add):'再加 '+params.add)
-  if(steps.length===1)steps.push('就得到新的灰度')
+  if(steps.length===1)steps.push('小于 0 显示为黑色，大于 255 显示为白色')
   write($('scale-note'),steps.join('，')+'。')
-  const msg=custom?'这张小表的九个数相加是 '+total(params.k)+'。试试继续改动。':rules[preset].hint
+  const sum=total(params.k)
+  const average=preset==='blur'&&params.k.every(n=>n>=0)&&sum>0&&params.div!==sum&&!params.add&&!params.abs
+  const msg=average?'权重合计 '+sum+'，除数是 '+params.div+'。要取加权平均，展开「调整除数和亮度」，把除数调到 '+sum+'。':
+   custom?'这张小表的九个数相加是 '+sum+'。试试继续改动。':rules[preset].hint
   write($('recipe'),original?'现在看的是原图。点「回到效果」继续对比。':msg)
   $('reset-kernel').disabled=!custom
  }

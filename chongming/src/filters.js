@@ -271,7 +271,7 @@ function slideDemo(){
   }
   left.lineWidth=3;left.strokeRect((x+1)*s+1,(y+1)*s+1,s-2,s-2)
   write($('film-count'),(i+1)+' / 35');write($('film-eq'),meanLabel(lookup[i].sum,9))
-  const note=i===34?'35 格都算完了。原来 7 × 5 格，现在还是 7 × 5 格。':i===0?'只画虚线内的 7 × 5 格。外围一圈是照片里的邻居。':x===0?'换行了。回到下一行开头，再往右走。':i===17?'又到那格白胡须了。163 变成了 135。':'小窗右移一格，有 6 格和上一步重叠。'
+  const note=i===34?'35 格都算完了。原来 7 × 5 格，现在还是 7 × 5 格。':i===0?'只画虚线内的 7 × 5 格。外围一圈是照片里的邻居。':x===0?'这是这一行的第一格。接下来往右扫。':i===17?'又到那格白胡须了。163 变成了 135。':'同一行里，相邻的两个小窗有 6 格重叠。'
   write($('film-note'),note)
   write(run,reduced.matches?(i===34?'回到开头':'看结果'):timer?'暂停':i===34?'重播':i===0?'播放':'继续')
   $('backstep').disabled=i===0;$('nextstep').disabled=i===34

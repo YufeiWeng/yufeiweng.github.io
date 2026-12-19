@@ -63,7 +63,7 @@
   </div>
   <div class="experiment panel">
    <div class="spot-flow">
-    <figure><div id="spot-nine" class="nine"></div><figcaption>原来的九格</figcaption></figure>
+    <figure><div id="spot-nine" class="nine"></div><figcaption>平滑前的九格</figcaption></figure>
     <div class="flow-mark" aria-hidden="true"><span>取平均</span><i></i></div>
     <figure><div id="spot-out"></div><figcaption>新的中间格</figcaption></figure>
    </div>
@@ -205,7 +205,7 @@
    <div class="kicker"><b><span>06</span>锐化</b><small>让边缘两侧的明暗差更大。</small></div>
    <h2>怎么让胡须<br>更显眼？</h2>
    <p>用中间那格分别减去上、下、左、右四格。把这四个差加起来，看看胡须在哪里。</p>
-   <p class="guide">先点「找边缘」，再点「做锐化」，把结果加回原图。</p>
+   <p class="guide">先点「找边缘」，看四个差的总和离 0 有多远。再点「做锐化」，把带正负号的总和加回原灰度。</p>
   </div>
   <div class="experiment">
    <figure class="sharp-figure"><canvas id="sharp-photo" width="720" height="280" role="img" aria-label="白胡须的灰度特写"></canvas><span class="flag" id="sharp-tag"></span></figure>
