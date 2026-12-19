@@ -114,7 +114,7 @@ function lesson(){
   for(const name of ['task','replay'])press(name,k)
   write($('token-count'),'再接上 '+run.tokens.length+' 个文字词元')
   $('question-list').replaceChildren(...run.tokens.map(v=>element('span','token',v)))
-  write($('joint-note'),'图片没变，216 个视觉词元也没变。'+(k==='0'?'这次问题里有「几」和「只」，问的是数量。':'这次问哪只猫在花盆后面。看，「花盆」拆成了两块，「后面」只占一块。'))
+  write($('joint-note'),'图片没变，216 个视觉词元也没变。'+(k==='0'?'这次问题里有「几」和「只」，问的是数量。':'这次问哪只猫在花盆后面。「花盆」拆成了两个文字词元，「后面」只占一个。'))
   write($('full-q'),run.q)
   $('seek').max=run.steps.length
   pause();seek(0)

@@ -645,11 +645,11 @@ footer p{margin:10px 0;max-width:68em}
   <div class="kicker"><b><span>选读</span>看图问答</b><small>视觉语言模型（VLM）能结合图片和文字回答问题。</small></div>
   <h1>这三只猫，<br>真是一家吗？</h1>
   <p>把院子里的合影交给一个能看图的 AI。它数得清猫，也能认出谁是谁的妈妈吗？</p>
-  <p class="guide">先问数量，再问位置，最后点「问关系」。哪些回答能直接从图里核实？</p>
+  <p class="guide">依次点「问数量」「问哪只猫」「问关系」。哪些回答能直接从图里核实？</p>
  </div>
  <figure class="lab">
   <canvas id="portrait" width="1152" height="768" role="img" aria-label="左边的橘猫坐着，中间的灰白猫趴在台阶上，右边的黑白猫从花盆后探出头"></canvas>
-  <div class="actions"><button data-ask="0">问数量</button><button data-ask="1">问位置</button><button data-ask="3">问关系</button></div>
+  <div class="actions"><button data-ask="0">问数量</button><button data-ask="1">问哪只猫</button><button data-ask="3">问关系</button></div>
   <div class="exchange" aria-live="polite"><p id="question"></p><div class="reply"><span class="mini">模型原答 · 请对照图片核实</span><span id="answer"></span></div></div>
   <figcaption id="fact" class="caption"></figcaption>
   <p class="credit">生成的院落图 · <a href="#sources">Qwen3-VL-2B 离线实测</a> · 标记由本站添加</p>
@@ -689,7 +689,7 @@ footer p{margin:10px 0;max-width:68em}
  <div class="lead">
   <div class="kicker"><b><span>04</span>任务与输出</b><small>同一张图，可以得到位置、轮廓或一句话。</small></div>
   <h2>做贴纸，该用哪种模型？</h2>
-  <p>假如你想给黑白猫做贴纸，一句「它在花盆后面」还少了什么？</p>
+  <p>知道花盆后面的是黑白猫，要给它做贴纸，还缺什么？</p>
   <p class="guide">切换三种结果。哪一种能帮你沿着猫的轮廓剪开，把花盆留在外面？</p>
  </div>
  <figure class="lab">

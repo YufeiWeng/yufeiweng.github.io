@@ -708,10 +708,10 @@ footer p{margin:10px 0;max-width:68em}
   <div class="kicker"><b><span>03</span>图文输入</b><small>把视觉词元和文字词元按顺序放进同一个模型。</small></div>
   <h2>换个问题，<br>模型的输入哪里变了？</h2>
   <p>先放图片的信息，再放问题。像第十章读句子一样，后面的位置可以通过注意力用到前面的信息。这次前面还多了一张图。</p>
-  <p class="guide">在「问数量」和「问位置」之间切换。哪部分保持不变？</p>
+  <p class="guide">在「问数量」和「问哪只猫」之间切换。哪部分保持不变？</p>
  </div>
  <figure class="lab panel">
-  <div class="actions"><button data-task="0">问数量</button><button data-task="3">问位置</button></div>
+  <div class="actions"><button data-task="0">问数量</button><button data-task="3">问哪只猫</button></div>
   <div class="sequence">
    <div class="vision-input"><canvas id="tiny-map" width="432" height="288" role="img" aria-label="完整合影的 18 列 12 行位置示意"></canvas><div><strong>216 个视觉词元</strong><span class="mini">每个位置有 2048 个数</span></div></div>
    <div class="plus" aria-hidden="true">＋</div>
@@ -732,10 +732,10 @@ footer p{margin:10px 0;max-width:68em}
   <div class="kicker"><b><span>04</span>生成回答</b><small>结合图片、问题和已经写出的文字，预测下一个词元。</small></div>
   <h2>第几步写出了「三」？</h2>
   <p>接上第八章的文字接龙。这次每一步都能用到图片里的信息。我们让模型每次选概率最高的词元，一直写到它给出结束标记。</p>
-  <p class="guide">先选「问数量」，点「下一步」或拖动滑块，找出「三」。再选「问位置」，看看「黑白」是一步还是两步写出来的。</p>
+  <p class="guide">先选「问数量」，点「下一步」或拖动滑块，找出「三」。再选「问哪只猫」，看看「黑白」是一步还是两步写出来的。</p>
  </div>
  <figure class="lab">
-  <div class="actions"><button data-replay="0">问数量</button><button data-replay="3">问位置</button></div>
+  <div class="actions"><button data-replay="0">问数量</button><button data-replay="3">问哪只猫</button></div>
   <div class="well">
    <div class="mini-question"><img id="scene-thumb" width="1536" height="1024" alt="完整合影"><span id="full-q"></span></div>
    <div id="spoken" class="readout"></div>
@@ -1055,7 +1055,7 @@ function lesson(){
   for(const name of ['task','replay'])press(name,k)
   write($('token-count'),'再接上 '+run.tokens.length+' 个文字词元')
   $('question-list').replaceChildren(...run.tokens.map(v=>element('span','token',v)))
-  write($('joint-note'),'图片没变，216 个视觉词元也没变。'+(k==='0'?'这次问题里有「几」和「只」，问的是数量。':'这次问哪只猫在花盆后面。看，「花盆」拆成了两块，「后面」只占一块。'))
+  write($('joint-note'),'图片没变，216 个视觉词元也没变。'+(k==='0'?'这次问题里有「几」和「只」，问的是数量。':'这次问哪只猫在花盆后面。「花盆」拆成了两个文字词元，「后面」只占一个。'))
   write($('full-q'),run.q)
   $('seek').max=run.steps.length
   pause();seek(0)
