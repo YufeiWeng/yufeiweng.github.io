@@ -14,4 +14,21 @@
 .instruction pre{font:13px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .instruction #stopped{margin-top:10px}
 .instruction mark{color:var(--red);background:var(--redpale);border-bottom:2px solid var(--red)}
-.instruction #versions .reply{min-height:8em}
+.instruction #task-note{font-size:16px;text-wrap:pretty}
+.instruction #task-note mark{background:var(--sea);border-color:var(--jade);color:var(--jade);font-weight:600}
+.instruction .continuations{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;margin:11px 0 0;line-height:1.55;font-size:15px}
+.instruction .continuations :is(td,th){padding:10px 5px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.instruction .continuations tr>:first-child{width:25%}
+.instruction .continuations tr>:nth-child(2){width:23%}
+.instruction .continuations thead th{font-weight:400;color:var(--muted);font-size:14px}
+.instruction .continuations tbody th{font-weight:500}
+.instruction .continuations .target{background:var(--sea);color:var(--jade)}
+.instruction .continuations .match,.instruction .continuations #wanted{font-weight:650;color:var(--jade)}
+.instruction .continuations .extra{color:var(--red)}
+.instruction #versions .caption{text-align:left;min-height:0}
+.instruction #versions summary{padding-bottom:4px}
+.instruction #versions details[open] summary{padding-bottom:12px}
+@media(max-width:400px){
+ .instruction #task-note,.instruction .continuations{font-size:14px}
+ .instruction .continuations :is(td,th){padding:9px 4px}
+}

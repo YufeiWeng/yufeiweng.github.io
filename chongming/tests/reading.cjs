@@ -16,6 +16,7 @@ const chapters={
   await tap('#advance');assert.equal(await value('teacher'),'东门？')
   await tap('#advance');assert.equal(await value('teacher'),'东门结束')
   assert(await p.isDisabled('#advance'))
+  if(await p.isVisible('#plain'))await tap('#versions summary')
   for(const [k,r] of cases.entries()){
    assert.deepEqual(r.base.input_ids,r.instruct.input_ids)
    assert.equal(r.base.prompt,'用户：'+note+r.request+'\n助手：')
@@ -24,11 +25,29 @@ const chapters={
    assert.equal(r.chat.text,['东门','小橘','未提及'][k])
    if(k<2){
     await select('request',k)
+    const expected=['东门','小橘'][k]
+    assert.equal(await value('task-note'),note)
+    assert.equal(await p.textContent('#task-note mark'),expected)
+    assert.equal(await value('wanted'),expected)
+    assert.equal(await p.isVisible('#plain'),false)
+    for(const key of ['base','instruct']){
+     const start=await value(key+'-start'),more=await value(key+'-more')
+     assert.equal(start,k===1&&key==='base'?'留言：':expected)
+     assert.equal(await p.locator('#'+key+'-start.match').count(),Number(start===expected))
+     assert.match(more,/.+…$/)
+     const raw=r[key].text
+     assert(raw.startsWith(start))
+     const rest=raw.slice(start.length).trimStart()
+     assert(rest.startsWith(more.slice(0,-1))&&rest.length>more.length-1)
+    }
+    await tap('#versions summary')
+    assert.equal(await p.isVisible('#plain'),true)
     assert.equal(await value('plain'),r.base.prompt)
     for(const key of ['base','instruct']){
      assert(!r[key].stopped);assert.equal(r[key].ids.length,limit)
      assert.equal(await value(key+'-reply'),r[key].text)
     }
+    await tap('#versions summary')
    }
    await select('field',k)
    assert.equal(await value('actual'),r.chat.text);assert.equal(await value('message'),note)

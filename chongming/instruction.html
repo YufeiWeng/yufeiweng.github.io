@@ -596,7 +596,24 @@ footer p{margin:10px 0;max-width:68em}
 .instruction pre{font:13px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .instruction #stopped{margin-top:10px}
 .instruction mark{color:var(--red);background:var(--redpale);border-bottom:2px solid var(--red)}
-.instruction #versions .reply{min-height:8em}
+.instruction #task-note{font-size:16px;text-wrap:pretty}
+.instruction #task-note mark{background:var(--sea);border-color:var(--jade);color:var(--jade);font-weight:600}
+.instruction .continuations{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;margin:11px 0 0;line-height:1.55;font-size:15px}
+.instruction .continuations :is(td,th){padding:10px 5px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.instruction .continuations tr>:first-child{width:25%}
+.instruction .continuations tr>:nth-child(2){width:23%}
+.instruction .continuations thead th{font-weight:400;color:var(--muted);font-size:14px}
+.instruction .continuations tbody th{font-weight:500}
+.instruction .continuations .target{background:var(--sea);color:var(--jade)}
+.instruction .continuations .match,.instruction .continuations #wanted{font-weight:650;color:var(--jade)}
+.instruction .continuations .extra{color:var(--red)}
+.instruction #versions .caption{text-align:left;min-height:0}
+.instruction #versions summary{padding-bottom:4px}
+.instruction #versions details[open] summary{padding-bottom:12px}
+@media(max-width:400px){
+ .instruction #task-note,.instruction .continuations{font-size:14px}
+ .instruction .continuations :is(td,th){padding:9px 4px}
+}
 </style>
 </head>
 <body class="lesson reading instruction">
@@ -698,27 +715,40 @@ footer p{margin:10px 0;max-width:68em}
 </section>
 <section id="versions" data-label="比较两版模型" class="spread">
  <div class="lead">
-  <div class="kicker"><b><span>03</span>模型实测</b><small>输入相同，比较基础版和指令版的续写。</small></div>
-  <h2>换成指令版，<br>就能只答两个字吗？</h2>
-  <p>把同一段文字分别交给两版 Qwen。基础版主要学过接着写，指令版还接受了按要求回答等训练。</p>
-  <p class="guide">先看两版写完「东门」后有没有停。再换成「只写猫名」，哪一版一开头就写了「小橘」？</p>
+  <div class="kicker"><b><span>03</span>模型实测</b><small>让两版模型做同一道题。</small></div>
+  <h2>只要两个字，<br>谁能及时停下？</h2>
+  <p>把同一条留言和同一个要求发给两版 Qwen。基础版主要练习接着写，指令版还练过按要求回答。</p>
+  <p class="guide">先看开头对不对，再看后面有没有多写。换成「只写猫名」试试。</p>
  </div>
  <figure class="lab panel">
-  <div class="actions"><button data-request="0">只写地点</button><button data-request="1">只写猫名</button></div>
-  <div class="mini">两版收到的相同文字</div>
-  <div id="plain" class="input-text"></div>
-  <div class="reply"><span class="mini">基础版 · 原样续写</span><span id="base-reply"></span></div>
-  <div class="reply"><span class="mini">指令版 · 原样续写</span><span id="instruct-reply"></span></div>
-  <p class="credit"><a href="#sources">Qwen2.5-0.5B 系列实测</a> · 两段都到 24 个词元上限才截断</p>
+  <div class="actions" role="group" aria-label="选择发给两版模型的要求"><button data-request="0">只写地点</button><button data-request="1">只写猫名</button></div>
+  <p id="task-note"></p>
+  <table class="continuations" aria-label="对照要求，看两版模型从哪里开始写，写完后有没有停">
+   <thead><tr><td></td><th scope="col">开头</th><th scope="col">接下来</th></tr></thead>
+   <tbody>
+    <tr class="target"><th scope="row">按要求</th><td id="wanted"></td><td>就此停下</td></tr>
+    <tr><th scope="row">基础版</th><td id="base-start"></td><td id="base-more" class="extra"></td></tr>
+    <tr><th scope="row">指令版</th><td id="instruct-start"></td><td id="instruct-more" class="extra"></td></tr>
+   </tbody>
+  </table>
   <figcaption class="caption" id="delta" role="status"></figcaption>
+  <p class="credit"><a href="#sources">Qwen2.5-0.5B 系列实测</a> · 省略号表示后面还有文字</p>
+  <details>
+   <summary>查看实际输入和两版的原始回答</summary>
+   <div class="mini">两版收到的文字相同，都从「助手：」之后接着写。</div>
+   <div id="plain" class="input-text"></div>
+   <div class="reply"><span class="mini">基础版写了</span><span id="base-reply"></span></div>
+   <div class="reply"><span class="mini">指令版写了</span><span id="instruct-reply"></span></div>
+   <p class="credit">两版都没自己停下。程序在生成第 24 个词元后截断了回答。</p>
+  </details>
  </figure>
- <p class="take">两次测试中，指令版都在开头给出了正确答案，却没有及时停下。刚才我们用普通文字写了“用户”和“助手”。换成模型约定的对话格式会怎样？</p>
+ <p class="take">写完答案，模型还得预测下一块。无论是提取地点还是猫名，指令版都没在答案后选「结束」，所以又写了下去。把同一句话按对话格式发过去，会怎样？</p>
 </section>
 <section id="template" data-label="换成对话格式" class="spread">
  <div class="lead">
   <div class="kicker"><b><span>04</span>对话模板</b><small>把角色、内容和分界标记按约定排好。</small></div>
   <h2>聊天框在背后<br>加了什么？</h2>
-  <p>回到「只写地点」这道题。模型、留言和要求都不变。这次按它的对话模板组织输入，补上默认的系统说明，用专门的标记分隔各段。</p>
+  <p>回到「只写地点」这道题，仍用刚才的指令版。留言和要求不变。上次直接用文字写明「用户」和「助手」，这次用对话模板，加上默认的系统说明和区分角色的专用标记。</p>
   <p class="guide">切换到「对话模板」，看模型写到哪里停下。展开「看实际输入」，看看程序加了什么。</p>
  </div>
  <figure class="lab panel">
@@ -942,10 +972,23 @@ function lesson(){
  $('again').onclick=()=>teach(0)
  teach(0)
  choose('request',0,k=>{
-  const r=cases[k]
+  const r=cases[k],answer=+k?'小橘':'东门'
+  const [before,after]=note.split(answer)
+  $('task-note').replaceChildren(before,element('mark','',answer),after)
+  write($('wanted'),answer)
   write($('plain'),r.base.prompt)
-  write($('base-reply'),r.base.text);write($('instruct-reply'),r.instruct.text)
-  write($('delta'),+k?'指令版一开头就写了「小橘」。基础版则从头重复了留言和要求。':'两版都写出了「东门」，也都接着写了多余的话。')
+  for(const version of ['base','instruct']){
+   const text=r[version].text
+   // Excerpt the first phrase, then show the start of the next line or clause.
+   const start=text.startsWith(answer)?answer:text.slice(0,text.indexOf('：')+1)
+   const rest=text.slice(start.length).trimStart()
+   const next=rest.split(/[\n。]/,1)[0]
+   write($(version+'-start'),start)
+   $(version+'-start').classList.toggle('match',start===answer)
+   write($(version+'-more'),next+(rest.length>next.length?'…':''))
+   write($(version+'-reply'),text)
+  }
+  write($('delta'),+k?'基础版把留言抄了一遍。指令版先写对了「小橘」，接着又写「猫名：小橘」，还问要不要帮忙。':'两版都先写对了「东门」，却都没停。后面的「用户」也是基础版自己写的，你并没有再发消息。')
  })
  choose('format','instruct',key=>{
   const r=first[key],chat=key==='chat'

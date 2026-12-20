@@ -18,10 +18,23 @@ function lesson(){
  $('again').onclick=()=>teach(0)
  teach(0)
  choose('request',0,k=>{
-  const r=cases[k]
+  const r=cases[k],answer=+k?'小橘':'东门'
+  const [before,after]=note.split(answer)
+  $('task-note').replaceChildren(before,element('mark','',answer),after)
+  write($('wanted'),answer)
   write($('plain'),r.base.prompt)
-  write($('base-reply'),r.base.text);write($('instruct-reply'),r.instruct.text)
-  write($('delta'),+k?'指令版一开头就写了「小橘」。基础版则从头重复了留言和要求。':'两版都写出了「东门」，也都接着写了多余的话。')
+  for(const version of ['base','instruct']){
+   const text=r[version].text
+   // Excerpt the first phrase, then show the start of the next line or clause.
+   const start=text.startsWith(answer)?answer:text.slice(0,text.indexOf('：')+1)
+   const rest=text.slice(start.length).trimStart()
+   const next=rest.split(/[\n。]/,1)[0]
+   write($(version+'-start'),start)
+   $(version+'-start').classList.toggle('match',start===answer)
+   write($(version+'-more'),next+(rest.length>next.length?'…':''))
+   write($(version+'-reply'),text)
+  }
+  write($('delta'),+k?'基础版把留言抄了一遍。指令版先写对了「小橘」，接着又写「猫名：小橘」，还问要不要帮忙。':'两版都先写对了「东门」，却都没停。后面的「用户」也是基础版自己写的，你并没有再发消息。')
  })
  choose('format','instruct',key=>{
   const r=first[key],chat=key==='chat'
