@@ -22,14 +22,17 @@
 | [第十五章 · 视觉定位](grounding.html) | 点猫、按坐标画框、切换文字与模型、放大核对位置关系 | `tools/grounding.py` |
 | [第十六章 · 训练数据](training-data.html) | 给同一只猫换背景，再改变八张训练图的搭配，观察两组考题和窗台上的新例子 | 浏览器内实时计算 |
 | [选读 · 看图问答](vlm.html) | 给三只猫的合影换问法，核对观察、推断与创作 | `tools/vlm.py` |
+| [选读 · OCR 文字识别](ocr.html) | 从咖啡小票定位文字行，演示连续字符的识别，再用本机图片提取文字 | `node src/ocr/measure.cjs` |
 
-课程目录由 `course.cjs` 生成。公共页面、样式和控件放在 `src/reading.*`。各章的 HTML 片段、CSS、JS 和 `media` 里的预计算 JSON 使用同名文件。执行 `node build.cjs` 会更新站点的独立 HTML。页面不请求推理服务，打开页面无需 Python、模型或网络。
+课程目录由 `course.cjs` 生成。公共页面、样式和控件放在 `src/reading.*`。各章的 HTML 片段、CSS、JS 和 `media` 里的预计算 JSON 使用同名文件。执行 `node build.cjs` 会更新站点的独立 HTML。页面不请求推理服务，打开页面无需 Python、另行下载模型或联网。
 
-如需重算数据，使用 Python 3.12、PyTorch 2.6.0 CPU、Transformers 4.57.6、Pillow 11.3.0、NumPy 1.26.4。模型权重留在站点目录之外。各脚本或其导入的模块注明了版本。重算前保留原有 JSON，复核显示文字、数字和模型原答。硬件、精度及依赖版本均可能影响输出。
+OCR 选读在 `src/ocr/` 中独立构建，只有 `ocr.html` 内嵌 Tesseract、WASM 和简体中文及英文模型。前四节含实测回放和标明的 CTC 教学示意。第五节在浏览器工作线程中处理图片。使用支持 Worker、WebAssembly 和 DecompressionStream 的现代浏览器。运行 `node src/ocr/measure.cjs` 复核小票识别记录，运行 `node tests/ocr.cjs` 测试交互及本机识别。上游授权见 [开源许可与致谢](src/ocr/vendor/NOTICES.txt)。
+
+如需重算数据，使用 Python 3.12、PyTorch 2.6.0 CPU、Transformers 4.57.6、Pillow 11.3.0、NumPy 1.26.4。以下 Python 脚本的模型权重留在站点目录之外。各脚本或其导入的模块注明了版本。重算前保留原有 JSON，复核显示文字、数字和模型原答。硬件、精度及依赖版本均可能影响输出。
 
 - 第八至十章分别运行 `python -B tools/language.py /path/to/base`、`embedding.py` 和 `attention.py`，三者都传入 [Qwen2.5-0.5B 基础版](https://huggingface.co/Qwen/Qwen2.5-0.5B) 的本地路径。
 - 第十一章运行 `python -B tools/pretraining.py`，仅需 PyTorch。第十二章运行 `python -B tools/instruction.py /path/to/base /path/to/instruct`，第二个目录是 [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)。示范回答环节为教学示意，后续对比是两版成品的实测。
-- 第十三章给 `tools/clip.py` 传入 [Chinese-CLIP ViT-B/16](https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16)。第十四章和选读使用 [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct)。先运行 `python -B tools/vlm.py /path/to/qwen` 重算选读原答，再用相同的模型目录分别运行 `tools/bridge.py` 和 `tools/multimodal.py`。后者会核对选读中的三条原答。
+- 第十三章给 `tools/clip.py` 传入 [Chinese-CLIP ViT-B/16](https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16)。第十四章和选读《看图问答》使用 [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct)。先运行 `python -B tools/vlm.py /path/to/qwen` 重算选读原答，再用相同的模型目录分别运行 `tools/bridge.py` 和 `tools/multimodal.py`。后者会核对选读中的三条原答。
 
 第十五章沿用第六章的 `media/detection.json` 和第十四章的 Qwen3-VL，另需 [Grounding DINO Tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)。用 `python -B tools/grounding.py /path/to/qwen /path/to/dino` 从 `media/grounding.json` 中读取问题、重算并写回。同一张未标注的图分别输入模型，输出坐标在页面上叠加。重新选图或换模型时需逐项复核解读、框的位置、分数门槛和对照结果。
 

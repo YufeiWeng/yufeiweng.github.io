@@ -3,6 +3,7 @@ const first=['index','edges','convolution','features','cnn','detection','segment
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
 const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
+const ocr={slug:'ocr',name:'OCR 文字识别'}
 const lessons=[
  {slug:'language',name:'语言模型',series:'语言入门',title:'小猫喜欢吃什么？',description:'让语言模型接半句话。看同一句怎么拆成词元，看模型接着写，也试试替它选一个不同的开头。',images:['courtyard'],records:['language']},
  {slug:'embedding',name:'词嵌入',series:'语言入门',title:'跟猫更像的是鸟还是狗？',description:'翻开模型的嵌入表，读出猫的 896 个数。只换一个词元，看看句末的「它」怎样改变。',images:[],records:['embedding']},
@@ -16,10 +17,10 @@ const lessons=[
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
- const number=item=>item===bonus?'选读':'第'+nums[all.indexOf(item)]+'章'
+ const number=item=>item===bonus||item===ocr?'选读':'第'+nums[all.indexOf(item)]+'章'
  const link=item=>'<a class="chapter-link" href="'+item.slug+'.html">'+number(item)+'　'+item.name+' →</a>'
  const join=items=>items.join('\n    ')
- for(const key in pages)pages[key]=pages[key].replace('<!--reading-links-->',join([...lessons,bonus].map(link)))
+ for(const key in pages)pages[key]=pages[key].replace('<!--reading-links-->',join([...lessons,bonus,ocr].map(link)))
  for(const item of [...lessons,bonus]){
   const {slug,images,records}=item,i=all.indexOf(item)
   const extra=item===bonus,prev=extra?lessons.find(c=>c.slug==='multimodal'):all[i-1],next=extra?lessons.find(c=>c.slug==='grounding'):all[i+1]
@@ -27,7 +28,7 @@ module.exports=function addReadings(pages,chapter,read){
   const toc=Array.from(sections.matchAll(/<section id="([\w-]+)" data-label="([^"]+)"/g),m=>'<a href="#'+m[1]+'">'+m[2]+'</a>')
   if(!sources||!toc.length||toc.length!==sections.match(/<section /g).length)throw Error('Missing section or source for '+slug)
   const others=extra?all:[...all.slice(0,i).reverse(),...all.slice(i+1),bonus]
-  const links=join([...toc,...others.map(link)])
+  const links=join([...toc,...others.map(link),link(ocr)])
   const navigation='<a href="'+prev.slug+'.html" class="read-more">← '+(extra?'回到':'上一章')+'《'+prev.name+'》</a>'+
    (next?'<a class="read-more" href="'+next.slug+'.html">'+next.name+' <span>→</span></a>':'<a class="read-more" href="#first">回到开头 ↑</a>')
   const fields={...item,number:number(item),links,navigation,sections,sources}
@@ -37,4 +38,5 @@ module.exports=function addReadings(pages,chapter,read){
    .replace('/*readingStyles*/',()=>read('src/reading.css')+read('src/'+slug+'.css'))
    .replace('/*records*/{}',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
  }
+ pages['ocr.html']=require('./src/ocr/build.cjs')(join([...all,bonus].map(link)))
 }

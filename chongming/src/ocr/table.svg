@@ -1,0 +1,66 @@
+<svg class="cafe" viewBox="0 0 740 520" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="table" x2=".95" y2=".4">
+   <stop stop-color="#d6a875"/><stop offset=".55" stop-color="#f3d7ae"/><stop offset="1" stop-color="#e8bd8e"/>
+  </linearGradient>
+  <linearGradient id="ceramic" x2=".8" y2="1">
+   <stop stop-color="#fffefa"/><stop offset=".56" stop-color="#fff9e9"/><stop offset=".95" stop-color="#e1d6bf"/>
+  </linearGradient>
+  <radialGradient id="foam" cy=".46">
+   <stop stop-color="#eab470"/><stop offset=".8" stop-color="#bd723b"/><stop offset=".97" stop-color="#8b451f"/><stop offset="1" stop-color="#67391e"/>
+  </radialGradient>
+  <pattern id="cloth" patternUnits="userSpaceOnUse" width="38" height="38">
+   <rect width="38" height="38" fill="#2d6c5c"/>
+   <path d="M12 0v38M0 12h38" stroke="#afd5b9" stroke-opacity=".25" stroke-width="15"/>
+   <path d="M28 0v38M0 28h38" stroke="#d9dfae" stroke-opacity=".46" stroke-width="1.2"/>
+  </pattern>
+  <pattern id="grain" width="740" height="102" patternUnits="userSpaceOnUse">
+   <g stroke="#98613b" fill="none" stroke-width="1.2" opacity=".28">
+    <path d="M-40 41C155 66 183 -8 431 27S604 65 784 35M-10 36C158 57 200 -13 431 22S608 60 786 31"/>
+    <path d="M-21 75C132 76 279 37 414 52S620 99 770 70M-20 82C106 81 285 43 428 60S640 104 799 75"/>
+    <path d="M-16 12Q180 14 256 -9M1 87Q284 56 375 90T735 99"/>
+   </g>
+  </pattern>
+  <filter id="blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
+  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+  <g id="bean">
+   <ellipse cy="5" rx="21" ry="12" fill="#592d1b" opacity=".46" filter="url(#soft)"/>
+   <ellipse rx="21" ry="13" fill="#643c2a"/>
+   <path d="M-18 -4Q-12 -14 3 -10T17 -4Q5 -9 -1 -7T-18 -4" fill="#a86d43"/>
+   <path d="M-20 3C-2 6 0 -7 20 -3C1 -3 -2 11 -20 3" fill="#281d13"/>
+  </g>
+ </defs>
+ <path fill="url(#table)" d="M0 0h740v520H0z"/>
+ <path fill="url(#grain)" opacity=".55" d="M0 0h740v520H0z"/>
+ <path d="M-130 550L223 -70H580L224 590M264 580L640 -68H950L572 582" fill="#ffefcb" opacity=".4" filter="url(#blur)"/>
+ <g transform="rotate(21 608 226)">
+  <rect x="422" y="10" width="426" height="525" rx="4" fill="#5a4030" filter="url(#soft)" opacity=".35"/>
+  <rect x="425" y="3" width="426" height="526" rx="4" fill="url(#cloth)"/>
+  <path d="M438 520V15H850M438 516H850" stroke="#f1dfaf" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>
+ </g>
+ <g transform="translate(636 206) rotate(32)">
+  <circle cx="-3" cy="22" r="181" fill="#3c2216" opacity=".38" filter="url(#blur)"/>
+  <circle r="180" fill="url(#ceramic)" stroke="#e5d5b3" stroke-width="3"/>
+  <circle r="168" fill="none" stroke="#598277" stroke-width="2"/>
+  <circle r="163" fill="none" stroke="#98ad96" stroke-width="1"/>
+  <circle cy="11" r="138" fill="#754a29" opacity=".38" filter="url(#blur)"/>
+  <path d="M104 -16C190 -43 195 47 104 17" fill="none" stroke="#d3c1a2" stroke-width="26"/>
+  <path d="M104 -20C190 -47 195 43 104 13" fill="none" stroke="url(#ceramic)" stroke-width="20"/>
+  <circle r="131" fill="url(#ceramic)"/>
+  <circle r="119" fill="url(#foam)" stroke="#dec7a4" stroke-width="3"/>
+  <circle r="111" fill="none" stroke="#edc690" stroke-width="2" opacity=".6"/>
+  <g fill="#fff0cb" transform="rotate(-52)">
+   <path d="M0 82C-23 58 -100 50 -92 -18C-82 42 -28 35 0 71C28 35 82 42 92 -18C100 50 23 58 0 82"/>
+   <path d="M0 62C-38 29 -93 19 -79 -33C-76 1 -36 16 0 49C36 16 76 1 79 -33C93 19 38 29 0 62"/>
+   <path d="M0 41C-25 11 -80 0 -63 -49C-65 -17 -27 -13 0 22C27 -13 65 -17 63 -49C80 0 25 11 0 41"/>
+   <path d="M0 16C-20 -9 -59 -30 -46 -59C-34 -84 -9 -75 0 -57C9 -75 34 -84 46 -59C59 -30 20 -9 0 16"/>
+   <path d="M0 -40Q9 13 0 97Q-9 13 0 -40"/>
+  </g>
+  <g fill="#f0d4a5"><circle cx="-87" cy="53" r="3"/><circle cx="-81" cy="61" r="1.6"/><circle cx="-76" cy="64" r="2"/><circle cx="-88" cy="42" r="1.8"/><circle cx="86" cy="-55" r="3"/></g>
+ </g>
+ <use href="#bean" transform="translate(452 428) rotate(-26)"/>
+ <use href="#bean" transform="translate(494 454) rotate(51) scale(.87)"/>
+ <use href="#bean" transform="translate(443 476) rotate(20) scale(.8)"/>
+ <use href="#bean" transform="translate(45 99) rotate(53) scale(.78)"/>
+ <use href="#bean" transform="translate(76 64) rotate(-28) scale(.96)"/>
+</svg>

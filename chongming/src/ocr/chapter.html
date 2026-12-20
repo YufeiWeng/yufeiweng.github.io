@@ -1,0 +1,108 @@
+<section id="first" data-label="从照片里复制号码" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>选读</span>OCR 文字识别</b><small>把图片里的字变成可以复制的文字。</small></div>
+  <h1>照片里的取餐号，<br>怎么复制？</h1>
+  <p>朋友发来一张小票，让你帮忙取咖啡。在一些手机上，长按照片就能选中号码。手机怎么知道哪里有字，写的又是什么？</p>
+  <p class="guide">试试 OCR，看看它能不能读对两个连着的 1。</p>
+  <a class="shortcut" href="#try">用自己的图片试试 ↓</a>
+ </div>
+ <figure class="lab">
+  <div class="countertop">
+   <!--table-->
+   <div class="slip">
+    <img id="ticket" src="@@receipt@@" width="470" height="556" alt="重明咖啡小票，取餐号 118，燕麦拿铁 1 杯，下单时间 14:30">
+    <span id="number-frame" hidden></span>
+   </div>
+  </div>
+  <div class="actions" id="reveal-actions"><button class="solid" id="reveal">识别取餐号</button></div>
+  <div class="number-bar" hidden id="answer">
+   <span>识别结果</span><output id="pickup" tabindex="0"></output><button id="copy-number">复制号码</button>
+  </div>
+  <figcaption class="credit" id="hero-note" role="status">自制小票 · <a href="#sources">Tesseract 实测回放</a></figcaption>
+ </figure>
+</section>
+<section id="lines" data-label="找出每一行字" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>文字定位</b><small>找出图片里哪些地方有字。</small></div>
+  <h2>它从哪儿读出了 118？</h2>
+  <p>小票上有店名、号码，还有下单时间。读这张图，先要找到每一行字，再认出这一行写了什么。</p>
+  <p class="guide">点「RES」，看看它对应小票上的哪一行。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="line-pair">
+   <div><span class="mini">小票原图</span><div id="position-map"><img width="470" height="556" alt="小票上各行的位置" src="@@receipt@@"></div></div>
+   <div><span class="mini">识别结果 · 点一行</span><div id="rows"></div></div>
+  </div>
+  <div class="detail">
+   <canvas width="350" height="130" id="cut"></canvas><span aria-hidden="true">→</span><output id="transcript"></output>
+  </div>
+  <figcaption class="caption" role="status" id="line-note"></figcaption>
+ </figure>
+ <p class="take">找对了位置，字也可能读错。再看第 3 行的 118。两个 1 一模一样，机器怎么把它们分开？</p>
+</section>
+<section id="read" data-label="分清一个 1 和两个 1" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>认字</b><small>把一串预测整理成文字。</small></div>
+  <h2>连续读到 1，<br>到底有几个 1？</h2>
+  <p>训练时，可以给模型看一行字的图片，同时告诉它这一行写了什么。读新的一行时，模型可以从左到右逐个位置猜字。第一排的每一格代表一次预测，一个字可能占好几格。</p>
+  <p class="guide">怎么把这些预测变成文字？一种方法叫 CTC，允许模型用「空白」隔开重复的字。点「第 3 格是 1」，把两组 1 之间的空白换成 1。</p>
+ </div>
+ <figure class="lab panel ctc">
+  <div class="apart"><span class="mini">CTC 教学示意</span><button class="bare" id="play">分步播放</button></div>
+  <div id="digit-strip"><div class="scanning"><canvas id="strip" width="300" height="120" aria-label="原图中的 118"></canvas><i hidden></i></div></div>
+  <div class="stages" id="stages">
+   <div><div class="mini">① 从左到右，逐个位置预测</div><div class="tiles" id="raw"></div></div>
+   <div><div class="mini">② 连续相同的标记，只留一个</div><div class="tiles" id="merged"></div></div>
+   <div><div class="mini">③ 去掉空白，读出号码</div><div id="decoded"></div></div>
+  </div>
+  <div class="actions" role="group" aria-label="第三个位置预测什么"><button data-blank="yes">第 3 格是空白</button><button data-blank="no">第 3 格是 1</button></div>
+  <figcaption class="caption" id="ctc-note" role="status"></figcaption>
+  <p class="credit">空白是模型用的标记，纸上不必印有空格。上面的预测是为了演示规则而编的。</p>
+ </figure>
+ <p class="take" id="order-note"></p>
+</section>
+<section id="proof" data-label="换种语言再核对" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>核对</b><small>把识别结果和原图逐行比一比。</small></div>
+  <h2>只选简体中文，会更准吗？</h2>
+  <p>第 2 节里，我们同时用了简体中文和英文两套模型，「取餐号」被读成了 RES。只用简体中文模型，这一行能读对吗？</p>
+  <p class="guide">切换语言，再看看下一行的 118。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions" aria-label="选择实测记录" role="group"><button data-proof="chi_sim+eng">中英混合</button><button data-proof="chi_sim">只用简体中文</button></div>
+  <div class="comparison">
+   <div><span class="mini">小票原图</span><canvas width="320" height="225" id="original" aria-label="取餐号 118"></canvas></div>
+   <div><span class="mini">识别结果</span><div class="result" id="proof-result"><span></span><span></span></div></div>
+  </div>
+  <figcaption class="caption" role="status" id="proof-note"></figcaption>
+  <p class="credit"><a href="#sources">同一张小票 · 两次实测回放</a> · 红色下划线标出误读</p>
+ </figure>
+ <p class="take">同一张小票，换了识别语言，读错的地方也跟着变了。号码、时间、金额，复制前值得对着原图再看一眼。</p>
+</section>
+<section id="try" data-label="用自己的图片试试" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>动手试试</b><small>这次由你的浏览器现场识别。</small></div>
+  <h2>你拍的字，<br>它能读对几行？</h2>
+  <p>选一张菜单或路牌的照片，也可以直接用示例小票。选好语言，点「识别文字」，对着原图把读错的字改过来。</p>
+  <p class="guide">尽量选清晰、横排的印刷字。图片和识别结果都在这台设备上处理，不会上传。</p>
+ </div>
+ <figure class="lab panel tool">
+  <div class="actions"><button id="select-image">选择图片</button><button id="rotate">旋转 90°</button><button id="back" class="bare">恢复小票</button></div>
+  <input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">
+  <div class="preview"><canvas id="input-image" width="470" height="556" aria-label="待识别的小票"></canvas></div>
+  <div class="apart"><span class="mini" id="dimensions"></span><span class="mini">JPG / PNG / WebP</span></div>
+  <div class="actions" role="group" aria-label="识别语言"><button data-lang="chi_sim+eng">中英混合</button><button data-lang="chi_sim">简体中文</button><button data-lang="eng">英文</button></div>
+  <div class="actions"><button class="solid" id="run">识别文字</button></div>
+  <p class="feedback" role="status" id="feedback">当前是示例小票。</p>
+  <label for="output">识别结果 · 可修改</label>
+  <textarea id="output" rows="5" autocomplete="off" spellcheck="false" placeholder="识别出的文字会显示在这里"></textarea>
+  <div class="actions"><button id="copy-text" disabled>复制文字</button><button id="save" disabled>保存为 TXT</button></div>
+  <div id="transfer-note" role="status" class="mini"></div>
+  <p class="mini warning">换图、旋转、恢复小票或重新识别都会清空结果。改好的文字请先复制或保存。</p>
+ </figure>
+</section>
+<!--sources-->
+<p>OCR 是光学字符识别（Optical Character Recognition）的简称。本页用横排印刷字举例。不同系统可以分开做定位和识别，也可以把两步放在一起完成。参见 <a href="https://www.paddleocr.ai/main/version3.x/pipeline_usage/OCR.html" rel="noreferrer">PaddleOCR 通用文字识别</a>、<a href="https://developers.google.com/ml-kit/vision/text-recognition/v2" rel="noreferrer">Google ML Kit 文字识别</a>。</p>
+<p>小票为重明自制。第 1、2、4 节使用 Tesseract 对整张小票（470 × 556 像素）的实测记录。框来自引擎返回的行坐标，显示时略加留白。首屏按已知行号取出第三行，桌面和咖啡杯没有送入模型。第 3 节演示 CTC 的一种简单解码方式，每个位置只取最可能的标记。示意序列并非引擎内部的实际输出。参考 Awni Hannun 的 <a href="https://distill.pub/2017/ctc/" rel="noreferrer">Sequence Modeling With CTC</a>。</p>
+<p>第 5 节在本机运行 <a href="https://github.com/naptha/tesseract.js-core/tree/v7.0.0" rel="noreferrer">tesseract.js-core 7.0.0</a>（Tesseract 5.1.0-288-g2a9c1）和 <a href="https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0" rel="noreferrer">tessdata_fast 4.1.0</a> 的简体中文、英文模型。与实测记录相同，按单个文字块识别（PSM 6），适合排版简单的图片。大图会等比缩至长边不超过 2,000 像素。多栏、手写、倾斜或模糊的字更容易误读。见 <a href="https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html" rel="noreferrer">Tesseract 图像质量指南</a>。</p>
+<details class="licenses"><summary>开源许可与致谢</summary><pre>@@notices@@</pre></details>

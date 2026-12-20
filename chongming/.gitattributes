@@ -7,3 +7,7 @@ features.html linguist-generated=true
 cnn.html linguist-generated=true
 ct-doctor.html linguist-generated=true
 media/ct-doctor.dat binary
+ocr.html linguist-generated=true
+src/ocr/vendor/* linguist-vendored=true
+src/ocr/vendor/*.traineddata binary
+src/ocr/vendor/*.wasm binary
