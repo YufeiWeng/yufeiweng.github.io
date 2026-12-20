@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AI 认出的是猫，还是沙发？ · 训练数据 · 重明</title>
+<meta name="description" content="给同一只猫换个背景，再动手改八张训练图，看一个小模型怎样学会走捷径。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgY2xhc3M9ImxvZ28iIGFyaWEtaGlkZGVuPSJ0cnVlIiBjb2xvcj0iIzk4M2UzMCIgZmlsbD0iY3VycmVudENvbG9yIj4KICA8c3R5bGU+QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtzdmc6cm9vdHtjb2xvcjojZmZhYjk2fX08L3N0eWxlPgogIDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTAgMTBDOS41IDIxIDIxIDI1IDM0IDIyQzQ4IDE4LjggNTcgMjQuMSA2NCAzNUM1NSAzMS4yIDUzIDM4IDQ2IDQzQzMyIDUzIDIyIDQyIDkgNDhRMTUuNCAzOCAyMyAzMUMxMyAzMSA2IDI1LjUgMCAxMFoKICAgIE0xNy45IDQxUTM4IDE4LjcgNTUgMzAuN0M0MCA0Ny41IDMyLjQgNDMgMTcuOSA0MVoiLz4KICA8cGF0aCBkPSJNMCAyNVE3IDMzLjUgMTcgMzNRNiA0MSAwIDI1WiIvPgogIDxjaXJjbGUgY3g9IjMxLjgiIGN5PSIzNy41IiByPSIzLjgiLz4KICA8Y2lyY2xlIGN4PSI0Mi4xIiBjeT0iMzMuMyIgcj0iMy44Ii8+Cjwvc3ZnPgo="><style>:root{color-scheme:light;--bg:#fffefa;--ink:#20211f;--body:#383b3b;--muted:#666967;--border:#e1e0d9;--pale:#f5f4ee;--shade:#ebeae3;--red:#983e30;--redpale:#f5eae4;--serif:'Noto Serif SC','Songti SC','Noto Serif CJK SC','STSong',SimSun,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191a19;--ink:#f6f5ee;--body:#e0ded4;--muted:#b1b3af;--border:#444644;--pale:#262825;--shade:#383a37;--red:#ffab96;--redpale:#3a2a26}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:74px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--body);margin:0;font:16px/1.85 var(--sans);-webkit-font-smoothing:antialiased}
+img,canvas,svg{display:block;max-width:100%;height:auto}
+p,h1,h2,h3,figure,ul{margin:0}
+button,a,input,summary{color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,input,output{font:inherit}
+button,summary{cursor:pointer}
+button{padding:7px 13px;border:1px solid var(--border);border-radius:7px;min-height:44px;font-size:15px;line-height:1.4;background:transparent;transition:background .14s,color .14s}
+button[aria-pressed=true],button.solid{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:disabled{opacity:.46;cursor:default}
+a{color:var(--red);text-underline-offset:4px}
+button:focus-visible,summary:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.bare{color:var(--red);border:0;min-width:44px;padding:0 3px;font-size:14px}
+small,.small,figcaption,footer,.caption{font-size:14px;color:var(--muted);line-height:1.72}
+header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px solid var(--border)}
+.bar,.brand,.apart,.slider,.readout,nav,nav button,.kicker,.actions,.picked,.transport,.blockpair,.byte-bars>div{display:flex;align-items:center}
+.bar{white-space:nowrap;max-width:1168px;padding:0 34px;height:58px;margin:auto;gap:16px}
+.brand{font:bold 23px/1 var(--serif);letter-spacing:.12em;gap:8px;text-decoration:none;color:var(--ink)}
+.logo{width:32px;height:32px;color:var(--red)}
+.series{font-size:14px;color:var(--muted);padding-left:16px;border-left:1px solid var(--border);line-height:1.4;letter-spacing:.06em}
+.location{margin-left:auto;color:var(--muted);font-size:13px}
+nav{position:relative;gap:8px}
+nav button{gap:7px;background:none;color:var(--ink);justify-content:center;font-size:14px;min-height:38px;padding:0 11px;border:0}
+nav button[aria-expanded=true],#contents{background:var(--pale)}
+#theme{width:40px;padding:0}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sun,[data-theme=dark] .moon{display:none}
+[data-theme=dark] .sun{display:block}
+#progress{background:var(--red);height:2px;position:absolute;bottom:-1px;width:100%;transform:scaleX(0);transform-origin:left;pointer-events:none}
+#toc{position:absolute;top:calc(100% + 12px);right:0;z-index:30;background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 46px #191d2819;padding:8px;width:min(276px,calc(100vw - 36px));max-height:calc(100dvh - 82px);overflow-y:auto;counter-reset:listing}
+#toc a,.menu-title{display:flex;align-items:center;padding:9px 14px;font-size:15px;text-decoration:none;color:var(--body);border-radius:6px}
+.menu-title small{font:13px var(--sans)}
+.menu-title{font:600 17px var(--serif);padding:12px 14px}
+#toc a[href^="#"]:before{counter-increment:listing;content:counter(listing,decimal-leading-zero);font:italic 17px Georgia,serif;color:var(--red);margin-right:15px}
+#toc a[aria-current]{background:var(--redpale)}
+main,footer{width:min(1020px,calc(100% - 88px));margin:auto}
+section{padding:clamp(54px,6.4vw,84px) 0;border-bottom:1px solid var(--border)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:clamp(45px,7.3vw,94px);align-items:center}
+.lead h2,h3,h1,.take{color:var(--ink);font-family:var(--serif);text-wrap:balance}
+h1{font-size:clamp(37px,3.75vw,51px);line-height:1.37;margin:18px 0 20px;letter-spacing:.01em}
+h2{line-height:1.5;font-size:clamp(26px,2.55vw,33px);margin:14px 0 17px}
+h3{font-size:24px;line-height:1.55;margin:0 0 14px}
+.lead p{font-size:17px;line-height:1.95;max-width:22em;text-wrap:pretty}
+.lead{container-type:inline-size}
+.kicker{gap:4px 12px;flex-wrap:wrap;letter-spacing:.08em;font-size:14px;color:var(--red)}
+.kicker b{display:flex;align-items:center;gap:10px;font-weight:500;white-space:nowrap}
+.kicker small{font-size:13px;letter-spacing:0;line-height:1.6;text-wrap:pretty}
+@container(max-width:338px){.kicker{flex-direction:column;align-items:flex-start}}
+#ending .kicker span{font:500 14px var(--sans)}
+.kicker span{display:flex;align-items:center;gap:12px;font:italic 21px/1.2 Georgia,serif;letter-spacing:0}
+.kicker span:after{content:'';width:24px;border-top:1px solid}
+#first .kicker span{font:500 14px var(--sans);letter-spacing:.1em}
+.apart{justify-content:space-between;gap:14px}
+.caption{margin:11px auto 0;min-height:24px;text-align:center}
+.actions{gap:8px;margin-top:14px}
+.actions button{flex:1;min-width:0;padding-inline:4px}
+.slider{gap:14px;min-height:46px;margin-top:8px;font-size:15px}
+.slider+.actions,.slider+.caption{margin-top:3px}
+.slider output{font-variant-numeric:tabular-nums;text-align:right;min-width:26px}
+input[type=range]{display:block;margin:0;min-width:0;flex:1;appearance:none;background:transparent;accent-color:var(--red);cursor:pointer;height:44px;width:100%;--active:var(--red);touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:linear-gradient(to right,var(--active) var(--pos),var(--shade) var(--pos))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--active),0 1px 4px #271e1622;background:var(--active);margin-top:-7px}
+input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:var(--shade)}
+input[type=range]::-moz-range-progress{background:var(--active);height:5px}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border:2px solid var(--bg);border-radius:50%;background:var(--active);box-shadow:0 0 0 1px var(--active)}
+.photo{display:grid;place-items:center;aspect-ratio:14/9;position:relative;background:var(--pale);overflow:hidden;border-radius:9px;isolation:isolate}
+.photo>img,.photo>canvas{width:100%;height:auto;display:block}
+.flag{position:absolute;left:14px;top:14px;border-radius:5px;z-index:2;background:#171715bd;color:#fff;font-size:13px;padding:3px 11px;line-height:1.7;font-variant-numeric:tabular-nums;pointer-events:none}
+.opening{padding:clamp(42px,5vw,72px) 0 57px;row-gap:28px}
+.opening .lead:first-child{padding:0 0 23px}
+.opening .accent{font-size:15px;margin-top:18px;color:var(--red)}
+#zoom{cursor:crosshair;touch-action:pan-y}
+#moviebar{position:absolute;bottom:0;left:0;height:3px;width:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.transport{margin-top:6px;min-height:44px;gap:4px}
+#status{margin-right:auto;color:var(--muted);font-size:14px;line-height:1.55}
+#second{align-self:start;scroll-margin-top:50vh}
+.sublead h2{margin:7px 0;font-size:26px}
+.sublead p{font-size:15px}
+.lens-controls{align-self:start;border-top:1px solid var(--border);padding-top:21px;font-size:15px}
+.compact button{font:21px/1.1 Arial;height:44px;width:44px;padding:0}
+.readout{gap:8px;font:14px var(--sans);font-variant-numeric:tabular-nums;color:var(--body)}
+.readout i{width:25px;height:25px;border:1px solid #7774;border-radius:5px;display:block}
+#navigator{display:flex;align-items:center;gap:18px;font-size:14px;margin-top:13px;line-height:1.7;color:var(--muted)}
+#map{width:min(44%,186px);border-radius:6px;touch-action:none;cursor:crosshair}
+#home{padding-left:0}
+.picked{gap:16px;margin-top:23px;font-size:14px}
+.picked canvas,.picked img{width:112px;border-radius:6px}
+.picked .readout{margin-top:5px}
+.lights{display:grid;grid-template-columns:1.18fr 1.4fr .78fr;gap:14px;background:#181a1e;border-radius:9px;overflow:hidden;padding:19px 20px 15px}
+.rays{display:flex;flex-flow:column;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.rays canvas,.rays #mix{width:100%;height:clamp(92px,10vw,134px);border-radius:5px;object-fit:contain}
+#mix{background:#f00;box-shadow:inset 0 0 0 1px #fff3}
+.rays span{white-space:nowrap;color:#e2e2df;font-size:13px;line-height:1.4}
+#channels{margin-top:15px}
+#channels .slider{margin-top:0}
+#channels label{min-width:40px;display:flex;justify-content:space-between;font-weight:500}
+#R{--active:#c64339}#G{--active:#288363}#B{--active:#416dc8}
+#color .caption{color:var(--body)}
+.graycue,.byte-bars{margin-top:26px}
+#ramp{height:16px;background:linear-gradient(90deg,#000,#fff);position:relative;border-radius:3px;box-shadow:inset 0 0 0 1px #81818145;margin-bottom:8px}
+#gmark{position:absolute;top:-4px;height:24px;width:5px;border:1px solid var(--bg);background:var(--red);transform:translateX(-50%)}
+#graynumber{color:var(--red)}
+#gray .slider input::-webkit-slider-runnable-track{background:linear-gradient(to right,#db714c,#bea440,#51a08e,#999,#575959)}
+.resize-steps{margin-top:20px;max-width:370px}
+.resize-steps figcaption{font-size:14px;margin-bottom:12px}
+.resize-flow{display:grid;grid-template-columns:1fr .63fr 1fr .63fr 1fr;text-align:center;align-items:start;--patch:clamp(58px,19cqi,72px);font-size:14px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.resize-flow canvas{width:var(--patch);margin:0 auto 9px;border-radius:4px}
+.resize-flow span{height:var(--patch);display:grid;align-content:center;justify-items:center;gap:5px}
+.resize-flow svg{width:90%;fill:none;stroke:currentColor;stroke-width:1.5}
+.resize-flow .current{color:var(--red);font-weight:600}
+.resize-flow .current canvas{outline:2px solid;outline-offset:3px}
+@container(max-width:326px){.resize-flow{font-size:13px}}
+.resize-demo{display:grid;grid-template-columns:minmax(0,1fr)}
+#res-compare:not([hidden]){display:contents}
+#res-compare .compare-foot{grid-row:3}
+#res-text{min-height:3.44em;text-wrap:pretty}
+#res-compare:not([hidden])~#res-text{margin-top:0}
+#res-stage{background:repeating-linear-gradient(0deg,var(--border) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,var(--border) 0 1px,transparent 1px 24px),var(--pale)}
+.res-picture{position:relative;width:100%;transition:transform .68s cubic-bezier(.35,0,.12,1)}
+#smallcat{width:100%}
+#res-spot{position:absolute;transform:translate(-50%,-50%);width:5.5%;aspect-ratio:1;border:1.5px solid white;border-radius:50%;box-shadow:0 0 0 1px #16161266}
+#res-stage.tiny .res-picture{transform:scale(.25)}
+#res-stage.tiny #size-label{background:var(--ink);color:var(--bg)}
+.opening .sublead .kicker span{font:italic 21px Georgia,serif}
+.compare{--cut:50%;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.compare canvas{width:100%;height:100%;pointer-events:none}
+.compare .left{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.compare .righttag{right:14px;left:auto}
+.compare .divider{pointer-events:none;position:absolute;inset:0 auto 0 var(--cut);border-left:2px solid #fff;transform:translateX(-1px);filter:drop-shadow(0 0 2px #0005)}
+.divider span{display:grid;place-items:center;height:36px;width:36px;border-radius:50%;position:absolute;top:50%;left:-1px;transform:translate(-50%,-50%);background:#fff;color:#242520;box-shadow:0 2px 8px #0003}
+.divider svg{width:21px}
+.compare input[type=range]{margin:0;opacity:0;position:absolute;inset:0;height:100%;width:100%;cursor:ew-resize;z-index:4}
+.compare:focus-within{outline:2px solid var(--red);outline-offset:4px}
+.compare-foot{display:flex;justify-content:space-between;align-items:center;margin:2px 0 0;gap:6px}
+.compare-foot .bare{font-size:14px}
+.compare-foot+.actions{margin-top:0}
+.blockrow{margin-top:46px;padding-top:39px;border-top:1px solid var(--border)}
+.blockrow .lead p{font-size:16px}
+.block-demo{display:grid;gap:14px;width:min(100%,424px);margin:auto}
+.blockpair{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);--side:clamp(64px,20vw,86px);gap:8px}
+.quad,.tile{width:100%;aspect-ratio:1;border:1px solid #92958f80;border-radius:6px;overflow:hidden}
+.quad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:#91918e;gap:1px}
+.quad i{display:grid;place-items:center;font:600 14px/1 var(--sans)}
+.quad .white{color:#171714;background:#fff}.quad .black{background:#000;color:#fff}
+.block-math{text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.block-math div+div{margin-top:3px;font-weight:500}
+.block-math strong,.block-math .adding{color:var(--red)}
+.block-math .adding{outline:3px solid var(--redpale);background:var(--redpale)}
+.quad .adding{box-shadow:inset 0 0 0 3px #e5a82e}
+.tile{display:grid;place-items:center;background:var(--pale);color:var(--muted);font:italic 25px/1 Georgia,serif}
+.merged .tile{color:#070707;font:700 21px/1 var(--sans);transition:background-color .24s ease}
+.blockbutton{display:block;min-width:200px;margin:16px auto 0}
+#blockmessage:empty{display:none}
+#averages{display:flow-root;scroll-margin-top:-52px}
+#take5{font-size:17px;margin-top:21px}
+.whisker-patch{margin:16px 0;border-radius:7px;overflow:hidden}
+#color-mean{position:relative;background:var(--pale);border-radius:10px;padding:20px 23px 9px;font-variant-numeric:tabular-nums;text-align:center}
+#mean-channels,.color-flow,.mean-tools{max-width:398px;margin:0 auto}
+#mean-channels button{background:var(--bg);font-weight:500;font-size:15px}
+#mean-channels button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink);color:var(--ink)}
+#mean-channels i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:#ce5141}
+#mean-channels :nth-child(2) i{background:#388568}
+#mean-channels :nth-child(3) i{background:#4e78c7}
+.color-flow{display:grid;grid-template-columns:46% 23% 31%;align-items:center;margin-block:18px 10px}
+.color-flow figure{display:contents}
+.color-flow figcaption{grid-row:2;font-size:14px;margin-top:7px}
+.color-flow figure:last-child figcaption{grid-column:3}
+#sixteen{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border-radius:5px}
+#sixteen button{min-height:0;aspect-ratio:1;border:0;padding:0;border-radius:1px;font-size:14px;line-height:1}
+#sixteen button[aria-pressed=true],#sixteen button.summing{box-shadow:inset 0 0 0 3px #ffda59}
+#sixteen button:focus-visible{position:relative;z-index:1;outline-offset:0;outline-color:var(--ink)}
+.mean-arrow{font-size:14px;color:var(--muted);margin-top:-1em}
+.mean-arrow svg{width:58%;margin:auto}
+#average{width:100%;aspect-ratio:1;display:grid;place-content:center;gap:4px;line-height:1.25;border-radius:5px;font-size:clamp(24px,4vw,32px);font-weight:600;color:white}
+#avg-label{font-size:13px;font-weight:400}
+#mean-math{font-size:18px;line-height:1.8;color:var(--ink)}
+#mean-math strong{color:var(--red)}
+#sum-name{font-size:14px;color:var(--body);margin-right:.8em}
+.mean-tools{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px;border-top:1px solid var(--border);margin-top:10px;padding-top:2px}
+#pick-compare i{display:inline-block;width:16px;height:16px;vertical-align:-3px;border-radius:3px}
+.mean-tools button{white-space:nowrap}
+.mean-copy{position:absolute;transform-origin:left top;pointer-events:none;z-index:1}
+.calculating #average{background:var(--shade)!important}
+.calculating #average:before{content:'?';font:italic 25px/1 Georgia,serif;color:var(--muted)}
+.calculating #average span,.calculating .divide{display:none}
+.calculating #sixteen button:not(.summing){opacity:.52}
+.take{font-size:20px;font-weight:600;line-height:1.8;color:var(--red);text-align:center;max-width:33em;margin:34px auto 0}
+#jpeg .lead p+p{margin-top:12px}
+#jpeg .lead strong{color:var(--red);font-weight:600}
+.byte-bars{display:grid;gap:7px;max-width:385px;padding-top:14px;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+.byte-bars figcaption{margin-bottom:2px}
+.byte-bars figcaption span:first-child{font-size:15px;font-weight:600;color:var(--ink)}
+.byte-bars>div{gap:10px;font-size:14px;color:var(--muted)}
+.byte-bars>div span{width:6.6em;white-space:nowrap}
+.byte-bars i{height:9px;background:var(--pale);border-radius:2px;flex:1;overflow:hidden}
+.byte-bars b{display:block;height:100%;background:#999c9d;transform-origin:left}
+#ratio{background:var(--red)}
+.byte-bars output{text-align:right;width:5em}
+#jsaving{color:var(--red)}
+#jtip{text-wrap:pretty}
+#jpeg .photo img{transform-origin:0 0;transition:transform .35s ease}
+#jpeg .photo.detail img{transform:matrix(2.56,0,0,2.56,0,0) translate(-4.4642857%,-59.0277778%)}
+#ai .picked{margin-block:19px;line-height:1.8;font-size:14px}
+#ai .picked img{width:clamp(78px,27cqi,112px)}
+#ai .picked small{font-size:13px}
+#ai .picked strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.enlarge-methods{border-top:1px solid var(--border);padding-top:16px}
+.enlarge-methods p+p{margin-top:10px}
+.enlarge-methods strong{margin-right:.65em;color:var(--red);font-weight:600;white-space:nowrap}
+#ai-compare+.actions{margin-top:0}
+#aicaption{color:var(--body);text-wrap:pretty}
+.model-note{display:block;margin-top:4px;text-align:center;font-size:13px}
+#shirts{scroll-margin-top:-13px;grid-template-rows:1fr 1fr auto;row-gap:18px}
+#shirts .lead{align-self:end}
+.shirt-demo{grid-column:2;grid-row:1/3;align-self:center}
+.shirt-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.shirt-pair figure>div{display:grid;place-items:center;aspect-ratio:1;background:var(--pale);border-radius:9px;overflow:hidden}
+.shirt-pair img{grid-area:1/1;width:100%;transition:transform .55s ease,opacity .3s ease;border-radius:inherit}
+.shirt-print{pointer-events:none;opacity:0}
+[data-view=original] .shirt-print{opacity:1}
+[data-view=small] .shirt-pair img{transform:scale(.55)}
+[data-view=small] .shirt-print{transition-delay:0s,.16s}
+[data-view=small] .shirt-pair img:first-child{image-rendering:pixelated}
+.shirt-pair figcaption{text-align:center;margin-top:6px;font-variant-numeric:tabular-nums}
+.shirt-demo .actions{margin-top:10px}
+#shirt-hint{text-wrap:balance;color:var(--body)}
+[data-view=large] #shirt-hint{color:var(--red);font-weight:600}
+.fabric{grid-column:1;align-self:start;max-width:370px}
+.fabric-flow{display:grid;grid-template-columns:1fr .6fr 1fr .6fr 1fr;align-items:start;text-align:center;--piece:clamp(52px,15vw,66px);color:var(--muted);font-size:14px;line-height:1.6}
+.fabric-flow svg{width:88%;margin:calc(var(--piece)/2 - 6px) auto 0;fill:none;stroke:currentColor;stroke-width:1.6}
+.fabric-flow canvas,.fabric-flow i{display:grid;place-items:center;width:var(--piece);height:var(--piece);margin:0 auto 6px;border-radius:5px;box-shadow:0 0 0 1px #807d732e}
+.fabric-flow i{position:relative;background:var(--pale);font:italic 26px Georgia,serif}
+.fabric-flow i canvas,.fabric-flow i span{grid-area:1/1;margin:0}
+.fabric-flow i canvas{box-shadow:none;transition:opacity .35s}
+[data-view=original] #fabric-mean{opacity:0}
+#shirts:not([data-view=original]) .fabric-flow i span{display:none}
+.fabric figcaption{margin-top:10px;text-wrap:pretty;min-height:3.44em}
+#shirts .model-note{grid-column:1/-1;margin:0}
+.chats{margin-top:22px;display:grid;gap:13px}
+.chats button{text-align:left;position:relative;margin-left:10px;border:1px solid transparent;background:var(--pale);padding:11px 14px;line-height:1.68;width:fit-content;color:var(--body)}
+.chats button:before{content:'';position:absolute;width:12px;height:12px;left:-6px;top:16px;transform:rotate(45deg);background:inherit}
+.chats [aria-pressed=true]{background:var(--redpale);color:var(--red);font-weight:600}
+#send .caption{min-height:48px}
+.end{border-bottom:0;padding-bottom:42px}
+.end h2{font-size:clamp(22px,2vw,26px)}
+.end figure{max-width:385px;justify-self:center}
+.end .photo{border-radius:4px}
+footer{padding:8px 0 38px;border-top:1px solid var(--border)}
+summary{padding:13px 0;width:fit-content;color:var(--ink)}
+footer p{margin:10px 0;max-width:68em}
+@media(hover:hover){button:hover:not(:disabled,[aria-pressed=true],.bare){border-color:var(--muted)}nav button:hover,#toc a:hover{background:var(--pale)}.bare:hover{text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:980px){
+ main,footer{width:calc(100% - 54px)}.spread{grid-template-columns:minmax(0,1fr) minmax(0,1.34fr);column-gap:40px}
+ .lead p{font-size:16px}h1{font-size:clamp(33px,4vw,41px)}
+ .bar{padding-inline:27px}.lights{padding:14px;gap:10px}
+ .slider{gap:9px}.actions button{font-size:14px}.kicker{font-size:13px}
+ .graycue,.byte-bars{margin-top:19px}.graycue .apart{font-size:13px;gap:6px}
+}
+@media(max-width:780px){
+ .bar{height:52px;padding:0 18px;gap:10px}
+ .brand{font-size:20px;gap:6px}.logo{width:28px;height:28px}.series{padding-left:10px;font-size:12px}.location{font-size:12px}
+ nav{gap:4px}nav button{font-size:13px;padding:0 9px;gap:5px;min-height:37px}
+ main,footer{width:min(526px,calc(100% - 38px))}
+ .spread{grid-template-columns:minmax(0,1fr);gap:19px}
+ .lead p,.opening .accent{max-width:none}
+ section{padding:36px 0}
+ .opening{padding:29px 0 34px;gap:14px}
+ .opening .lead:first-child{padding:0}
+ .opening .accent{display:none}
+ .lead p{line-height:1.8;text-wrap:pretty}.lead .accent{line-height:1.6}
+ .kicker,#first .kicker span{font-size:13px}.kicker span{font-size:19px}
+ h1{font-size:clamp(30px,8.6vw,37px);margin:10px 0 11px}
+ h2{font-size:26px;margin:8px 0 11px}
+ h2 br{display:none}
+ h3{font-size:21px;margin-bottom:7px}
+ .sublead h2{margin:6px 0;font-size:21px}
+ .sublead p{font-size:14px}
+ .kicker b{gap:8px}
+ .kicker span{gap:9px}
+ .kicker span:after{width:19px}
+ .lens-controls{border-top:0;padding:0}
+ .transport{margin-top:3px}
+ #status{font-size:13px}
+ .transport button{font-size:13px}
+ .readout{font-size:13px}
+ .readout i{width:22px;height:22px}
+ .slider{margin-top:5px}
+ #navigator{font-size:13px;gap:13px}
+ .picked{margin-top:14px;gap:12px}
+ .picked canvas,.picked img{width:86px}
+ small,figcaption,.caption{font-size:13px}
+ .actions{gap:6px;margin-top:12px}
+ .graycue,.byte-bars{margin-top:15px;max-width:none}
+ #jpeg .lead p+p{margin-top:7px}
+ .byte-bars{gap:4px;padding-top:10px}
+ .byte-bars>div{font-size:13px}
+ .resize-steps{margin:14px auto 0}
+ .resize-steps figcaption{text-align:center;font-size:13px}
+ #ai .picked{margin-block:12px}
+ .enlarge-methods{padding-top:11px}
+ .enlarge-methods p+p{margin-top:6px}
+ .model-note{font-size:12px}
+ .blockrow{margin-top:26px;padding-top:25px}
+ .flag{left:9px;top:9px;font-size:12px;padding:3px 8px}
+ .compare .righttag{right:9px}
+ .lights{padding:12px;gap:9px}
+ .rays canvas,.rays #mix{height:clamp(70px,23vw,110px)}.rays span{font-size:12px}
+ .rays{gap:6px}
+ .caption{min-height:0}
+ .take{font-size:17px;text-align:left;margin-top:22px}
+ #shirts{scroll-margin-top:-7px;grid-template-rows:auto;row-gap:14px}
+ .shirt-demo{grid-column:auto;grid-row:auto}
+ .shirt-pair{gap:10px}
+ #shirt-hint{min-height:1.72em;margin-top:7px}
+ .fabric{justify-self:center;width:100%;max-width:340px}
+ .fabric-flow{font-size:13px}
+ .fabric figcaption{text-align:center;text-wrap:balance;margin-top:6px}
+ .chats{margin-top:15px;gap:9px}.chats button{font-size:14px;padding:9px 12px}
+ #send .caption{min-height:42px}
+ .end h2{font-size:23px}.end{padding:28px 0 21px;gap:12px}
+ footer{padding:4px 0 28px;font-size:13px}
+}
+@media(max-width:450px){.location{display:none}.series{margin-right:auto}.bar{gap:9px}}
+@media(max-width:375px){
+ main,footer{width:calc(100% - 28px)}
+ .bar{padding:0 14px}.location{display:none}.series{margin-right:auto}
+ button,.actions button{font-size:13px}
+ .lead p{font-size:15px}.sublead p{font-size:14px}
+ .slider{gap:7px}
+ .lights{gap:7px;padding:10px}
+ .rays span{font-size:11px}
+ .transport{gap:0}.transport button{padding:0}
+ .rays canvas,.rays #mix{height:72px}
+ #status{font-size:12px}
+ .compare-foot small,.compare-foot .bare{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(max-width:980px){
+ .blockpair{--side:75px}
+ .block-math{font-size:14px}
+ #sixteen button{font-size:13px}
+ #color-mean{padding:16px 16px 7px}
+}
+@media(max-width:780px){
+ #averages{scroll-margin-top:-28px}
+ #averages h3{font-size:20px}
+ #take5{font-size:16px}
+ .whisker-patch{margin:12px 0}
+ .blockrow .lead p{font-size:15px}
+ .blockpair{--side:clamp(62px,20vw,82px);gap:5px}
+ .block-math{font-size:clamp(13px,3.9vw,16px)}
+ .quad i{font-size:13px}
+ .merged .tile{font-size:19px}
+ .color-flow{margin-block:15px 8px}
+ .color-flow figcaption,.mean-tools,.mean-tools .bare,.mean-arrow{font-size:13px}
+ #mean-channels button{font-size:14px}
+ #mean-math{font-size:16px}
+}
+@media(max-width:375px){
+ .blockpair{gap:3px}
+ #color-mean{padding:13px 11px 5px}
+ #sixteen button{font-size:12px}
+ #mean-channels button{font-size:13px}
+ #avg-label{font-size:12px}
+ .color-flow figcaption,.mean-tools,.mean-tools .bare,.mean-arrow{font-size:12px}
+ .mean-tools{gap:7px}
+ #sum-name{font-size:13px;margin-right:6px}
+ .calculating #mean-math{font-size:14px;line-height:2.05}
+}
+
+#toc .chapter-link{color:var(--red);border-top:1px solid var(--border);border-radius:0;margin-top:5px;font-size:14px}
+.read-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;font-size:15px;font-weight:500}
+.read-more span{font:22px Georgia,serif}
+.read-more:hover{text-decoration:underline;text-underline-offset:5px}
+/* Chapter six and the stand-alone chest CT lesson. */
+.lesson{--jade:#176b5f;--sea:#d9ebe6;font-variant-numeric:tabular-nums}
+[data-theme=dark] .lesson{--jade:#99e4cf;--sea:#23413d}
+.lesson .spread{row-gap:17px}
+.lesson .opening{padding:clamp(30px,4.1vw,56px) 0}
+.lesson .opening .lead{padding:0}
+.lesson .guide{color:var(--muted);font-size:15px;margin-top:14px}
+.lesson .opening .guide{color:var(--red)}
+.lesson h1{font-size:clamp(34px,3.4vw,45px);letter-spacing:0}
+.lesson .lab{min-width:0}
+.lesson .lab canvas{width:100%;border-radius:9px;user-select:none;-webkit-touch-callout:none}
+.lesson .caption{font-size:14px;text-wrap:balance;min-height:1.72em}
+.lesson .credit{font-size:13px;color:var(--muted);text-align:center;line-height:1.7;margin-top:7px;text-wrap:pretty}
+.lesson .credit a{color:inherit}
+.lesson .slider output{color:var(--red);font-weight:600;min-width:3.5em;white-space:nowrap}
+.lesson .take,.deeper{grid-column:1/-1}
+.lesson .take{font-size:18px;margin-top:6px}
+.deeper{width:min(100%,660px);margin:0 auto;font-size:15px}
+.deeper summary{text-align:center;color:var(--red);padding:10px 0;min-height:44px}
+.deeper p{margin:6px 0;text-wrap:pretty}
+.lesson .panel{background:var(--pale);border-radius:12px;padding:22px}
+.lesson .equation{color:var(--ink);text-align:center;font-size:19px;font-weight:500;line-height:1.6;margin-top:14px}
+.lesson .actions{flex-wrap:wrap}
+.lesson .tally,.pair-tally{display:flex;align-items:center;justify-content:space-around;font-size:15px;background:var(--pale);padding:9px 2px;border-radius:7px;margin-top:12px}
+.lesson .tally b,.pair-tally b,.pick-ct b{font-weight:600;color:var(--ink);margin-left:3px}
+.lesson .tally span:first-child b,.pair-tally span:first-child b,.pick-ct b:first-child{color:var(--jade)}
+.lesson .tally span:nth-child(2) b{color:var(--red)}
+.lesson .bridge{text-align:center;margin:0 auto;padding:45px 0 36px;max-width:38em}
+.lesson .bridge h3{margin:8px 0 9px;font-size:26px}
+.lesson .bridge small{letter-spacing:.1em;color:var(--red)}
+.lesson .bridge p{word-break:normal;text-wrap:balance}
+.lesson .bridge a{margin-top:6px}
+.lesson .chapter-end{display:flex;justify-content:space-between;gap:4px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
+.lesson footer p{overflow-wrap:anywhere}
+.lesson footer summary{padding:12px 0;color:var(--red)}
+.lesson #sources{scroll-margin-top:10px}
+#draw-box{touch-action:none;cursor:move}
+.read-box{margin-top:10px;font-size:14px;gap:6px}
+#squares{cursor:ew-resize;touch-action:pan-y}
+.pair-tally{background:var(--bg);margin-top:3px}
+#score-formula{font-size:17px}
+.ct .lab{max-width:540px;width:100%;justify-self:center}
+.ct-field,.alert-field{position:relative;isolation:isolate}
+#scan{cursor:crosshair;touch-action:pan-y}
+.ct-field #scan:focus-visible{outline-offset:4px}
+.ct-field .view-label,.alert-field .view-label{position:absolute;left:11px;top:11px;color:#fffef8;background:#172a30e6;padding:4px 10px;border-radius:5px;font-size:13px;font-weight:500;pointer-events:none}
+.ct-field .view-label.opposite{left:auto;right:11px}
+#ct-point,#nodule-mark,.roi{position:absolute;pointer-events:none;border:2px solid #ffdb62;box-shadow:0 0 0 1px #171b17,inset 0 0 0 1px #171b17}
+#ct-point,#nodule-mark{border-radius:50%;transform:translate(-50%,-50%);width:6%;aspect-ratio:1}
+#ct-point:before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;aspect-ratio:1;border-radius:50%;background:#ffdc63;box-shadow:0 0 0 1px #171b17}
+.pick-ct{margin-top:12px;gap:4px;border-radius:7px;padding:10px 15px;background:var(--pale);font-size:15px}
+.pick-ct span{display:inline-flex;align-items:center;gap:4px}
+#tone{display:inline-block;width:20px;aspect-ratio:1;border:1px solid #85858588;border-radius:4px;margin-left:4px}
+.pick-guide{font-size:13px;margin:0 1px}
+.pick-guide small{font-size:inherit}
+.pick-guide+.credit{margin:0}
+.ct .switch{margin:0 0 14px}
+#chips{display:flex;gap:10px;justify-content:space-between;text-align:center;background:var(--pale);border-radius:10px;padding:17px 18px}
+#chips div{flex:1;min-width:0}
+#chips i{display:block;width:100%;height:clamp(65px,8vw,110px);border-radius:6px;border:1px solid #82828255;margin-bottom:8px}
+#chips span,#chips b{display:block}
+#chips span{font-size:14px;color:var(--muted)}
+#chips b{font-size:16px;font-weight:500}
+#window-real canvas{max-width:405px;margin:auto}
+.window-band{margin:22px 0 9px}
+#scale-band{height:18px;border-radius:5px;background:linear-gradient(90deg,#000 var(--lo),#fff var(--hi));position:relative;border:1px solid #9999}
+#scale-band:before,#scale-band:after,#scale-band i{content:'';position:absolute;top:-5px;bottom:-5px;left:var(--lo);width:2px;background:var(--jade)}
+#scale-band:after{left:var(--hi)}
+#scale-band i{left:var(--level);background:var(--red);width:4px}
+.limits{font-size:13px;color:var(--muted);gap:4px}
+.ct #window .slider{margin-top:4px}
+.ct #window .slider output{min-width:5.2em}
+.cine,.cine-leg{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;text-align:center;gap:10px}
+.cine-leg{font-size:14px;color:var(--muted);margin-top:7px}
+.roi{left:24%;top:23.4375%;width:24%;height:30%}
+#nodule-mark{width:33%;top:51.04%;left:50.27%}
+.ct #slice-number{min-width:5.4em}
+.ct .transport-ct{margin-top:3px}
+.ct #truth,.ct #to-center{flex:1.3}
+.ct #plane-play{color:var(--bg);background:var(--ink)}
+@media(max-width:980px){
+ .lesson h1{font-size:clamp(30px,3.6vw,35px)}
+ .lesson .bridge h3{font-size:24px}
+ .lesson .slider,.lesson .credit,.lesson .read-box,.lesson .caption,.lesson .pick-ct{font-size:14px}
+ .lesson .credit{font-size:12px}
+}
+@media(max-width:780px){
+ .lesson .spread{row-gap:16px}
+ .lesson .opening{padding:26px 0 32px}
+ .lesson h1{font-size:clamp(31px,8.7vw,38px);margin:12px 0}
+ .lesson .opening h1 br{display:none}
+ .lesson .guide{margin-top:7px}
+ .lesson .lab{max-width:530px;justify-self:center;width:100%}
+ .lesson .panel{padding:14px}
+ .lesson .take{font-size:16px;margin:0;text-align:left;max-width:none}
+ .lesson .credit{margin-top:5px}
+ .lesson .caption{margin-top:8px;text-wrap:pretty}
+ .lesson .deeper{font-size:14px}
+ .lesson .deeper summary{text-align:left}
+ .lesson .bridge{padding:26px 0 20px;text-align:left}
+ .lesson .bridge h3{font-size:22px}
+ .lesson .bridge p{font-size:15px;text-wrap:pretty}
+ .lesson .chapter-end a{font-size:14px}
+ .lesson .tally,.pair-tally,.lesson .slider,.lesson .slider output,.lesson .read-box,.lesson .pick-ct{font-size:13px}
+ .ct-field .view-label,.alert-field .view-label{font-size:12px;top:8px;left:8px;padding:3px 8px}
+ .pick-ct{padding:9px 10px}
+ #chips{gap:6px;padding:12px 9px}
+ #chips b{font-size:14px}
+ #chips span,.cine-leg{font-size:13px}
+ .cine,.cine-leg{gap:7px}
+}
+@media(max-width:460px){
+ .lesson .opening h1 br{display:initial}
+ .lesson .location{display:none}
+ .lesson .series{margin-right:auto}
+}
+@media(max-width:375px){
+ .lesson .read-box,.limits,.pick-guide,.pick-guide .bare,.lesson .chapter-end a{font-size:12px}
+ .lesson .pick-ct{font-size:12px;padding-inline:7px}
+ .lesson .equation{font-size:16px}
+ .lesson .tally,.pair-tally{font-size:12px}
+}
+
+.kitten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(12px,3vw,24px);padding:12px;align-items:center;margin-top:12px;background:var(--pale);border-radius:10px;font-size:15px}
+.kitten b{color:var(--ink);font-size:17px}
+.kitten p{font-size:14px;color:var(--muted)}
+.score-meter{position:relative;height:9px;margin:12px 0;background:var(--shade);border-radius:3px}
+.score-meter i{display:block;width:var(--percent);height:100%;border-radius:3px;background:var(--jade)}
+.score-meter.low i{background:var(--red)}
+.score-meter:after{content:'';position:absolute;left:60%;background:var(--ink);width:2px;top:-5px;bottom:-5px;outline:1px solid var(--pale)}
+@media(max-width:780px){
+ .kitten{padding:9px;font-size:13px}
+ .kitten b{font-size:14px}
+ .kitten p{font-size:12px}
+ .score-meter{margin:8px 0}
+}
+.reading .spread{grid-template-columns:minmax(0,1fr) minmax(0,1.38fr);column-gap:clamp(30px,5vw,72px)}
+.reading .lead h1{font-size:clamp(32px,3.45vw,45px)}
+.reading .lab .caption{color:var(--body);min-height:3.44em}
+.reading .panel .caption{margin-bottom:0}
+.reading .actions+.actions{margin-top:8px}
+.reading .actions:first-child{margin:0 0 14px}
+.reading .lead .guide{font-size:15px}
+.reading .lab .guide{margin:0 0 12px}
+.reading .take{text-wrap:pretty}
+.reading .lab img{border-radius:9px;width:100%}
+.reading .lab .caption strong,.reading .lab output{color:var(--red)}
+.reading .lab .caption,.reading .lab .credit,.reading .readout{text-wrap:pretty}
+.reading .lab .readout{display:block;font:600 clamp(19px,1.7vw,24px)/1.65 var(--serif);color:var(--ink)}
+.reading .well{background:var(--pale);padding:16px 20px;border-radius:10px}
+.reading .mini{font-size:13px;color:var(--muted);display:block;line-height:1.7}
+.reading .reply{padding:13px 18px;background:var(--pale);border-radius:8px;line-height:1.75;font-size:15px;margin-top:12px;white-space:pre-line}
+.reading .reply .mini{color:var(--jade);font-weight:600;margin-bottom:3px}
+.reading .panel .reply{background:var(--bg)}
+.reading .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.reading .tagged{position:relative}
+.reading .tagged .badge{position:absolute;bottom:10px;left:10px;color:#fffdf6;background:#172322da;border-radius:6px;padding:4px 10px;font-size:13px}
+.reading .tokens{display:flex;gap:5px;flex-wrap:wrap;align-items:center;line-height:1.5}
+.reading .token{display:inline-grid;place-items:center;min-width:32px;padding:7px 9px;background:var(--sea);color:var(--jade);font-size:16px;border-radius:6px;border:1px solid transparent}
+.reading .token.active{background:var(--redpale);border-color:var(--red);color:var(--red)}
+.reading .token small{font-size:11px;color:inherit}
+.reading .meter{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.6em;align-items:center;gap:10px;min-height:35px;font-size:14px}
+.reading .meter b{text-align:right;font-weight:500}
+.reading .track{border-radius:4px;height:11px;background:var(--shade)}
+.reading .track i{display:block;border-radius:4px;height:100%;background:var(--jade)}
+.reading .meter.hot{color:var(--red);font-weight:600}
+.reading .hot i{background:var(--red)}
+.reading button:focus-visible,.reading input:focus-visible{outline-offset:1px}
+.reading .quiz{text-align:left}
+.reading .quiz button{display:block;text-align:left;width:100%;margin:7px 0;line-height:1.55}
+.reading .quiz button[aria-pressed=true]{color:var(--jade);background:var(--sea);border-color:var(--jade)}
+.reading footer a{overflow-wrap:anywhere}
+.reading .chapter-end a{min-width:0}
+.reading .chapter-end a:last-child{text-align:right}
+@media(prefers-reduced-motion:no-preference){
+ .reading .track i{transition:width .28s ease-out}
+}
+@media(max-width:780px){
+ .reading .spread{grid-template-columns:minmax(0,1fr)}
+ .reading .lead h1{font-size:clamp(29px,8.6vw,38px)}
+ .reading .lead h1 br{display:initial}
+ .reading .well,.reading .reply{padding:12px 14px}
+ .reading .reply{font-size:14px}
+ .reading .lab .caption{font-size:14px}
+ .reading .pair{gap:8px}
+ .reading .actions button{padding-inline:3px}
+ .reading .token{padding:6px;font-size:15px}
+ .reading .meter{font-size:13px;gap:7px}
+}
+@media(max-width:375px){
+ .reading .panel{padding:12px}
+ .reading .actions{gap:5px}
+ .reading .meter{font-size:12px}
+ .reading .lead .guide{font-size:14px}
+}
+.training-data .double{grid-column:1/-1;margin:20px 0 0}
+.training-data .double h3{margin-top:0;line-height:1.5}
+.training-data .paper{background:var(--pale);padding:clamp(13px,2vw,22px);border-radius:13px}
+.training-data .lab canvas{aspect-ratio:3/2}
+.training-data .stage{border-radius:12px;position:relative;overflow:hidden}
+.training-data .stage canvas{display:block}
+.training-data .verdict{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;font-size:15px}
+.training-data .verdict strong{color:var(--ink);font:600 24px/1.5 var(--serif)}
+.training-data #match{color:var(--jade);background:var(--sea);border-radius:5px;padding:2px 8px;font-size:13px}
+.training-data #match.miss{color:var(--red);background:var(--redpale)}
+.training-data .caption{margin:7px auto 0;min-height:0}
+.training-data .group-title{display:flex;justify-content:space-between;align-items:baseline;gap:5px;font-size:15px;color:var(--ink)}
+.training-data .group-title span{font-size:14px;color:var(--muted)}
+.training-data .group-title{margin:12px 0 6px}
+.training-data .group-title:first-child{margin-top:0}
+.training-data .tiles,.training-data .averages,.training-data .marks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1vw,11px)}
+.training-data .tiles canvas{border-radius:6px}
+.training-data .tiles figcaption,.training-data .means figcaption,.training-data .averages figcaption{text-align:center;margin-top:4px}
+.training-data .means strong{margin-left:8px;color:var(--ink);font-weight:550;white-space:nowrap}
+.training-data .correct{color:var(--jade)}
+.training-data .wrong{color:var(--red);font-weight:600}
+.training-data .swap{padding:0;overflow:hidden;line-height:1.35;font-size:13px;background:var(--bg);color:var(--ink)}
+.training-data .swap[aria-pressed=true]{color:var(--red);border-color:var(--red);background:var(--redpale)}
+.training-data .swap span{display:block;padding:7px 0;white-space:nowrap}
+.training-data .swap canvas{border-radius:0}
+.training-data .averages,.training-data .marks{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 0}
+.training-data .averages figure{display:flex;align-items:center;gap:8px}
+.training-data .averages canvas{width:40%;border-radius:5px}
+.training-data .marks div{text-align:center;padding:8px;background:var(--bg);font-size:14px;border-radius:7px}
+.training-data .marks b{display:block;font-size:16px;color:var(--ink);font-weight:600}
+.training-data #answers{font-size:14px;margin-top:7px}
+.training-data #answers summary{text-align:center;line-height:44px;color:var(--red)}
+.training-data .probe{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.training-data .probe canvas{width:38%;border-radius:8px}
+.training-data .probe .actions{flex:1;display:grid;grid-template-columns:1fr;margin:0}
+.training-data .verdict-row{text-align:center;padding:7px 0;color:var(--muted);font-size:14px;border-bottom:1px solid var(--border)}
+.training-data .verdict-row b{font-size:16px;font-weight:550}
+.training-data .sets{grid-column:1/-1;margin:0 auto;max-width:36em}
+.training-data .sets summary{margin:auto}
+.training-data #last-result{margin:8px 0}
+.training-data .pair {align-items:start}
+.training-data #cover{background:var(--bg)}
+.training-data #cover[aria-pressed=true]{color:var(--ink)}
+@media (max-width:505px),(min-width:781px) and (max-width:970px){
+ .training-data .means strong{display:block;margin:0}
+ .training-data .averages figure{display:block}
+ .training-data .averages canvas{width:100%}
+ .training-data .group-title,.training-data .verdict-row{font-size:14px}
+}
+@media(max-width:370px){
+ .training-data .swap{font-size:12px}
+ .training-data .tiles{gap:4px}
+ .training-data .paper{padding:11px}
+ .training-data .tiles figcaption{font-size:12px}
+ .training-data .marks b{font-size:15px}
+ .training-data .marks div{font-size:13px}
+}
+</style>
+</head>
+<body class="lesson reading training-data">
+<header>
+ <div class="bar">
+  <a class="brand" href="#first" title="回到开头"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true" color="#983e30" fill="currentColor">
+  <style>@media (prefers-color-scheme:dark){svg:root{color:#ffab96}}</style>
+  <path fill-rule="evenodd" d="M0 10C9.5 21 21 25 34 22C48 18.8 57 24.1 64 35C55 31.2 53 38 46 43C32 53 22 42 9 48Q15.4 38 23 31C13 31 6 25.5 0 10Z
+    M17.9 41Q38 18.7 55 30.7C40 47.5 32.4 43 17.9 41Z"/>
+  <path d="M0 25Q7 33.5 17 33Q6 41 0 25Z"/>
+  <circle cx="31.8" cy="37.5" r="3.8"/>
+  <circle cx="42.1" cy="33.3" r="3.8"/>
+</svg>
+重明</a>
+  <span class="series">视觉实验</span>
+  <span class="location" id="location">训练数据</span>
+  <nav>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
+   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <div id="toc" hidden>
+    <div class="menu-title apart">第十六章　训练数据<small id="menu-count"></small></div>
+    <a href="#first">给猫换个背景</a>
+    <a href="#learn">翻看八张训练图</a>
+    <a href="#exam">换一套考题</a>
+    <a href="#lab">亲手换训练数据</a>
+    <a href="#new">再去窗台试试</a>
+    <a class="chapter-link" href="grounding.html">第十五章　视觉定位 →</a>
+    <a class="chapter-link" href="multimodal.html">第十四章　VLM 工作原理 →</a>
+    <a class="chapter-link" href="clip.html">第十三章　图文对齐与 CLIP →</a>
+    <a class="chapter-link" href="instruction.html">第十二章　指令微调 →</a>
+    <a class="chapter-link" href="pretraining.html">第十一章　预训练 →</a>
+    <a class="chapter-link" href="attention.html">第十章　Transformer 与注意力 →</a>
+    <a class="chapter-link" href="embedding.html">第九章　词嵌入 →</a>
+    <a class="chapter-link" href="language.html">第八章　语言模型 →</a>
+    <a class="chapter-link" href="segmentation.html">第七章　图像分割 →</a>
+    <a class="chapter-link" href="detection.html">第六章　目标检测 →</a>
+    <a class="chapter-link" href="cnn.html">第五章　卷积神经网络 →</a>
+    <a class="chapter-link" href="features.html">第四章　特征 →</a>
+    <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积 →</a>
+    <a class="chapter-link" href="edges.html">第二章　边缘 →</a>
+    <a class="chapter-link" href="index.html">第一章　像素 →</a>
+    <a class="chapter-link" href="vlm.html">选读　看图问答 →</a>
+    <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
+   </div>
+  </nav>
+ </div>
+ <div id="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <noscript>请在支持 JavaScript 的浏览器中打开，体验这一章的实验。</noscript>
+ <section id="first" data-label="给猫换个背景" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十六章</span>训练数据</b><small>模型用来学习的例子。</small></div>
+  <h1>AI 认出的是猫，<br>还是沙发？</h1>
+  <p>给一个小模型看这张图，只许它在「猫」和「兔子」里选一个。沙发上的橘猫，它认对了。</p>
+  <p class="guide">把沙发换成草地。橘猫一根胡须都没变，模型还认得它吗？</p>
+ </div>
+ <figure class="lab">
+  <div class="stage"><canvas id="hero" width="720" height="480" role="img"></canvas></div>
+  <div class="actions" role="group" aria-label="只换背景"><button data-scene="0">在沙发上</button><button data-scene="1">换到草地</button></div>
+  <div class="verdict" aria-live="polite">模型选了<strong id="reply"></strong><span id="match"></span></div>
+  <figcaption class="caption" id="hero-note"></figcaption>
+  <p class="credit">原创教学插画 · <a href="#sources">浏览器现场训练和判断</a></p>
+ </figure>
+</section>
+<section id="learn" data-label="翻看八张训练图" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>标签</b><small>训练时告诉模型的答案。</small></div>
+  <h2>每张都标对了，<br>哪儿出了问题？</h2>
+  <p>这是它学过的全部 8 张图。上排标「猫」，下排标「兔子」，每排各 4 张。</p>
+  <p class="guide">先藏起动物。只看背景，用什么办法能把这 8 张图全猜对？</p>
+ </div>
+ <figure class="lab paper">
+  <div class="group-title">标签 · 猫<span>4 张</span></div>
+  <div class="tiles" id="cat-train"></div>
+  <div class="group-title">标签 · 兔子<span>4 张</span></div>
+  <div class="tiles" id="rabbit-train"></div>
+  <div class="actions"><button id="cover">藏起动物</button></div>
+  <figcaption class="caption" id="cover-note" role="status"></figcaption>
+ </figure>
+ <div class="spread double">
+  <div class="lead">
+   <h3>它从这八张图里学到了什么？</h3>
+   <p>训练时，模型看到的是完整的图片。把四张猫图叠在一起，每个位置的颜色取平均。兔子图也这样做，就有了两张平均图。</p>
+   <p class="guide">新图的颜色更接近哪张平均图，模型就选哪一类。给橘猫换个背景，看看新图跟哪张平均图的差值更小。</p>
+  </div>
+  <figure class="lab">
+   <div class="probe"><canvas id="query" width="360" height="240" role="img"></canvas>
+    <div class="actions"><button data-probe="0">沙发上的猫</button><button data-probe="1">草地上的猫</button></div>
+   </div>
+   <div class="pair means" id="original-means"></div>
+   <figcaption class="caption" role="status" id="why"></figcaption>
+   <p class="credit">差值越小，两张图的像素颜色越接近。<a href="#sources">怎么算的？</a></p>
+  </figure>
+ </div>
+ <p class="take">猫图里缺了草地，兔子图里缺了沙发。这种数据偏差给了模型走捷径的机会。</p>
+</section>
+<section id="exam" data-label="换一套考题" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>测试集</b><small>留出来检查模型表现的图片，不参与训练。</small></div>
+  <h2>四张全对，<br>就能放心了吗？</h2>
+  <p>用两只猫、两只兔子考它。它们都没出现在训练图里，第一只就是开头的橘猫。先让猫坐在沙发上，兔子坐在草地上。</p>
+  <p class="guide">再让这四只动物互换背景。模型还是原来那个，这回能答对几张？</p>
+ </div>
+ <figure class="lab paper">
+  <div class="group-title">原搭配<span id="old-score"></span></div>
+  <div class="tiles" id="old-test"></div>
+  <div id="second-row" hidden>
+   <div class="group-title">互换背景<span id="swap-score"></span></div>
+   <div class="tiles" id="swap-test"></div>
+  </div>
+  <div class="actions"><button id="exchange" class="solid">互换背景，再考一次</button></div>
+  <figcaption class="caption" role="status" id="exam-note"></figcaption>
+ </figure>
+ <p class="take">留了新图，还要看考题怎么出。要是考试也能靠背景猜对，满分就掩盖了问题。</p>
+</section>
+<section id="lab" data-label="亲手换训练数据" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>重新训练</b><small>换一批例子，用同样的方法重新计算平均图。</small></div>
+  <h2>一张也不加，<br>能教得更好吗？</h2>
+  <p>回到第 02 节的训练图。还是那 4 只猫、4 只兔子，标签和考题都不变。点任意一列，让这一对猫和兔子互换背景。</p>
+  <p class="guide">先试「全部对调」，再试「各换一半」。哪种搭配能让两组题都答对？</p>
+ </div>
+ <figure class="lab paper">
+  <div class="group-title">训练图 · 上猫下兔<span id="swaps"></span></div>
+  <div class="tiles" id="training"></div>
+  <div class="actions presets" role="group" aria-label="更换训练图的背景"><button data-mix="0">原样</button><button data-mix="3">各换一半</button><button data-mix="15">全部对调</button></div>
+  <div class="averages" id="new-means"></div>
+  <div class="marks"><div>原搭配考题<b id="right-a"></b></div><div>互换背景考题<b id="right-b"></b></div></div>
+  <figcaption id="result" class="caption" role="status"></figcaption>
+  <p class="credit">每次换图都会重新训练，只更新第 04、05 节的结果。</p>
+  <details id="answers"><summary>逐张看模型怎么选</summary>
+   <div class="group-title">原搭配</div><div class="tiles" id="current-a"></div>
+   <div class="group-title">互换背景</div><div class="tiles" id="current-b"></div>
+  </details>
+ </figure>
+ <p class="take">训练图数量相同，搭配却能改变结果。检查数据时，除了数有多少只猫，还要看猫都出现在哪里。</p>
+</section>
+<section id="new" data-label="再去窗台试试" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>泛化</b><small>学到的规律在新例子上还能不能用。</small></div>
+  <h2>换成没见过的窗台呢？</h2>
+  <p>第 04 节里，不管怎么换训练图，考的都是那 8 道题。换一套没用过的题，模型还能答好吗？</p>
+  <p class="guide">训练图里没出现过这只猫、这只兔子，也没出现过窗台。猜猜最初的模型和第 04 节练出的模型会怎么选。</p>
+ </div>
+ <figure class="lab">
+  <div class="pair" id="windows"></div>
+  <div class="actions"><button class="solid" id="reveal">看两个模型怎么选</button></div>
+  <div id="last-result" hidden>
+   <div class="verdict-row">最初的模型<div class="pair" id="before"></div></div>
+   <div class="verdict-row"><span id="current-label"></span><div class="pair" id="after"></div></div>
+  </div>
+  <figcaption class="caption" role="status" id="last-note"></figcaption>
+  <p class="credit"><a href="#lab">回到第 04 节换训练图 ↑</a></p>
+ </figure>
+ <details class="deeper sets">
+  <summary>训练集、验证集、测试集，怎么分？</summary>
+  <p>用来算平均图的 8 张图，叫<strong>训练集</strong>。</p>
+  <p>第 03 节的两组题最初用来测试。到了第 04 节，我们反复看成绩、挑选训练图，这两组题就起到了<strong>验证集</strong>的作用。</p>
+  <p>最后留出一套题，等选好模型才用，叫<strong>测试集</strong>。第一次查看模型的表现时，这两张窗台图就起到了测试集的作用。如果看过结果又回去调模型，就得另留新题来检验它。</p>
+ </details>
+ <p class="take">下次听到「全答对了」，可以追问一句「考题里有没有训练时没见过的搭配？」</p>
+</section>
+
+ <div class="chapter-end"><a href="grounding.html" class="read-more">← 上一章《视觉定位》</a><a class="read-more" href="#first">回到开头 ↑</a></div>
+</main>
+<footer><details id="sources"><summary>实验数据与参考资料</summary>
+
+<p>图片由本站绘制，全部来自同一套插画模板。训练、测试和窗台实验用了不同的动物图样，变化包括毛色、位置和大小。前两组考题共八张图，用的是同样的四只动物，只换了背景。</p>
+<p>本页用的是最近类均值分类器。每幅图缩到 72 × 48 像素，再把同一类的图叠在一起，在每个位置分别计算红、绿、蓝三个通道的平均值，得到每类的平均图。判断新图时，把每个数与平均图对应的数相减，差值平方后取平均，再开平方。这个差值越小越接近，平手时显示「一样近」。这里只能选猫或兔子。这个模型不会像卷积神经网络那样逐层学习特征。</p>
+<p>实验在本机运行。模型只读图像像素，训练时另外提供类别标签。第 02 节的「藏起动物」只改变页面显示，训练图保持原样。第 04 节每次用 8 张完整插画重练，只更新第 04、05 节。模型很简单，考题也很少，结果不能用来估计真实照片上的准确率。</p>
+<p>换背景的对照参考 <a href="https://gradientscience.org/background/" target="_blank" rel="noreferrer">Xiao 等的图像背景研究</a>。延伸阅读可看 <a href="https://arxiv.org/abs/2004.07780" target="_blank" rel="noreferrer">Geirhos 等的捷径学习研究</a>、<a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets?hl=zh-cn" target="_blank" rel="noreferrer">Google 机器学习速成课的训练集与测试集</a>和<a href="https://zh.d2l.ai/chapter_multilayer-perceptrons/environment.html" target="_blank" rel="noreferrer">《动手学深度学习》的分布偏移</a>。本页独立设计，结果来自上述插画实验。</p>
+
+</details></footer>
+<script>'use strict'
+const $=id=>document.getElementById(id)
+const all=sel=>[...document.querySelectorAll(sel)]
+const ctx=id=>$(id).getContext('2d')
+const clamp=(value,lo,hi)=>Math.min(hi,Math.max(lo,value))
+const ease=x=>x*x*(3-2*x)
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+const media={}
+const pics={}
+const W=448,H=288,whisker={x:102,y:227}
+const aria=(e,name,v)=>e.setAttribute('aria-'+name,String(v))
+const write=(e,v)=>{if(e.textContent!==String(v))e.textContent=String(v)}
+const press=(k,v)=>all('[data-'+k+']').forEach(b=>aria(b,'pressed',b.dataset[k]===v))
+const connect=(k,fn)=>all('[data-'+k+']').forEach(b=>b.onclick=()=>fn(b.dataset[k]))
+const rgb=v=>'rgb('+v.join(',')+')'
+const grayOf=([r,g,b])=>Math.round(.299*r+.587*g+.114*b)
+let source,pixels,selection={...whisker}
+const sample=({x,y})=>Array.from(pixels.subarray((y*W+x)*4,(y*W+x)*4+3))
+function progress(e,v=e.value){
+ if(Number(e.value)!==v)e.value=v
+ const pct=(Number(e.value)-Number(e.min))/(Number(e.max)-Number(e.min))
+ e.style.setProperty('--pos',pct*100+'%')
+}
+function at(e,el){
+ const r=el.getBoundingClientRect()
+ return [clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)]
+}
+const timers=new Map()
+function stop(id){
+ const timer=timers.get(id)
+ if(timer)cancelAnimationFrame(timer.frame)
+ timers.delete(id)
+}
+function motion(id,ms,paint,after){
+ stop(id)
+ if(reduced.matches){paint(1);after?.();return}
+ const timer={start:performance.now()}
+ timers.set(id,timer)
+ function run(t){
+   const a=clamp((t-timer.start)/ms,0,1)
+   paint(ease(a))
+   if(a<1)timer.frame=requestAnimationFrame(run)
+   else{timers.delete(id);after?.()}
+ }
+ timer.frame=requestAnimationFrame(run)
+}
+function navigation(){
+ const dark=window.matchMedia('(prefers-color-scheme: dark)')
+ const useTheme=v=>{
+   document.documentElement.dataset.theme=v
+   aria($('theme'),'label',v==='dark'?'切换到浅色':'切换到深色')
+ }
+ useTheme(dark.matches?'dark':'light')
+ $('theme').onclick=()=>useTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
+ const toc=$('toc'),toggle=$('contents'),items=all('#toc a[href^="#"]'),chapter=$('location').textContent
+ function menu(open){toc.hidden=!open;aria(toggle,'expanded',open)}
+ toggle.onclick=()=>menu(toc.hidden)
+ items.forEach(a=>a.onclick=()=>menu(false))
+ document.addEventListener('click',e=>{if(!e.target.closest('nav'))menu(false)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){menu(false);toggle.focus()}})
+ document.addEventListener('focusin',e=>{if(!e.target.closest('nav'))menu(false)})
+ let pending=false
+ function update(){
+  const length=document.documentElement.scrollHeight-innerHeight
+  $('progress').style.transform='scaleX('+clamp(scrollY/Math.max(1,length),0,1)+')'
+  let index=0
+  items.forEach((a,i)=>{
+   if($(a.hash.slice(1)).getBoundingClientRect().top<Math.min(innerHeight*.32,240))index=i
+   a.removeAttribute('aria-current')
+  })
+  // On a tall tablet the final section may never reach the top of the viewport.
+  if(length>0&&scrollY>=length-1)index=items.length-1
+  aria(items[index],'current','location')
+  const position=String(index+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0')
+  write($('location'),chapter+'　'+position)
+  write($('menu-count'),position)
+  pending=false
+ }
+ function queue(){if(!pending){pending=true;requestAnimationFrame(update)}}
+ addEventListener('scroll',queue,{passive:true})
+ addEventListener('resize',queue,{passive:true})
+ new ResizeObserver(queue).observe(document.body)
+ update()
+}
+// Chapter 1's closing preview and chapter 2 use the same two comparisons.
+function differenceMap(rgba,w,h,channel=-1){
+ const gray=new Uint8Array(w*h),dx=new Uint8Array(w*h),dy=new Uint8Array(w*h),strength=new Uint8Array(w*h)
+ for(let i=0;i<gray.length;i++){
+  const j=i*4
+  const v=gray[i]=channel<0?Math.round(.299*rgba[j]+.587*rgba[j+1]+.114*rgba[j+2]):rgba[j+channel]
+  if(i%w)dx[i]=Math.abs(v-gray[i-1])
+  if(i>=w)dy[i]=Math.abs(v-gray[i-w])
+  strength[i]=Math.max(dx[i],dy[i])
+ }
+ return {gray,dx,dy,strength,w,h}
+}
+function renderInk(canvas,map,cut=7,blue=false){
+ const c=canvas.getContext('2d'),out=c.createImageData(map.w,map.h)
+ const paper=blue?[23,56,93]:[248,244,231],ink=blue?[248,243,223]:[32,36,32]
+ for(let i=0;i<map.strength.length;i++){
+  const shade=Math.min(1,Math.max(0,(map.strength[i]-cut+1)/32))
+  for(let k=0;k<3;k++)out.data[4*i+k]=paper[k]+(ink[k]-paper[k])*shade
+  out.data[4*i+3]=255
+ }
+ c.putImageData(out,0,0)
+ return out.data
+}
+
+// The page contains fixed observations, not model weights. Controls work offline.
+const records={}
+function choose(key,initial,show){
+ const select=v=>{press(key,String(v));show(String(v))}
+ connect(key,select);select(initial)
+ return select
+}
+function rangeControl(id,fn){
+ const el=$(id)
+ const set=v=>{progress(el,v);fn(Number(v))}
+ el.oninput=()=>set(el.value)
+ set(el.value)
+ return set
+}
+function element(tag,cls,txt){
+ const el=document.createElement(tag)
+ if(cls)el.className=cls
+ if(txt!=null)write(el,txt)
+ return el
+}
+function rowMeter(parent,label,value,pct){
+ const row=element('div','meter'),track=element('div','track'),fill=element('i')
+ fill.style.width=clamp(pct,0,100)+'%'
+ track.append(fill);aria(track,'hidden',true)
+ row.append(element('span','',label),track,element('b','',value))
+ parent.append(row)
+ return row
+}
+function drawScene(canvas,img){
+ const c=canvas.getContext('2d')
+ c.drawImage(img,0,0,canvas.width,canvas.height)
+ return c
+}
+function sceneMarker(c,x,y,label,shade='#ffdf68'){
+ c.save();c.font='bold 38px sans-serif';c.lineWidth=5;c.strokeStyle='#fffefa'
+ c.beginPath();c.arc(x,y,33,0,Math.PI*2);c.fillStyle=shade;c.fill();c.stroke()
+ c.fillStyle='#182622';c.textAlign='center';c.textBaseline='middle';c.fillText(label,x,y+2)
+ c.restore()
+}
+async function startReading(){
+ navigation()
+ await Promise.all(Object.entries(media).map(async ([key,src])=>{
+  const img=new Image()
+  img.src=src;await img.decode();pics[key]=img
+ }))
+ lesson()
+ function openSection(){
+  const dest=$(location.hash.slice(1))
+  if(dest===$('sources'))dest.open=true
+  if(dest?.matches('section,details'))dest.scrollIntoView()
+ }
+ all('a[href="#sources"]').forEach(a=>a.onclick=()=>{$('sources').open=true})
+ addEventListener('hashchange',openSection);openSection()
+ document.body.dataset.ready='1'
+}
+
+// Original picture-book scenes. No labels or other text are drawn into model inputs.
+// Each animal keeps the exact same geometry, markings and position across backgrounds.
+function picture(animal,variant,scene){
+ const image=document.createElement('canvas')
+ image.width=720;image.height=480
+ const c=image.getContext('2d')
+ c.scale(2,2)
+ c.lineCap='round';c.lineJoin='round'
+ const path=(d,fill,stroke,w=1.8)=>{
+  const p=new Path2D(d)
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(p)}
+ }
+ const disc=(x,y,rx,ry,color,t=0)=>{
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,t,0,2*Math.PI);c.fill()
+ }
+ const box=(x,y,w,h,r,fill)=>{
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()
+ }
+ const grad=(y,h,a,b)=>{
+  const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g
+ }
+ const line=(d,color,w)=>path(d,null,color,w)
+ const paper='#fff5d8'
+ function sofa(){
+  box(0,0,360,240,0,grad(0,120,'#fbe9c7','#f3c797'))
+  path('M16 0L104 0 22 95H-28Z M114 0H177L99 96H32Z','#fff6ceaa')
+  box(227,-12,88,73,2,'#885838')
+  box(231,-8,80,65,1,'#fff3dc')
+  box(237,-4,68,56,1,'#a5c6bf')
+  disc(284,14,9,9,'#f7d28d')
+  path('M237 35Q250 13 266 33T305 29V52H237Z','#65988a')
+  path('M237 41Q267 53 298 27L305 23V52H237Z','#396f67')
+  for(const [x,y,a] of [[25,29,-.65],[53,17,.37],[69,49,1.1],[13,58,-1]]){
+   line('M41 94Q40 58 '+x+' '+y,'#455b3e',2)
+   disc(x,y,7,18,x<40?'#3c7562':'#5c9570',a)
+  }
+  box(-12,75,384,116,34,'#ae523c')
+  box(4,73,173,110,24,grad(73,110,'#e68d68','#c65d42'))
+  box(182,73,172,110,24,grad(73,110,'#e68d68','#c65d42'))
+  for(const x of [46,126,233,314]){
+   disc(x,114,4,3,'#b75136')
+   line('M'+(x-4)+' 117q4 3 8 0','#f1a87d',1.7)
+  }
+  box(-6,169,374,71,17,grad(169,68,'#dc7050','#f1a376'))
+  box(-4,217,368,44,12,'#bc583a')
+  line('M6 217H354','#ffc691',2)
+  c.save();c.translate(293,132);c.rotate(.23)
+  path('M-41-38Q-2-32 42-38Q35 0 43 40Q0 36-40 41Q-35 1-41-38','#eab246')
+  for(let j=-2;j<=2;j++)line('M-32 '+(j*12)+'l10 -6 11 6 11 -6 11 6 11 -6 10 6','#ffe2a0',3)
+  c.restore()
+  for(const x of [-35,316]){
+   box(x,121,79,119,28,'#bf573d')
+   box(x,121,79,38,18,'#ed956e')
+  }
+ }
+ function lawn(){
+  box(0,0,360,240,0,grad(0,145,'#aedcd7','#fff0bf'))
+  disc(278,41,21,21,'#fff4c3')
+  for(const [x,y] of [[63,34],[217,59],[335,78]]){
+   disc(x,y,30,5,paper);disc(x-6,y-5,10,8,paper);disc(x+5,y-2,9,6,paper)
+  }
+  path('M0 102Q67 61 143 104T300 99Q330 83 360 92V225H0Z','#6eac83')
+  path('M0 125Q72 90 191 125T360 103V240H0Z',grad(108,132,'#9fc774','#578e5a'))
+  path('M0 138Q104 100 310 150Q143 114 0 173Z','#bcda75')
+  path('M0 228Q160 194 360 157V240H0Z','#61985a')
+  for(let i=0;i<45;i++){
+   const x=7+(67*i)%352,y=124+(47*i)%115
+   line('M'+x+' '+y+'l-2 -4m3 4 3 -5',i%3?'#396f5266':'#e3e98e',1.5)
+  }
+  for(const [x,y] of [[34,173],[56,163],[19,192],[82,211],[304,153],[335,175],[293,211],[323,202],[100,135]]){
+   line('M'+x+' '+y+'q-3 9 0 14','#478151',1.8)
+   disc(x+4,y+10,6,2,'#477e47',-.55)
+   for(let i=0;i<6;i++)disc(x+4*Math.sin(i*1.047),y+4*Math.cos(i*1.047),2.7,2.7,paper)
+   disc(x,y,2.8,2.8,'#efaf39')
+  }
+ }
+ function windowSeat(){
+  box(0,0,360,240,0,grad(0,180,'#1d3853','#698b9b'))
+  disc(80,54,21,21,'#ffefb6')
+  disc(89,47,18,18,'#334f67')
+  for(let i=0;i<26;i++)disc((i*71+27)%360,(31*i+16)%105,1.3,1.3,'#ffebaf')
+  for(let i=0;i<11;i++){
+   const x=i*34,y=125+(37*i)%42
+   box(x,y,34,65,0,i%2?'#32526b':'#274358')
+   for(let j=0;j<3;j++)box(x+6+9*j,y+8,5,8,0,j===i%3?'#466784':'#ffd791')
+  }
+  for(const x of [21,304])box(x,0,9,192,0,'#463646')
+  box(0,172,360,9,0,'#3a3649')
+  box(0,181,360,59,0,grad(180,57,'#b5acc3','#868ba9'))
+  box(0,221,360,19,0,'#454462')
+  for(const x of [0,360]){
+   c.save();c.translate(x,0);if(x)c.scale(-1,1)
+   path('M0 0H58Q52 80 15 104Q35 147 33 190L0 191Z','#6d7899')
+   line('M18 0Q21 52 6 99M7 110Q20 147 16 188','#8897b6',6)
+   box(0,101,23,7,2,'#e3ba72');c.restore()
+  }
+ }
+ ;[sofa,lawn,windowSeat][scene]()
+ if(animal==null)return image
+ const cat=animal===0
+ const [fur,shade,mark]=[
+  ['#f4ad57','#dd7e39','#a4562b'],['#a6b3b6','#74858e','#4e5b66'],
+  ['#e4b99d','#c58765','#925740'],['#fff1d5','#e4c8a2','#b58767'],
+  ['#ffb552','#df7737','#aa5022'],['#9eaaaf','#737f86','#3d4a58'],
+  ['#dab895','#b88567','#8f5741'],['#f7d6a0','#dea875','#95592e']
+ ][variant]
+ const cream='#fff1d8',ink='#3e2a28',rim='#663e32'
+ const [shift,size,tilt]=[[-7,1,-.03],[4,.93,.055],[8,1,.055],[-3,.97,-.065],[1,1.03,-.04],[-5,.96,.035],[5,.98,-.035],[-1,.98,.055]][variant]
+ c.translate(180+shift,205);c.scale(size,size)
+ disc(2,-3,82,11,'#39221135')
+ if(cat){
+  const tail='M30 -13C66 -9 93 -14 88 -43C87 -57 77 -58 76 -67'
+  line(tail,rim,22);line(tail,fur,19)
+  line('M77 -65l1 3M87 -50l1 3M88 -34l-1 3M79 -19l-3 2',mark,16)
+ }else{
+  disc(51,-24,20,19,rim);disc(51,-24,18.5,17.5,cream)
+ }
+ path('M-34 -89Q-44 -65-47 -51C-74 -32-60 -5-42 -4H42C60 -5 74 -32 47 -51Q44 -65 34 -89Z',shade,rim,1.6)
+ path('M-34 -86Q-46 -59-36 -9Q0 -4 36 -9Q46 -59 34 -86Z',fur)
+ disc(0,-40,26,38,cream)
+ path('M-20 -30Q0 -16 20 -30L20 -55H-20Z',cream)
+ for(const dir of [-1,1]){
+  c.save();c.scale(dir,1)
+  if(cat)path('M41 -53Q27 -49 20 -54L39 -60M40 -44Q30 -39 22 -43L39 -49',mark)
+  line('M32 -41L29 -10M11 -28L12 -13',rim,1.2)
+  disc(21,-8,15,8,rim);disc(21,-8,14.2,7.2,cream)
+  line('M17 -3l1 -3M23 -2l1 -4',shade,1.4)
+  c.restore()
+ }
+ c.translate(0,cat?-101:-92);c.rotate(tilt)
+ for(const dir of [-1,1]){
+  c.save();c.scale(dir,1)
+  if(cat){
+   path('M20 -40Q47 -68 57 -64C62 -60 57 -24 54 -13Z',fur,rim)
+   path('M31 -40Q48 -57 53 -56Q54 -46 49 -25Z','#df8677')
+  }else{
+   path('M9 -34C6 -64 1 -97 19 -98C36 -100 41 -70 35 -35Z',fur,rim)
+   path('M16 -35C11 -59 10 -88 20 -88C30 -88 35 -56 27 -32Z','#e79584')
+  }
+  c.restore()
+ }
+ if(cat){
+  path('M-54 -24C-43 -42-26 -49 0 -49C26 -49 43 -42 54 -24C74 16 50 47 0 47C-50 47-74 16-54 -24Z',fur,rim)
+  path('M-53-10L-55 -22Q-33 -52 0 -48Q33 -52 55 -22L53 -10L37 -24H-37Z',fur)
+  path('M-7 -48Q-4 -29 0 -24Q5 -30 7 -48M-29 -44Q-19 -28-14 -27L-18 -47M29 -44Q19 -28 14 -27L18 -47',mark)
+ }else{
+  path('M0 -49C-31 -50-48 -29-51 -3C-65 33-32 47 0 47C32 47 65 33 51 -3C48 -29 31 -50 0 -49Z',fur,rim)
+  path('M0 -44Q-12-18 -8 -3L-22 21H22L8 -3Q12 -18 0 -44Z',cream)
+ }
+ if(variant===5||variant===3){
+  path('M-3 -28Q-5 -5-23 16Q-2 28 22 15Q6 0 3 -28Z',cream)
+ }
+ if(variant===6||variant===2)disc(-20,-3,15,18,shade,.3)
+ path('M-36 32C-30 9-15 5 0 8C15 5 30 9 36 32Q30 44 0 46Q-30 44-36 32',cream)
+ for(const dir of [-1,1]){
+  c.save();c.scale(dir,1)
+  if(cat){
+   path('M58 -9L43 -5L58 0M57 6L43 10L54 15',mark)
+   line('M25 15Q47 8 73 11M26 19Q48 19 69 25M25 23L60 36',ink,1.3)
+   line('M15 -16Q24 -22 30 -17',mark,2.8)
+  }
+  disc(31,10,9,4.5,'#f28d7599')
+  disc(22,-1,cat?9:7,10.8,ink)
+  if(cat)disc(22,-1,7.6,9.6,variant%2?'#e9b354':'#8ca46b')
+  disc(22,-1,cat?5:6,8.5,'#2b2422');disc(19,-5,2.3,2.3,'#fffced')
+  line('M0 18Q6 25 11 18',ink,1.8)
+  if(cat)for(const [x,y] of [[15,14],[18,17],[14,20]])disc(x,y,.9,.9,mark)
+  c.restore()
+ }
+ path('M-6 10Q0 8 6 10Q5 14 0 15Q-5 14-6 10','#b56560',ink,1.3)
+ line('M0 15V18',ink,1.8)
+ return image
+}
+
+// Nearest class mean. Inputs are RGB samples only. Captions and class names never enter the pixel buffers.
+const frames=new Map(),cols=72,rows=48
+function sampleFrame(species,version,place){
+ const key=[species,version,place].join('/')
+ if(!frames.has(key)){
+  const art=picture(species,version,place)
+  const tile=document.createElement('canvas')
+  tile.width=cols;tile.height=rows
+  const c=tile.getContext('2d')
+  c.imageSmoothingQuality='high'
+  c.drawImage(art,0,0,cols,rows)
+  const pixels=c.getImageData(0,0,cols,rows).data
+  frames.set(key,{art,pixels})
+ }
+ return frames.get(key)
+}
+const pairs=[0,1,2,3]
+const dataset=mask=>[0,1].map(label=>pairs.map(i=>sampleFrame(label,i,label^((mask>>i)&1))))
+function train(groups){
+ return groups.map(images=>{
+  const avg=new Float32Array(4*cols*rows)
+  for(const {pixels} of images)for(let i=0;i<avg.length;i++)avg[i]+=pixels[i]/images.length
+  return avg
+ })
+}
+function predict(model,example){
+ const distances=model.map(mean=>{
+  let sum=0
+  for(let i=0;i<mean.length;i++)if(i%4!==3)sum+=(example.pixels[i]-mean[i])**2
+  return Math.sqrt(sum/(3*cols*rows))
+ })
+ const choice=distances[0]===distances[1]?-1:Number(distances[1]<distances[0])
+ return {choice,distances}
+}
+const exams=[0,1].map(swapped=>pairs.map(i=>{
+ const label=i%2
+ return {label,frame:sampleFrame(label,4+(i>>1),label^swapped)}
+}))
+const general=[0,1].map(label=>({label,frame:sampleFrame(label,6+label,2)}))
+const countRight=(model,test)=>test.reduce((n,t)=>n+Number(predict(model,t.frame).choice===t.label),0)
+
+function lesson(){
+ const animals=['猫','兔子'],answer=k=>animals[k]||'一样近'
+ const scenes=['沙发上','草地上','窗台上']
+ const original=dataset(0),first=train(original)
+ const paint=(canvas,img,alt)=>{
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+  aria(canvas,'label',alt)
+ }
+ function canvas(img,alt){
+  const c=element('canvas')
+  c.width=360;c.height=240;c.setAttribute('role','img')
+  paint(c,img,alt);return c
+ }
+ function meanImage(values){
+  const c=element('canvas')
+  c.width=cols;c.height=rows
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(values),cols,rows),0,0)
+  return c
+ }
+ function showMeans(id,model,labels){
+  $(id).replaceChildren(...model.map((m,i)=>{
+   const fig=element('figure'),name=animals[i]+'的平均图'
+   const cap=element('figcaption','',name)
+   if(labels)cap.append(element('strong','',labels[i]))
+   fig.append(canvas(meanImage(m),name),cap)
+   return fig
+  }))
+ }
+ const hero=$('hero')
+ let active=0
+ function probe(k){
+  const {distances,choice}=predict(first,exams[k][0].frame)
+  press('probe',String(k))
+  paint($('query'),exams[k][0].frame.art,'待判断的图，'+scenes[k]+'的橘猫')
+  showMeans('original-means',first,distances.map(d=>'差值 '+d.toFixed(1)))
+  const line=k===0?'橘猫坐在沙发上，整张图更接近猫的平均图。':'猫没变。大片草地让整张图更接近兔子的平均图。'
+  write($('why'),choice===k?line:'这张图的结果是「'+answer(choice)+'」。')
+ }
+ function scene(k){
+  press('scene',String(k))
+  const ex=exams[k][0],{choice}=predict(first,ex.frame)
+  const previous=exams[active][0].frame.art
+  paint(hero,ex.frame.art,scenes[k]+'的橘猫')
+  if(active!==k)motion('scene',300,t=>{
+   const c=hero.getContext('2d')
+   c.drawImage(previous,0,0);c.globalAlpha=t;c.drawImage(ex.frame.art,0,0);c.globalAlpha=1
+  })
+  active=k
+  write($('reply'),answer(choice))
+  write($('match'),choice===0?'答对了':'猜错了')
+  $('match').classList.toggle('miss',choice!==0)
+  write($('hero-note'),choice===0?'试试只换背景，保留同一只猫。':'同一只橘猫，怎么就被认成兔子了？去看看训练图。')
+  probe(k)
+ }
+ connect('scene',k=>scene(+k));connect('probe',k=>probe(+k));scene(0)
+ function cover(hidden){
+  aria($('cover'),'pressed',hidden)
+  for(const label of [0,1]){
+   const board=$(label?'rabbit-train':'cat-train')
+   board.replaceChildren(...original[label].map((frame,i)=>{
+    const art=hidden?sampleFrame(null,0,label).art:frame.art
+    return canvas(art,scenes[label]+(hidden?'，动物已隐藏':'的'+animals[label]+'，第 '+(i+1)+' 张'))
+   }))
+  }
+  write($('cover'),hidden?'让动物回来':'藏起动物')
+  write($('cover-note'),hidden?'见到沙发猜猫，见到草地猜兔子。只靠这条规则，8 张训练图就能全猜对。':'这批训练图里，背景和标签有什么关系？')
+ }
+ $('cover').onclick=()=>cover($('cover').getAttribute('aria-pressed')!=='true');cover(false)
+ function renderExams(id,model,test){
+  $(id).replaceChildren(...exams[test].map(({label,frame})=>{
+   const fig=element('figure'),out=predict(model,frame).choice
+   const caption=element('figcaption',out===label?'correct':'wrong',(out===label?'✓ ':'× ')+answer(out))
+   aria(caption,'label','模型选'+answer(out)+(out===label?'，正确':'，错误'))
+   fig.append(canvas(frame.art,scenes[label^test]+'的'+animals[label]),caption)
+   return fig
+  }))
+ }
+ function tally(model,t){return '答对 '+countRight(model,exams[t])+' / 4'}
+ for(const t of [0,1]){
+  const key=t?'swap':'old'
+  renderExams(key+'-test',first,t)
+  write($(key+'-score'),tally(first,t))
+ }
+ function revealRows(open){
+  $('second-row').hidden=!open
+  aria($('exchange'),'expanded',open)
+  write($('exchange'),open?'收起第二组':'互换背景，再考一次')
+  write($('exam-note'),open?'图下是模型的选择。两排动物一一对应，只有背景变了。':'图下是模型的选择。它在这组新图上拿了满分。')
+ }
+ $('exchange').onclick=()=>revealRows($('second-row').hidden);revealRows(false)
+ const buttons=pairs.map(i=>{
+  const b=element('button','swap')
+  b.dataset.pair=i
+  b.onclick=()=>retrain(mask^(1<<i))
+  $('training').append(b)
+  return b
+ })
+ let mask=0,trained=first,seen=false
+ function retrain(next){
+  const old=mask
+  mask=next
+  const batch=dataset(mask)
+  trained=train(batch)
+  press('mix',String(mask))
+  buttons.forEach((b,i)=>{
+   const flip=mask>>i&1
+   aria(b,'pressed',Boolean(flip))
+   aria(b,'label','第 '+(i+1)+' 对，猫在'+scenes[flip]+'，兔子在'+scenes[1-flip]+'，点按对调背景')
+   if(b.firstChild&&(old>>i&1)===flip)return
+   b.replaceChildren(canvas(batch[0][i].art,scenes[flip]+'的猫'),element('span','',flip?'↕ 已换':'↕ 对调'),canvas(batch[1][i].art,scenes[1-flip]+'的兔子'))
+  })
+  const n=pairs.filter(i=>mask>>i&1).length
+  write($('swaps'),'已对调 '+n+' / 4 对')
+  showMeans('new-means',trained)
+  for(const t of [0,1]){
+   renderExams(t?'current-b':'current-a',trained,t)
+   write($(t?'right-b':'right-a'),tally(trained,t))
+  }
+  const feedback=[
+   '猫都在沙发上，兔子都在草地上。试试把四对的背景全部对调。',
+   '目前有一对换了背景。仍有三只猫在沙发上，三只兔子在草地上。',
+   '猫图里一半是沙发，一半是草地。兔子图也一样。两张平均图的背景很接近，动物本身的差别就更能影响结果。',
+   '目前有三对换了背景。多数猫在草地上，多数兔子在沙发上。',
+   '背景和标签仍然一一对应，只是反了过来。试试各换一半。'
+  ]
+  write($('result'),feedback[n])
+  revealLast(seen)
+ }
+ connect('mix',v=>retrain(+v))
+ function mark(id,model){
+  $(id).replaceChildren(...general.map(({frame,label})=>{
+   const choice=predict(model,frame).choice
+   const tag=element('b',choice===label?'correct':'wrong',(choice===label?'✓ ':'× ')+answer(choice))
+   aria(tag,'label',(label?'右图':'左图')+'选'+answer(choice)+(choice===label?'，正确':'，错误'))
+   return tag
+  }))
+ }
+ function revealLast(open){
+  seen=open
+  const n=pairs.filter(i=>mask>>i&1).length
+  const current=n===0?'原样':n===2?'各换一半':n===4?'全部对调':'对调 '+n+' 对'
+  $('last-result').hidden=!open
+  aria($('reveal'),'expanded',open)
+  write($('reveal'),open?'收起结果':'看两个模型怎么选')
+  mark('before',first);mark('after',trained)
+  write($('current-label'),'第 04 节 · '+current)
+  write($('last-note'),!open?'第 04 节的选择是「'+current+'」。':
+   (n===0?'你保留了原来的训练图，两行结果相同。':('你训练的模型答对 '+countRight(trained,general)+' / 2。'))+'两张插画说明不了它在真实照片上的表现。')
+ }
+ $('windows').replaceChildren(...general.map(({frame,label})=>canvas(frame.art,'窗台上的'+animals[label])))
+ $('reveal').onclick=()=>revealLast(!seen)
+ retrain(0)
+}
+startReading()
+</script>
+</body></html>

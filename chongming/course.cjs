@@ -1,7 +1,7 @@
 // New chapters share the existing reader layout. Only built lessons appear in navigation.
 const first=['index','edges','convolution','features','cnn','detection','segmentation']
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
-const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const lessons=[
  {slug:'language',name:'语言模型',series:'语言入门',title:'小猫喜欢吃什么？',description:'让语言模型接半句话。看同一句怎么拆成词元，看模型接着写，也试试替它选一个不同的开头。',images:['courtyard'],records:['language']},
@@ -12,6 +12,7 @@ const lessons=[
  {slug:'clip',name:'图文对齐与 CLIP',series:'图文入门',title:'给相册一句话，它怎么找到照片？',description:'用中文在相册里找照片，调整两根箭头的夹角，看看图和文字怎么算相似。用两件条纹 T 恤试试模型会不会找错。',images:['courtyard','cat-reference','shirt-horizontal','shirt-vertical'],records:['clip']},
  {slug:'multimodal',name:'VLM 工作原理',series:'图文入门',title:'看着同一张图，AI 怎样答出三只猫？',description:'改变取景，观察模型读到的图块和词元。回放真实的生成步骤，检查听起来肯定的答案有没有依据。',images:['courtyard'],records:['multimodal','bridge']},
  {slug:'grounding',name:'视觉定位',series:'图文入门',title:'花盆后面的猫，AI 能指给你看吗？',description:'看一句话，在合影里点出那只猫。跟着四个数画出边界框，再用原图核对三个模型的实测结果。',images:['courtyard'],records:['grounding']},
+ {slug:'training-data',name:'训练数据',series:'视觉实验',title:'AI 认出的是猫，还是沙发？',description:'给同一只猫换个背景，再动手改八张训练图，看一个小模型怎样学会走捷径。',images:[],records:[],scripts:['animals']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
@@ -31,7 +32,7 @@ module.exports=function addReadings(pages,chapter,read){
    (next?'<a class="read-more" href="'+next.slug+'.html">'+next.name+' <span>→</span></a>':'<a class="read-more" href="#first">回到开头 ↑</a>')
   const fields={...item,number:number(item),links,navigation,sections,sources}
   const data=Object.fromEntries(records.map(key=>[key,JSON.parse(read('media/'+key+'.json'))]))
-  pages[slug+'.html']=chapter('reading',images,['reading',slug],'lesson.css')
+  pages[slug+'.html']=chapter('reading',images,['reading',...(item.scripts||[]),slug],'lesson.css')
    .replace(/{{(\w+)}}/g,(_,k)=>fields[k])
    .replace('/*readingStyles*/',()=>read('src/reading.css')+read('src/'+slug+'.css'))
    .replace('/*records*/{}',()=>JSON.stringify(data).replace(/</g,'\\u003c'))

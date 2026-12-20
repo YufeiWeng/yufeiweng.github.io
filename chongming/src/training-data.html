@@ -1,0 +1,118 @@
+<section id="first" data-label="给猫换个背景" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十六章</span>训练数据</b><small>模型用来学习的例子。</small></div>
+  <h1>AI 认出的是猫，<br>还是沙发？</h1>
+  <p>给一个小模型看这张图，只许它在「猫」和「兔子」里选一个。沙发上的橘猫，它认对了。</p>
+  <p class="guide">把沙发换成草地。橘猫一根胡须都没变，模型还认得它吗？</p>
+ </div>
+ <figure class="lab">
+  <div class="stage"><canvas id="hero" width="720" height="480" role="img"></canvas></div>
+  <div class="actions" role="group" aria-label="只换背景"><button data-scene="0">在沙发上</button><button data-scene="1">换到草地</button></div>
+  <div class="verdict" aria-live="polite">模型选了<strong id="reply"></strong><span id="match"></span></div>
+  <figcaption class="caption" id="hero-note"></figcaption>
+  <p class="credit">原创教学插画 · <a href="#sources">浏览器现场训练和判断</a></p>
+ </figure>
+</section>
+<section id="learn" data-label="翻看八张训练图" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>标签</b><small>训练时告诉模型的答案。</small></div>
+  <h2>每张都标对了，<br>哪儿出了问题？</h2>
+  <p>这是它学过的全部 8 张图。上排标「猫」，下排标「兔子」，每排各 4 张。</p>
+  <p class="guide">先藏起动物。只看背景，用什么办法能把这 8 张图全猜对？</p>
+ </div>
+ <figure class="lab paper">
+  <div class="group-title">标签 · 猫<span>4 张</span></div>
+  <div class="tiles" id="cat-train"></div>
+  <div class="group-title">标签 · 兔子<span>4 张</span></div>
+  <div class="tiles" id="rabbit-train"></div>
+  <div class="actions"><button id="cover">藏起动物</button></div>
+  <figcaption class="caption" id="cover-note" role="status"></figcaption>
+ </figure>
+ <div class="spread double">
+  <div class="lead">
+   <h3>它从这八张图里学到了什么？</h3>
+   <p>训练时，模型看到的是完整的图片。把四张猫图叠在一起，每个位置的颜色取平均。兔子图也这样做，就有了两张平均图。</p>
+   <p class="guide">新图的颜色更接近哪张平均图，模型就选哪一类。给橘猫换个背景，看看新图跟哪张平均图的差值更小。</p>
+  </div>
+  <figure class="lab">
+   <div class="probe"><canvas id="query" width="360" height="240" role="img"></canvas>
+    <div class="actions"><button data-probe="0">沙发上的猫</button><button data-probe="1">草地上的猫</button></div>
+   </div>
+   <div class="pair means" id="original-means"></div>
+   <figcaption class="caption" role="status" id="why"></figcaption>
+   <p class="credit">差值越小，两张图的像素颜色越接近。<a href="#sources">怎么算的？</a></p>
+  </figure>
+ </div>
+ <p class="take">猫图里缺了草地，兔子图里缺了沙发。这种数据偏差给了模型走捷径的机会。</p>
+</section>
+<section id="exam" data-label="换一套考题" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>测试集</b><small>留出来检查模型表现的图片，不参与训练。</small></div>
+  <h2>四张全对，<br>就能放心了吗？</h2>
+  <p>用两只猫、两只兔子考它。它们都没出现在训练图里，第一只就是开头的橘猫。先让猫坐在沙发上，兔子坐在草地上。</p>
+  <p class="guide">再让这四只动物互换背景。模型还是原来那个，这回能答对几张？</p>
+ </div>
+ <figure class="lab paper">
+  <div class="group-title">原搭配<span id="old-score"></span></div>
+  <div class="tiles" id="old-test"></div>
+  <div id="second-row" hidden>
+   <div class="group-title">互换背景<span id="swap-score"></span></div>
+   <div class="tiles" id="swap-test"></div>
+  </div>
+  <div class="actions"><button id="exchange" class="solid">互换背景，再考一次</button></div>
+  <figcaption class="caption" role="status" id="exam-note"></figcaption>
+ </figure>
+ <p class="take">留了新图，还要看考题怎么出。要是考试也能靠背景猜对，满分就掩盖了问题。</p>
+</section>
+<section id="lab" data-label="亲手换训练数据" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>重新训练</b><small>换一批例子，用同样的方法重新计算平均图。</small></div>
+  <h2>一张也不加，<br>能教得更好吗？</h2>
+  <p>回到第 02 节的训练图。还是那 4 只猫、4 只兔子，标签和考题都不变。点任意一列，让这一对猫和兔子互换背景。</p>
+  <p class="guide">先试「全部对调」，再试「各换一半」。哪种搭配能让两组题都答对？</p>
+ </div>
+ <figure class="lab paper">
+  <div class="group-title">训练图 · 上猫下兔<span id="swaps"></span></div>
+  <div class="tiles" id="training"></div>
+  <div class="actions presets" role="group" aria-label="更换训练图的背景"><button data-mix="0">原样</button><button data-mix="3">各换一半</button><button data-mix="15">全部对调</button></div>
+  <div class="averages" id="new-means"></div>
+  <div class="marks"><div>原搭配考题<b id="right-a"></b></div><div>互换背景考题<b id="right-b"></b></div></div>
+  <figcaption id="result" class="caption" role="status"></figcaption>
+  <p class="credit">每次换图都会重新训练，只更新第 04、05 节的结果。</p>
+  <details id="answers"><summary>逐张看模型怎么选</summary>
+   <div class="group-title">原搭配</div><div class="tiles" id="current-a"></div>
+   <div class="group-title">互换背景</div><div class="tiles" id="current-b"></div>
+  </details>
+ </figure>
+ <p class="take">训练图数量相同，搭配却能改变结果。检查数据时，除了数有多少只猫，还要看猫都出现在哪里。</p>
+</section>
+<section id="new" data-label="再去窗台试试" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>泛化</b><small>学到的规律在新例子上还能不能用。</small></div>
+  <h2>换成没见过的窗台呢？</h2>
+  <p>第 04 节里，不管怎么换训练图，考的都是那 8 道题。换一套没用过的题，模型还能答好吗？</p>
+  <p class="guide">训练图里没出现过这只猫、这只兔子，也没出现过窗台。猜猜最初的模型和第 04 节练出的模型会怎么选。</p>
+ </div>
+ <figure class="lab">
+  <div class="pair" id="windows"></div>
+  <div class="actions"><button class="solid" id="reveal">看两个模型怎么选</button></div>
+  <div id="last-result" hidden>
+   <div class="verdict-row">最初的模型<div class="pair" id="before"></div></div>
+   <div class="verdict-row"><span id="current-label"></span><div class="pair" id="after"></div></div>
+  </div>
+  <figcaption class="caption" role="status" id="last-note"></figcaption>
+  <p class="credit"><a href="#lab">回到第 04 节换训练图 ↑</a></p>
+ </figure>
+ <details class="deeper sets">
+  <summary>训练集、验证集、测试集，怎么分？</summary>
+  <p>用来算平均图的 8 张图，叫<strong>训练集</strong>。</p>
+  <p>第 03 节的两组题最初用来测试。到了第 04 节，我们反复看成绩、挑选训练图，这两组题就起到了<strong>验证集</strong>的作用。</p>
+  <p>最后留出一套题，等选好模型才用，叫<strong>测试集</strong>。第一次查看模型的表现时，这两张窗台图就起到了测试集的作用。如果看过结果又回去调模型，就得另留新题来检验它。</p>
+ </details>
+ <p class="take">下次听到「全答对了」，可以追问一句「考题里有没有训练时没见过的搭配？」</p>
+</section>
+<!--sources-->
+<p>图片由本站绘制，全部来自同一套插画模板。训练、测试和窗台实验用了不同的动物图样，变化包括毛色、位置和大小。前两组考题共八张图，用的是同样的四只动物，只换了背景。</p>
+<p>本页用的是最近类均值分类器。每幅图缩到 72 × 48 像素，再把同一类的图叠在一起，在每个位置分别计算红、绿、蓝三个通道的平均值，得到每类的平均图。判断新图时，把每个数与平均图对应的数相减，差值平方后取平均，再开平方。这个差值越小越接近，平手时显示「一样近」。这里只能选猫或兔子。这个模型不会像卷积神经网络那样逐层学习特征。</p>
+<p>实验在本机运行。模型只读图像像素，训练时另外提供类别标签。第 02 节的「藏起动物」只改变页面显示，训练图保持原样。第 04 节每次用 8 张完整插画重练，只更新第 04、05 节。模型很简单，考题也很少，结果不能用来估计真实照片上的准确率。</p>
+<p>换背景的对照参考 <a href="https://gradientscience.org/background/" target="_blank" rel="noreferrer">Xiao 等的图像背景研究</a>。延伸阅读可看 <a href="https://arxiv.org/abs/2004.07780" target="_blank" rel="noreferrer">Geirhos 等的捷径学习研究</a>、<a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets?hl=zh-cn" target="_blank" rel="noreferrer">Google 机器学习速成课的训练集与测试集</a>和<a href="https://zh.d2l.ai/chapter_multilayer-perceptrons/environment.html" target="_blank" rel="noreferrer">《动手学深度学习》的分布偏移</a>。本页独立设计，结果来自上述插画实验。</p>
