@@ -4,11 +4,11 @@
 
 ## 从哪一章开始
 
-用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html`、下表中的页面或 `ct.html`。十六章、选读及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
+用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html`、下表中的页面或 `ct.html`。十七章、选读及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
 
 正式入口为 `/chongming/`。直接访问 `/chongming` 时，脚本会补上末尾的斜线，使相对链接指向正确的章节。
 
-### 第八至十六章 · 语言、图文与训练数据
+### 第八至十七章 · 语言、图文与模型训练
 
 | 章节 | 可做的实验 | 本地重现脚本 |
 | --- | --- | --- |
@@ -21,6 +21,7 @@
 | [第十四章 · VLM 工作原理](multimodal.html) | 对比有图和无图的回答，改变取景，回放生成过程 | `tools/bridge.py`、`tools/multimodal.py` |
 | [第十五章 · 视觉定位](grounding.html) | 点猫、按坐标画框、切换文字与模型、放大核对位置关系 | `tools/grounding.py` |
 | [第十六章 · 训练数据](training-data.html) | 给同一只猫换背景，再改变八张训练图的搭配，观察两组考题和窗台上的新例子 | 浏览器内实时计算 |
+| [第十七章 · 过拟合](overfitting.html) | 改变近邻投票数，比较练习和验证成绩，选好方法再揭晓测试结果 | 浏览器内实时计算 |
 | [选读 · 看图问答](vlm.html) | 给三只猫的合影换问法，核对观察、推断与创作 | `tools/vlm.py` |
 | [选读 · OCR 文字识别](ocr.html) | 从咖啡小票定位文字行，演示连续字符的识别，再用本机图片提取文字 | `node src/ocr/measure.cjs` |
 
@@ -37,6 +38,8 @@ OCR 选读在 `src/ocr/` 中独立构建，只有 `ocr.html` 内嵌 Tesseract、
 第十五章沿用第六章的 `media/detection.json` 和第十四章的 Qwen3-VL，另需 [Grounding DINO Tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)。用 `python -B tools/grounding.py /path/to/qwen /path/to/dino` 从 `media/grounding.json` 中读取问题、重算并写回。同一张未标注的图分别输入模型，输出坐标在页面上叠加。重新选图或换模型时需逐项复核解读、框的位置、分数门槛和对照结果。
 
 第十六章使用本站绘制的猫和兔子。插画由 `src/animals.js` 生成，`src/training-data.js` 将每张图缩到 72 × 48 像素，计算每类的 RGB 平均图，再按均方根差比较。两组题用相同的四只动物，只替换背景。改变训练图时固定动物、标签、数量、训练方法和考题。结果只适用于这套教学插画。
+
+第十七章用 27 张原创插画做 K 近邻分类实验。训练、验证、测试各 9 张，模型只比较耳高差，相同差值时按耳高从小到大取图。计算训练成绩时包含原图。用 1、3、9 张训练图投票，验证题分别答对 5、8、4 道。首次揭晓后再换方法只能用于比较。运行 `node tests/overfitting.cjs` 独立核对 81 次预测和投票。
 
 ### 第七章《图像分割》
 

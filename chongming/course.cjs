@@ -1,7 +1,7 @@
 // New chapters share the existing reader layout. Only built lessons appear in navigation.
 const first=['index','edges','convolution','features','cnn','detection','segmentation']
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
-const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const ocr={slug:'ocr',name:'OCR 文字识别'}
 const lessons=[
@@ -14,6 +14,7 @@ const lessons=[
  {slug:'multimodal',name:'VLM 工作原理',series:'图文入门',title:'看着同一张图，AI 怎样答出三只猫？',description:'改变取景，观察模型读到的图块和词元。回放真实的生成步骤，检查听起来肯定的答案有没有依据。',images:['courtyard'],records:['multimodal','bridge']},
  {slug:'grounding',name:'视觉定位',series:'图文入门',title:'花盆后面的猫，AI 能指给你看吗？',description:'看一句话，在合影里点出那只猫。跟着四个数画出边界框，再用原图核对三个模型的实测结果。',images:['courtyard'],records:['grounding']},
  {slug:'training-data',name:'训练数据',series:'视觉实验',title:'AI 认出的是猫，还是沙发？',description:'给同一只猫换个背景，再动手改八张训练图，看一个小模型怎样学会走捷径。',images:[],records:[],scripts:['animals']},
+ {slug:'overfitting',name:'过拟合',series:'视觉实验',title:'练习全对，换张图呢？',description:'用耳高区分猫和兔子。让最接近的 1 张、3 张或全部 9 张训练图投票，看看练习全对的模型，换一套题还能答对几道。',images:[],records:[],scripts:['overfitting-art','overfitting-model']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]

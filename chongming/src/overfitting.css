@@ -1,0 +1,79 @@
+.overfitting .board{background:var(--pale);padding:clamp(14px,2.2vw,24px);border-radius:14px}
+.overfitting .pair figcaption{text-align:center;color:var(--muted);margin:8px 0 0}
+.overfitting .pair b{display:block;color:var(--ink);font-size:16px}
+.overfitting .art{background:linear-gradient(155deg,#ffedc9,#f4ceac);overflow:hidden;border-radius:13px}
+.overfitting .pair figure+figure .art{background:linear-gradient(155deg,#ddf0e3,#b6d8d0)}
+.overfitting .portrait{width:100%;height:auto;display:block}
+.overfitting .verdict{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px;color:var(--ink);font-size:16px}
+.overfitting .verdict strong{font:600 24px/1.5 var(--serif)}
+.overfitting .no,.overfitting .yes{font:500 14px/1.7 var(--sans);padding:2px 8px;border-radius:5px;color:var(--jade);background:var(--sea);white-space:nowrap}
+.overfitting .no{color:var(--red);background:var(--redpale)}
+.overfitting .lab .caption{margin-top:8px}
+.overfitting .titlebar{color:var(--ink);font-weight:550;font-size:16px;gap:5px}
+.overfitting .titlebar span{font-size:14px;font-weight:400;color:var(--muted)}
+.overfitting .pet-grid,.overfitting .ballots,.overfitting #sealed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px auto 0}
+.overfitting .pet-button{padding:5px 2px 6px;display:grid;justify-items:center;border-radius:9px;position:relative;background:var(--bg);line-height:1.5;color:var(--ink);font-size:14px}
+.overfitting .pet-button[aria-pressed=true]{background:var(--sea);box-shadow:inset 0 0 0 1px var(--jade);border-color:var(--jade)}
+.overfitting .pet-button .portrait{width:clamp(49px,9.5vw,68px);margin:0 auto 4px}
+.overfitting .pet-button i{font:600 14px/20px var(--sans);color:white;position:absolute;right:5px;top:5px;background:#156358;width:20px;height:20px;border-radius:50%}
+.overfitting .pet-button i.bad{background:#963f30}
+.overfitting .board .actions button:not(.bare):not([aria-pressed=true]):not(.solid){background:var(--bg)}
+.overfitting .board #reset{flex:.48}
+.overfitting #question-pet{display:flex;align-items:center;justify-content:center;gap:14px}
+.overfitting #question-pet .portrait{width:25%;max-width:78px}
+.overfitting #question-pet strong{font:600 19px/1.55 var(--serif);color:var(--ink)}
+.overfitting #question-pet small{display:block}
+.overfitting .voter{padding:6px 3px 9px;border-radius:9px;text-align:center;background:var(--bg);border:1px solid var(--border)}
+.overfitting .voter .portrait{width:75%;max-width:92px;margin:0 auto 6px;opacity:.43}
+.overfitting .voter.voting{border-color:var(--jade)}
+.overfitting .voter.voting .portrait{opacity:1}
+.overfitting .voter b{color:var(--ink);display:block}
+.overfitting .voter span{display:block;font-size:13px;margin-top:6px}
+.overfitting .voter.voting span{color:var(--jade);font-weight:600}
+.overfitting #tally{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}
+.overfitting #tally strong{color:var(--ink);font-size:16px}
+.overfitting .score-row{margin:19px 0 9px}
+.overfitting .score-row b{font-weight:550;font-size:15px}
+.overfitting .cells{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:5px}
+.overfitting .cells span{text-align:center;font:500 18px/1.9 var(--sans);border-radius:5px}
+.overfitting .cells .right{background:var(--sea);color:var(--jade)}
+.overfitting .cells .wrong{background:var(--redpale);color:var(--red)}
+.overfitting #change{margin-top:16px;min-height:5.16em}
+.overfitting #mistakes{font-size:14px}
+.overfitting #mistakes summary{padding:7px 0;margin:auto;color:var(--red);min-height:44px}
+.overfitting .focus-note{font-size:14px;line-height:1.8;margin-top:12px;color:var(--ink);text-align:center}
+.overfitting .focus-note p{color:var(--body);margin:6px 0}
+.overfitting #sealed{gap:9px}
+.overfitting #sealed span{display:grid;place-items:center;min-height:72px;background:var(--bg);border:1px dashed var(--border);border-radius:8px;color:var(--muted);font:italic 24px/1 Georgia,serif}
+.overfitting .lab #report{min-height:0}
+.overfitting #report strong{font-size:16px}
+@media(prefers-reduced-motion:no-preference){
+ .overfitting #face-off figure:first-child .portrait{animation:lift .28s ease-out both}
+ .overfitting .pet-button[aria-pressed=true] .portrait,.overfitting .voting span,.overfitting .cells .wrong{animation:lift .23s ease-out both}
+ .overfitting .voter .portrait{transition:opacity .25s}
+ @keyframes lift{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+@media(max-width:460px),(min-width:781px) and (max-width:899px){
+ .overfitting .pet-button,.overfitting .voter figcaption{font-size:13px}
+ .overfitting .pet-grid,.overfitting .ballots{gap:6px}
+ .overfitting #tally{gap:6px}
+ .overfitting .pet-button i{right:3px;top:3px}
+ .overfitting .titlebar{font-size:15px}
+}
+@media(max-width:360px){
+ .overfitting .board{padding:10px}
+ .overfitting .pet-button,.overfitting .voter figcaption{font-size:12px}
+ .overfitting #question-pet small,.overfitting .titlebar span{font-size:13px}
+ .overfitting #tally{font-size:13px}
+ .overfitting #tally strong{font-size:14px}
+ .overfitting .no,.overfitting .yes{font-size:13px;padding:2px 5px}
+}
+
+.overfitting #report{font-size:14px}
+.overfitting .board #confirm{margin-top:12px}
+.overfitting #test #report strong{color:var(--ink)}
+.overfitting .pet-button span,.overfitting #face-off figcaption{white-space:nowrap}
+.overfitting #vote .voter b{font-size:15px}
+@media(max-width:350px){
+ .overfitting #face-off figcaption{font-size:12px}
+}

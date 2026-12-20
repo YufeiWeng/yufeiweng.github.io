@@ -1,0 +1,91 @@
+<section id="first" data-label="换张图考一考" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十七章</span>过拟合</b><small>过于贴合练习题，遇到新题反而表现更差。</small></div>
+  <h1>练习全对，<br>换张图呢？</h1>
+  <p>上一章，草地让模型认错了猫。这次，模型只看耳尖比头顶高几格。我们把这个数叫作「耳高」。</p>
+  <p class="guide">9 张训练图，它全认对了。换一只没见过的橘猫试试。</p>
+ </div>
+ <figure class="lab">
+  <div class="pair" id="face-off"></div>
+  <div class="actions" aria-label="选择考题" role="group"><button data-question="0">见过的兔子</button><button data-question="1">换成橘猫</button></div>
+  <figcaption aria-live="polite" class="verdict" id="verdict"></figcaption>
+  <p class="caption" id="explain"></p>
+  <p class="credit"><a href="#sources">原创教学插画 · 耳高由绘图设定，判断由浏览器计算</a></p>
+ </figure>
+</section>
+<section id="practice" data-label="满分从哪儿来" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>最近邻</b><small>在训练图里找耳高最接近的一张。</small></div>
+  <h2>它怎么拿到满分的？</h2>
+  <p>训练时，这个模型记下了每张图的耳高和答案。遇到考题，它就去找耳高最接近的那张图，照着答。</p>
+  <p class="guide">拿训练图考考模型。点任意一张，看模型会选中哪张训练图。</p>
+ </div>
+ <figure class="lab board">
+  <div class="apart titlebar">9 张训练图<span id="counter"></span></div>
+  <div class="pet-grid" id="roster"></div>
+  <p class="caption" id="self-note" role="status"></p>
+  <div class="actions"><button id="play">逐张试一遍</button><button id="reset" class="bare">重来</button></div>
+ </figure>
+ <p class="take">这 9 张图的耳高各不相同。用其中任何一张出题，模型都能找到原图，当然能答对。换成新图呢？</p>
+</section>
+<section id="vote" data-label="让三张图投票" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>近邻投票</b><small>找出最接近的几张图，票多的一方胜出。</small></div>
+  <h2>再看两张，<br>它会改口吗？</h2>
+  <p>回到耳高 21 格的橘猫。最接近的是 22 格的兔子。改看耳高最接近的三张呢？</p>
+  <p class="guide">选「看 3 张」，让这三张图各投一票。</p>
+ </div>
+ <figure class="lab board">
+  <div id="question-pet"></div>
+  <div class="actions" role="group" aria-label="橘猫这道题由几张图投票"><button data-vote="1">只看 1 张</button><button data-vote="3">看 3 张</button></div>
+  <div class="ballots" id="ballots"></div>
+  <figcaption aria-live="polite" id="tally"></figcaption>
+ </figure>
+ <p class="take">只看 1 张，模型把橘猫认成了兔子。看 3 张时，猫得了两票，模型就认对了。换别的题也管用吗？</p>
+</section>
+<section id="compare" data-label="比较两份成绩" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>验证集</b><small>用来比较方法、做选择的一批新题。</small></div>
+  <h2>练习少答对两题，<br>值得吗？</h2>
+  <p>训练图还是那 9 张。把刚才的橘猫和另外 8 张没参加训练的图放在一起，做一套验证题。</p>
+  <p class="guide">点「看 3 张」，再点「全看 9 张」。看看练习和验证两份成绩分别怎么变。</p>
+ </div>
+ <figure class="lab board">
+  <div class="actions" role="group" aria-label="选几张训练图投票"><button data-compare="1">只看 1 张</button><button data-compare="3">看 3 张</button><button data-compare="9">全看 9 张</button></div>
+  <div class="score-row" id="practice-score"></div>
+  <div class="score-row" id="validation-score"></div>
+  <figcaption class="caption" id="change" role="status"></figcaption>
+  <details id="mistakes">
+   <summary>逐张看验证题，查一查错在哪儿</summary>
+   <p class="credit">点一张图，查看模型参考了哪几张训练图。</p>
+   <div class="pet-grid" id="validation-grid"></div>
+   <div id="validation-detail" class="focus-note" role="status"></div>
+  </details>
+ </figure>
+ <p class="take">从看 1 张改成看 3 张，值得。练习少答对 2 道，验证题却从答对 5 道变成答对 8 道。这提示我们，只看 1 张时，模型可能过于依赖个别训练图，出现了过拟合。</p>
+</section>
+<section id="test" data-label="最后留九张新图" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>测试集</b><small>选好方法后才拿出来的一套题。</small></div>
+  <h2>最后九张，<br>你选哪种方法？</h2>
+  <p>我们已经用验证题比较过三种方法。现在再给模型 9 张没见过的图，看看用你选的方法，模型能答对几道。</p>
+  <p class="guide">第一次测试时，先决定让几张训练图投票，再点「揭晓成绩」。</p>
+ </div>
+ <figure class="lab board">
+  <div class="actions" role="group" aria-label="最后一组的投票张数"><button data-pick="1">1 张</button><button data-pick="3">3 张</button><button data-pick="9">9 张</button></div>
+  <div class="actions" id="confirm"><button class="solid" id="submit" disabled>揭晓成绩</button></div>
+  <div class="caption" role="status" id="report" aria-live="polite"></div>
+  <div id="sealed" role="group" aria-label="9 道尚未揭晓的测试题"></div>
+  <div id="opened" hidden>
+   <div class="pet-grid" id="test-grid"></div>
+   <div id="test-detail" class="focus-note" role="status"></div>
+  </div>
+  <p class="credit"><a href="#compare">回看验证成绩 ↑</a></p>
+ </figure>
+ <p class="take">下次听到「模型考了满分」，可以先问一句「它练习时见过这些题吗？」</p>
+</section>
+<!--sources-->
+<p>本章是可复算的教学实验。27 幅图的耳高和类别由本站设定，分成训练、验证、测试三组，每组 9 幅。画里的脸一样宽，耳高从头顶量到耳尖，单位是插画网格。模型直接读这个数，看不到毛色、耳朵形状或背景。真实照片还会受角度、距离和姿势影响。</p>
+<p>本章用的是 K 近邻分类器。K 表示参与投票的训练图数量。先算出每张训练图与考题图的耳高相差多少格，按耳高差从小到大排列，选前 K 张，每张一票。这里取 1、3、9，只有猫和兔子两类，票数不会打平。若耳高差相同，先取耳高较小的图。计算训练成绩时，原图本身也参加投票。</p>
+<p>练习成绩和验证成绩的差距只是线索。过拟合指模型过于贴合训练样本的特殊情况，影响了它对新样本的判断。这三组例子是为展示原理挑选的，不能用来估计真实照片上的准确率，也不能推断每次都是 3 张最好。看过测试结果再调整方法，就要另留新题来评价它。</p>
+<p>近邻分类与数据划分参考 <a href="https://cs231n.github.io/classification/" target="_blank" rel="noreferrer">斯坦福 CS231n 的图像分类讲义</a>。联动演示参考 <a href="https://mlu-explain.github.io/bias-variance/" target="_blank" rel="noreferrer">MLU-Explain 的近邻交互</a>和 <a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">R2D3 的模型调优示例</a>。延伸阅读可看 <a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting?hl=zh-cn" target="_blank" rel="noreferrer">Google 机器学习速成课的过拟合章节</a>和<a href="https://zh.d2l.ai/chapter_linear-regression/generalization.html" target="_blank" rel="noreferrer">《动手学深度学习》的泛化章节</a>。</p>
