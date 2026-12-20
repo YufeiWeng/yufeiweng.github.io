@@ -62,7 +62,7 @@ function exercise(){
   step.disabled=n===trainingSteps
   const score=Math.round(dot(kernel,examples[goal]))
   const note=n===0?'小表从全 0 开始。三张图得分相同。':
-   n===1?'三个白格各加了 10。'+target+'得了 30 分，全白图也得了 30 分。':
+   n===1?'小表里，'+target+'对应的三个数各加了 10。'+target+'得了 30 分，全白图也得了 30 分。':
    n===2?'全白图分太高了。周围开始出现负数，抵掉了一部分分数。':
    n===trainingSteps?target+'已经有 '+score+' 分。换个目标，从头学一次，看看小表会怎么变。':
    '第 '+n+' 轮，'+target+'得 '+score+' 分，离目标还差 '+(100-score)+' 分。'
@@ -126,7 +126,7 @@ function testPhoto(){
   write($('response'),showNum(v))
   write($('sent'),showNum(Math.max(0,v)))
   aria($('scan-photo'),'label','第 '+(y+1)+' 行，第 '+(x+1)+' 列。点按照片或用方向键移动。')
-  const note=key==='hair'?(axis==='h'?'切到「找竖线」看分数变化。也可以点原图换位置。':'同一格换成竖线小表，白胡须的反应弱了。'):
+  const note=key==='hair'?(axis==='h'?'切到「找竖线」看分数变化。也可以点原图换位置。':'换成竖线小表，白胡须的反应弱了。再切回「找横线」，点「胡须下方」，看看负分传到下一层时变成了多少。'):
    key==='brow'?(axis==='h'?'这根毛接近竖直。换成「找竖线」看看。':'额头的毛也能得高分。亮点只能说明这里像一条竖线。'):
    v<0?'这格算出了负分。下一层收到 0，这里就暗了。':'这里传出的是正分。点照片，换一处试试。'
   write($('response-note'),note)

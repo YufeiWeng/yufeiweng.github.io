@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>遮住胡须，还认得猫吗？ · 卷积神经网络 · 重明</title>
-<meta name="description" content="移动灰条，看看电脑还认不认得 Chelsea。自己训练一个卷积核，再看真正的卷积神经网络怎样从一张照片算出分类得分。">
+<title>添一横，它就认成 7 吗？ · 卷积神经网络 · 重明</title>
+<meta name="description" content="亲手写个数字，看看用 MNIST 训练的卷积神经网络如何打分。对比三个训练阶段，逐层看笔迹变成特征图，再试着遮住 Chelsea 的胡须。">
 <!--icon--><style>/*styles*/</style>
 </head>
 <body class="neural">
@@ -18,8 +18,8 @@
   <nav>
    <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
    <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
-   <div id="toc" hidden><div class="menu-title apart">第五章　卷积神经网络<small id="menu-count">01 / 07</small></div>
-    <a href="#first">遮住胡须，还认得猫吗</a><a href="#train">教一张小表找线</a><a href="#apply">拿照片试一试</a><a href="#combine">两条线怎样拼成窗角</a><a href="#layers">跟着照片逐层看</a><a href="#scores">家猫得分从哪里来</a><a href="#cover">让电脑改口</a>
+   <div id="toc" hidden><div class="menu-title apart">第五章　卷积神经网络<small id="menu-count">01 / 09</small></div>
+    <a href="#first">给 1 添一横</a><a href="#mnist">用 MNIST 学认数字</a><a href="#train">教一张小表找线</a><a href="#apply">用小表找笔画</a><a href="#combine">两条线怎样拼成窗角</a><a href="#path">跟着数字逐层看</a><a href="#layers">从认数字到认猫</a><a href="#scores">家猫得分从哪里来</a><a href="#cover">让电脑改口</a>
     <a class="chapter-link" href="features.html#context">← 第四章　特征</a>
     <a class="chapter-link" href="convolution.html">第三章　滤镜与卷积</a>
     <a class="chapter-link" href="edges.html">第二章　边缘</a>
@@ -38,28 +38,73 @@
  <section id="first" class="spread opening">
   <div class="lead">
    <div class="kicker"><b><span>第五章</span>卷积神经网络</b><small>从例子中学会找线索，再一层层组合起来。</small></div>
-   <h1>遮住胡须，<br>还认得猫吗？</h1>
-   <p>在相册里搜「猫」，电脑凭什么能找到 Chelsea？上章我们教它找白线。要是把白胡须遮住呢？</p>
-   <p class="guide">遮胡须和遮眼睛，哪次得分降得更多？</p>
+   <h1>添一横，<br>它就认成 7 吗？</h1>
+   <p>从 1 的顶端沿虚线向左拖，给它添一横。你觉得写到哪儿才像 7？</p>
+   <p class="guide">盯住 1 和 7 的得分，看看电脑什么时候改口。点「自己写」就能换成你的字。</p>
   </div>
-  <figure class="lab mask-lab">
-   <div class="mask-photo" id="band-photo">
-    <canvas width="224" height="224" id="band-view" role="img" aria-label="Chelsea 的正方形照片"></canvas>
-    <div class="score-tag">家猫得分 <strong id="cat-value"></strong></div>
+  <figure class="lab panel" id="digit-lab">
+   <div class="apart">
+    <div class="switch" role="group" aria-label="选择手写方式"><button data-ink="demo">添一横</button><button data-ink="free">自己写</button><button data-ink="test">看考题</button></div>
+    <span class="credit"><span>本机识别</span> <span>不上传</span></span>
    </div>
-   <div class="actions" role="group" aria-label="遮挡位置"><button data-band="-1">原图</button><button data-band="160">遮胡须</button><button data-band="52">遮眼睛</button></div>
-   <div class="slider"><label for="band">移动灰条</label><input type="range" min="-1" max="160" value="-1" id="band"><output id="difference" for="band"></output></div>
-   <figcaption id="band-note" aria-live="polite" class="caption"></figcaption>
-   <div class="credit">SqueezeNet 1.1 预先实测 · 家猫五类得分之和</div>
+   <div class="ink-pair">
+    <div class="paper">
+     <canvas id="digit-pad" width="448" height="448" role="img" aria-label="沿虚线拖动或使用下方滑块给 1 添一横。切换到自己写后可自由书写。"></canvas>
+     <span id="pen-hint" hidden>写一个数字</span>
+    </div>
+    <canvas id="test-image" class="pixel-map" width="28" height="28" role="img" aria-label="MNIST 测试图" hidden></canvas>
+    <div class="prediction">
+     <div>模型猜<strong id="digit-guess"></strong></div>
+     <small id="rank-label"></small>
+     <div id="digit-ranks"></div>
+    </div>
+   </div>
+   <div class="slider" id="crossbar">
+    <button class="solid" id="digit-play">慢慢添</button>
+    <input type="range" id="digit-length" min="0" max="100" value="0" aria-label="示例横线的长度">
+    <button id="digit-tie">找临界点</button>
+   </div>
+   <div class="actions" id="ink-tools" hidden><button id="digit-undo">撤销一笔</button><button id="digit-clear">清空重写</button></div>
+   <div id="test-tools" hidden>
+    <div class="actions" id="test-choices" role="group" aria-label="切换 MNIST 测试图片">
+     <button data-paper="0">第 1 张</button><button data-paper="1">第 2 张</button><button data-paper="2">第 3 张</button><button data-paper="3">第 4 张</button>
+    </div>
+    <div class="credit">特选两张猜对的、两张猜错的 · <a href="#digit-sources">MNIST 来源</a></div>
+   </div>
+   <figcaption class="caption" id="digit-note" role="status"></figcaption>
   </figure>
+ </section>
+ <section id="mnist" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>02</span>MNIST</b><small>一套标好了答案的手写数字图片。</small></div>
+   <h2>它怎么学认数字？</h2>
+   <p>电脑把笔迹转成一张 28 × 28 像素的灰度图。它给 0 到 9 各打一个分，分数加起来是 100%。谁得分最高，就选谁。</p>
+   <p>训练时，模型先猜，再对照答案，调整用来打分的数。把 6 万张训练图看完一遍算一轮。另留 1 万张当考题，训练时一张也不给它看。「看考题」里的四张就选自这里。</p>
+   <p class="guide">依次点三行。对同一个字，模型在三个训练阶段打的分有什么变化？</p>
+  </div>
+  <figure class="lab panel" id="checkpoints">
+   <div class="ink-pair">
+    <figure><canvas class="pixel-map" id="digit-input" role="img" aria-label="模型收到的灰度图" width="28" height="28"></canvas><figcaption>输入 · 28 × 28</figcaption></figure>
+    <figure><div id="digit-bars"></div><figcaption id="checkpoint-guess"></figcaption></figure>
+   </div>
+   <div class="learn-record"><span>训练进度</span><span>猜这个字</span><span>1 万题答对</span></div>
+   <div role="group" id="model-rows" aria-label="选择训练进度">
+    <button class="learn-record" data-snapshot="0"><span>还没学</span><b></b><span></span></button>
+    <button class="learn-record" data-snapshot="1"><span>学了 1,024 张</span><b></b><span></span></button>
+    <button class="learn-record" data-snapshot="2"><span>学完 8 轮</span><b></b><span></span></button>
+   </div>
+   <figcaption class="caption" id="checkpoint-note" role="status"></figcaption>
+   <div class="credit"><a href="#first">换个字试试</a> · <a href="#digit-sources">MNIST 数据与训练方法</a></div>
+  </figure>
+  <p class="take">开头「看考题」里的<a id="see-fourth" href="#first">第 4 张</a>标的是 7。学完 8 轮的模型却给 8 打了 92.9% 的高分。要看它认得准不准，还得看整套考题答对了多少。</p>
  </section>
  <section id="train" class="spread">
   <div class="lead">
-   <div class="kicker"><b><span>02</span>训练</b><small>对照答案，一次次调整小表里的数。</small></div>
+   <div class="kicker"><b><span>03</span>训练</b><small>对照答案，一次次调整小表里的数。</small></div>
    <h2>谁来填这九个数？</h2>
-   <p>认猫的网络里也有第三章学过的小表，叫卷积核。先教一张表找横线。我们只给目标，横线得 100 分，竖线图和全白图各得 0 分。</p>
+   <p>给 1 添的那一横，电脑怎么找？先做个独立的小实验，只教一张 3 × 3 的小表找横线。这张小表就是卷积核。选「横线」时，目标是横线得 100 分，竖线和全白图各得 0 分。</p>
    <p class="guide">白格算 1，黑格算 0。把白格对应的数加起来，就是这张图的分数。训练用小数，表里的数和得分分别取整。把画面上的整数相加，有时会和得分相差几分。</p>
-   <p class="guide">点「学一轮」。分数低于目标，电脑就往上调白格对应的数。高了就往下调。</p>
+   <p class="guide">点「学一轮」。得分低于目标就把白格对应的数调高，高于目标就调低。这里一轮只看三张图，三张图的调整合起来算。</p>
   </div>
   <div class="lab panel">
    <div class="learn-head apart"><span>教它找什么？</span><div class="switch" role="group" aria-label="训练目标"><button data-goal="h">横线</button><button data-goal="v">竖线</button></div></div>
@@ -86,9 +131,24 @@
  </section>
  <section id="apply" class="spread">
   <div class="lead">
-   <div class="kicker"><b><span>03</span>激活</b><small>决定哪些信号往下一层传。</small></div>
-   <h2>小表能找到<br>真的白胡须吗？</h2>
-   <p>把学了 24 轮的两张小表分别扫过照片。每个位置都算一个分数。特征图上越亮，表示这里得分越高。</p>
+   <div class="kicker"><b><span>04</span>激活</b><small>决定哪些信号往下一层传。</small></div>
+   <h2>它找到那一横了吗？</h2>
+   <p>现在用两张各学了 24 轮的小表，一张找横线，一张找竖线。扫过数字时，每个位置算一个分数，得分越高就画得越亮。这样画出来的就是特征图。</p>
+   <p class="guide">在 1 和 7 之间切换。看「找横线」那张图，哪里多了一道亮光？</p>
+  </div>
+  <figure class="lab panel">
+   <div class="corner-strip">
+    <figure><canvas class="pixel-map" id="toy-ink" width="28" height="28" role="img" aria-label="示例的输入图"></canvas><figcaption>输入</figcaption></figure>
+    <figure><canvas class="pixel-map" id="toy-h" width="28" height="28" role="img" aria-label="横线小表的特征图"></canvas><figcaption>找横线</figcaption></figure>
+    <figure><canvas class="pixel-map" id="toy-v" width="28" height="28" role="img" aria-label="竖线小表的特征图"></canvas><figcaption>找竖线</figcaption></figure>
+   </div>
+   <div class="actions" role="group" aria-label="给小表换个数字"><button data-toy="1">看 1</button><button data-toy="7">看 7</button><button data-toy="mine">开头的字</button></div>
+   <figcaption class="caption" id="toy-note" role="status"></figcaption>
+  </figure>
+  <div class="field-lab spread">
+  <div class="lead">
+   <h3>换成一根白胡须呢？</h3>
+   <p>先用找横线的小表扫过 Chelsea 的照片，看看哪些格子会亮。再换成找竖线的小表呢？</p>
    <p class="guide">这里用 ReLU 这条规则，正分照传，负分变成 0。算出一格的分数，再决定传多少，就是一个「神经元」在做的事。</p>
   </div>
   <figure class="lab">
@@ -107,10 +167,11 @@
    <div class="actions" role="group" aria-label="检查照片上的位置"><button data-pick="hair">白胡须</button><button data-pick="below">胡须下方</button><button data-pick="brow">额头</button></div>
    <figcaption class="caption" id="response-note" aria-live="polite"></figcaption>
   </figure>
+  </div>
  </section>
  <section id="combine" class="spread">
   <div class="lead">
-   <div class="kicker"><b><span>04</span>叠层</b><small>上一层的几张特征图，成为下一层的输入。</small></div>
+   <div class="kicker"><b><span>05</span>叠层</b><small>上一层的几张特征图，成为下一层的输入。</small></div>
    <h2>一横一竖，<br>一定是个窗角吗？</h2>
    <p>先看窗框左上角。第一层用两张小表分别找横线和竖线。第二层对准同一个窗角，在横线图上看右边一格，在竖线图上看下边一格，把两格的得分加起来。</p>
    <p class="guide">让竖边断开一截。两条线还在，原来的窗角还在吗？</p>
@@ -143,12 +204,54 @@
    </figure>
   </div>
  </section>
+ <section id="path" class="spread">
+  <div class="lead">
+   <div class="kicker"><b><span>06</span>逐层观察</b><small>跟着一个数字走过真实的卷积神经网络。</small></div>
+   <h2>这几笔，<br>怎么变成十个分数？</h2>
+   <p>回到学完 8 轮的模型。训练时，它先猜，再对照答案，从最后一层往前算出各层的小表该怎么调。现在小表固定了，我们从开头的字出发，顺着看它怎样打分。</p>
+   <p class="guide">第一层有八张特征图，每张叫一个通道。点「换通道」，看每张图里哪一笔最显眼。再从「卷积一」依次点到「打分」。</p>
+  </div>
+  <figure class="lab" id="digit-path">
+   <div class="stage-pair">
+    <figure><canvas class="pixel-map" id="path-input" width="28" height="28" role="img" aria-label="当前数字的 28 乘 28 像素输入"></canvas><figcaption id="path-legend"></figcaption></figure>
+    <figure><canvas class="pixel-map" id="path-map" width="28" height="28" role="img" aria-label="当前通道的真实反应"></canvas><div id="path-scores" hidden></div><figcaption id="path-title"></figcaption></figure>
+   </div>
+   <div class="stages" role="group" aria-label="数字模型的计算步骤">
+    <button data-hop="0">卷积一</button><button aria-label="第一次缩小" data-hop="1">缩小</button><button data-hop="2">卷积二</button><button aria-label="第二次缩小" data-hop="3">缩小</button><button data-hop="4">打分</button>
+   </div>
+   <div class="slider">
+    <button class="solid" id="path-play">逐层看</button><input type="range" id="path-step" min="0" max="4" value="0" aria-label="选择数字模型的计算步骤">
+    <button id="next-map">换通道</button>
+   </div>
+   <figcaption class="caption" id="path-note" role="status"></figcaption>
+   <div class="credit" id="map-key">每张图单独调亮。只在同一张图里比较明暗。</div>
+   <div class="slider" id="path-stroke"><label for="path-length">横线长度</label><input id="path-length" type="range" min="0" max="100" value="0"><output id="path-guess" for="path-length"></output></div>
+   <div class="credit" id="path-edit" hidden><a href="#first">回到开头换个字</a></div>
+  </figure>
+  <p class="take">添一笔，输入的像素就变了。各层小表里的数都没变，重新算出的分数却可能让另一个数字排到第一。</p>
+ </section>
  <section id="layers" class="spread">
   <div class="lead">
-   <div class="kicker"><b><span>05</span>卷积神经网络</b><small>许多卷积核分层协作，简称 CNN。</small></div>
-   <h2>走到深层，<br>还看得出是猫吗？</h2>
-   <p>换回开头认猫的网络。训练时，它先猜照片里有什么，再对照正确答案，从最后一层往前算，看看每层的小表该怎么调。</p>
-   <p class="guide">每层能算出许多张特征图，每张叫一个「通道」。点小图切换通道，拖滑块换层。</p>
+   <div class="kicker"><b><span>07</span>照片分类</b><small>换一个在照片上学过的网络。</small></div>
+   <h2>遮住胡须，<br>还认得猫吗？</h2>
+   <p>刚才的网络只会在十个数字里选。要认出 Chelsea 是猫，得换一个学过猫、狗等 1,000 类事物的网络。它也会一层层提取特征，再给每一类打分。</p>
+   <p class="guide">遮胡须和遮眼睛，哪次家猫得分降得更多？</p>
+  </div>
+  <figure class="lab mask-lab">
+   <div class="mask-photo" id="band-photo">
+    <canvas width="224" height="224" id="band-view" role="img" aria-label="Chelsea 的正方形照片"></canvas>
+    <div class="score-tag">家猫得分 <strong id="cat-value"></strong></div>
+   </div>
+   <div class="actions" role="group" aria-label="遮挡位置"><button data-band="-1">原图</button><button data-band="160">遮胡须</button><button data-band="52">遮眼睛</button></div>
+   <div class="slider"><label for="band">移动灰条</label><input type="range" min="-1" max="160" value="-1" id="band"><output id="difference" for="band"></output></div>
+   <figcaption id="band-note" aria-live="polite" class="caption"></figcaption>
+   <div class="credit">SqueezeNet 1.1 预先实测 · 家猫五类得分之和</div>
+  </figure>
+  <div class="field-lab spread">
+  <div class="lead">
+   <h3>走到深层，还看得出是猫吗？</h3>
+   <p>这次看无遮挡的原图。和刚才的手写数字一样，照片经过不同的小表，也会产生许多张特征图。</p>
+   <p class="guide">点小图切换通道，拖滑块换层。</p>
   </div>
   <figure class="lab">
    <div class="stage-pair">
@@ -165,11 +268,12 @@
    <figcaption class="caption" id="stage-note" aria-live="polite"></figcaption>
    <div class="credit">模型真实输出 · 各图单独调亮，亮处表示这张图里反应较强的位置。</div>
   </figure>
+  </div>
  </section>
  <section id="scores" class="spread">
   <div class="lead">
-   <div class="kicker"><b><span>06</span>分类</b><small>让候选答案按得分排队。</small></div>
-   <h2>开头的 98.7%，<br>是怎么算出来的？</h2>
+   <div class="kicker"><b><span>08</span>分类</b><small>让候选答案按得分排队。</small></div>
+   <h2>原图的 98.7%，<br>是怎么算出来的？</h2>
    <p>最后有 1,000 张图，对应 1,000 个类别。这个网络把每张图的数取平均，再把这一千个数换成总和为 100% 的得分。</p>
    <p class="guide">把五类家猫的得分加起来。遮住胡须或眼睛后，哪一类排第一？家猫总分又变了多少？</p>
   </div>
@@ -182,7 +286,7 @@
  </section>
  <section id="cover" class="spread">
   <div class="lead">
-   <div class="kicker"><b><span>07</span>遮挡实验</b><small>只换遮挡位置，比较同一模型的判断。</small></div>
+   <div class="kicker"><b><span>09</span>遮挡实验</b><small>只换遮挡位置，比较同一模型的判断。</small></div>
    <h2>怎样让它改口？</h2>
    <p>换一张更大的灰纸。试着拖动它，让排在第一位的答案变成一只狗。</p>
    <p class="guide">纸的大小固定。先遮照片下方，再慢慢移到脸中央。</p>
@@ -200,16 +304,20 @@
   </figure>
   <p class="take">挪动灰纸，猫还是那只猫。变的是模型能用的线索，以及它据此给出的答案。</p>
  </section>
- <div class="close-note"><h3>上章找线，这章认猫。</h3>
-  <p>上章，我们规定一条线要多亮、多长。这章，训练让网络自己调出许多张小表。只给一张新照片时，小表已经固定，网络用它们一步步算出得分。</p>
+ <div class="close-note"><h3>从认一个数字，到找出每只猫。</h3>
+  <p>上章由我们规定要找哪些线条。这章，网络从例子里学会了怎样组合线索，给整张图选一个答案。要是照片里有好几只猫，怎么把它们一只只找出来？</p>
  </div>
  <div class="chapter-end"><a class="read-more" href="features.html#context">← 上一章《特征》</a><a class="read-more" href="detection.html">目标检测 <span>→</span></a></div>
 </main>
-<footer><details><summary>照片、模型、计算方法和参考资料</summary>
+<footer><details id="digit-sources"><summary>手写数字、照片、模型与计算方法</summary>
+<p>第 1、2、6 节用的是重明训练的小型卷积神经网络（CNN）。<a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">MNIST 手写数字数据集</a>源自 NIST，整理者包括 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges。Keras 标注原数据采用 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>。「看考题」中的四张图取自该数据集的测试集（从 0 开始编号，依次为 2、0、2018、3808），© Yann LeCun 和 Corinna Cortes。原始灰度值和标注未改，四张图沿用上述许可。它们是为对比而挑选的，不能用这四张估计总体准确率。添横示例由本站绘制。手写内容只在本页内存中处理，既不上传，也不用于训练。</p>
+<p>训练时随机微调图片的方向、大小、位置和笔画粗细。每批先预测，再与标签比较，把误差从后往前传，更新各层参数。我们保存了随机初始化、学过 1,024 张和完成 8 轮时的参数。每次都用同一批 1 万张测试图计数。切换进度时，浏览器用相应参数重新计算当前笔迹的得分。</p>
+<p>手写和添横示例的笔迹按比例放进 20 × 20 的区域，再按笔迹重心对齐到 28 × 28 的灰度图。网格、虚线和笔迹颜色不参与计算。测试集的图片直接使用原来的 28 × 28 像素。两层卷积都用 3 × 3 小表，边缘补零，负数归零，各接一次 2 × 2 最大池化。最后把 16 张 7 × 7 图中的 784 个数分别加权求和、加上偏置，再用 softmax 换成十项总和为 100% 的得分。页面分别取整或保留一位小数。真实手写和测试图的写法可能不同。</p>
+<p>数字实验的教学思路参考 Adam W. Harley 的<a href="https://adamharley.com/nn_vis/" target="_blank" rel="noreferrer">交互式卷积网络</a>、<a href="https://www.3blue1brown.com/lessons/neural-networks" target="_blank" rel="noreferrer">3Blue1Brown 手写数字讲解</a>与<a href="https://zh.d2l.ai/chapter_convolutional-neural-networks/lenet.html" target="_blank" rel="noreferrer">《动手学深度学习》LeNet 一节</a>。网页的模型、代码与图示由本站独立制作。</p>
 <p>《Chelsea the cat》，摄影 Stefan van der Walt，取自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，采用 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。找线用前四章的 448 × 288 图片。分类用同一张照片居中裁出的 288 × 288 区域，双线性缩放到 224 × 224。</p>
-<p>第 2 至 4 节为独立的小实验。浏览器从全零开始，按三张图的目标分数训练单个无偏置的线性卷积核。每轮将每张图的「目标减得分」乘 0.1，加到该图白格对应的权重上，三张图的改动一次合并。这是对平方误差做梯度下降。这里只学一张表，计算训练分数时不截断负数。</p>
-<p>在原图上用第三章的逐格乘加法，灰度除以 255，边界复制最近的值，负分归零。显示特征图时增强了弱信号。窗角用两个方向各学 24 轮的卷积核，第二层只拿右邻和下邻的指定通道。演示的组合规则、亮线目标与后面的分类模型彼此独立。</p>
-<p>第 1、5、6、7 节为 <a href="https://github.com/onnx/models/tree/main/validated/vision/classification/squeezenet" target="_blank" rel="noreferrer">ONNX Model Zoo · SqueezeNet 1.1</a>（opset 7）的预计算结果。模型在 ImageNet 上训练。这一版使用 ONNX Runtime 1.23.2 在 CPU 上推理。页面只含输入、精选特征图和得分，读者操作不上传。这个实验没有使用手机相册的内部模型。</p>
+<p>第 3 至 5 节为独立的小实验。浏览器从全零开始，按三张图的目标分数训练单个无偏置的线性卷积核。每轮将每张图的「目标减得分」乘 0.1，加到该图白格对应的权重上，三张图的改动一次合并。这是对平方误差做梯度下降。这里只学一张表，计算训练分数时不截断负数。</p>
+<p>第 4 节在数字和照片上用第三章的逐格乘加法，灰度换算到 0 至 1，边界复制最近的值，负分归零。数字特征图按各自最大值着色。照片的特征图增强了弱信号。窗角用两个方向各学 24 轮的卷积核，第二层只拿右邻和下邻的指定通道。演示的组合规则、亮线目标与后面的分类模型彼此独立。</p>
+<p>第 7 至 9 节为 <a href="https://github.com/onnx/models/tree/main/validated/vision/classification/squeezenet" target="_blank" rel="noreferrer">ONNX Model Zoo · SqueezeNet 1.1</a>（opset 7）的预计算结果。模型在 ImageNet 上训练。这一版使用 ONNX Runtime 1.23.2 在 CPU 上推理。页面只含输入、精选特征图和得分，读者操作不上传。这个实验没有使用手机相册的内部模型。</p>
 <p>灰条高 64 像素，每次移动 1 像素。方块边长 144，每次移动 4 像素。遮罩用 RGB (128, 128, 128)，在标准化之前添加。遮挡本身也引入了新的边界。结果只反映这个模型、这张照片和这种遮法，不能据此认定它只看某一个部位。</p>
 <p>展示了首层激活、两个组合模块的输出和分类前的响应。每处只挑三个通道，各自按峰值着色。中间层还包含压缩空间尺寸的池化等步骤。深层的一个亮点可以用到原图的一大片区域，不能直接当成物体的位置。</p>
 <p>最后一层每张图先取平均，再对 1,000 个数做 softmax。家猫合计为 tabby、tiger cat、Persian cat、Siamese cat、Egyptian cat 五项之和。各项独立四舍五入，总分使用未取整的数计算。分数体现模型的偏好，不能用来鉴定猫的品种或衡量它在其他照片上的准确率。</p>

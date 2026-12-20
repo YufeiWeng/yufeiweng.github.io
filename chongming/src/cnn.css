@@ -159,3 +159,79 @@
  .neural #combine h2 br,.neural #apply h2 br{display:inline}
  .neural .slider input[type=range]{min-width:0}
 }
+/* Live digit input and linked model readouts. */
+#digit-lab,#checkpoints,#digit-path{width:min(100%,524px);justify-self:center}
+#digit-lab .switch button{padding:6px 11px}
+#test-tools .credit{margin-top:10px}
+#digit-lab .apart{gap:6px;flex-wrap:wrap}
+#digit-lab .apart .credit{margin-left:auto}
+#digit-lab .apart .credit span{white-space:nowrap}
+.ink-pair{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(16px,2.4vw,30px);margin:16px 0 12px}
+.paper{position:relative;background-color:#fffdf5;border-radius:9px;box-shadow:0 0 0 1px #ae65465e;isolation:isolate}
+.paper:before,.paper:after{content:'';position:absolute;pointer-events:none;z-index:-1}
+.paper:before{inset:0;background:linear-gradient(#b0624121 1px,transparent 1px),linear-gradient(90deg,#b0624121 1px,transparent 1px);background-size:25% 25%}
+.paper:after{inset:0;background:linear-gradient(45deg,transparent 49.75%,#b0624124 49.75% 50.25%,transparent 50.25%),linear-gradient(-45deg,transparent 49.75%,#b0624124 49.75% 50.25%,transparent 50.25%)}
+#pen-hint{position:absolute;inset:0;display:grid;place-items:center;color:#8c4839;font:17px var(--serif);pointer-events:none}
+#digit-pad{touch-action:none;-webkit-touch-callout:none;cursor:crosshair}
+.prediction{line-height:1.3;min-width:0}
+.prediction>div:first-child{display:flex;align-items:center;gap:.8em;color:var(--body);font-size:15px;margin-bottom:12px}
+#digit-guess{font:600 clamp(46px,5.3vw,65px)/1 Georgia,serif;color:var(--jade);font-variant-numeric:lining-nums}
+#digit-ranks>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 8px;margin-top:9px;font-size:15px}
+#digit-ranks span{text-align:right}
+#digit-ranks i{height:7px;grid-column:1/-1;border-radius:3px;background:linear-gradient(to right,var(--muted) var(--score),var(--border) var(--score))}
+#digit-ranks .leading{color:var(--jade);font-weight:600}
+#digit-ranks .leading i{background:linear-gradient(to right,var(--jade) var(--score),var(--border) var(--score))}
+#crossbar,#ink-tools{margin:0;min-height:48px}
+#crossbar button,#digit-path .slider button{padding:7px 11px;white-space:nowrap;min-width:5.4em}
+#digit-lab .caption,#checkpoints .caption{margin-top:9px}
+.neural #mnist .lead p+p{margin-top:10px}
+.neural canvas.pixel-map{image-rendering:pixelated}
+#checkpoints .ink-pair{grid-template-columns:1fr 2fr;margin-top:0;align-items:end;gap:16px}
+#checkpoints figcaption{text-align:center;margin-top:6px}
+#digit-bars{aspect-ratio:2/1}
+#path-scores{aspect-ratio:1}
+#path-scores,#digit-bars{display:flex;gap:3%;align-items:stretch}
+#path-scores>div,#digit-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:13px;color:var(--muted)}
+#path-scores i,#digit-bars i{width:100%;flex:1;background:var(--shade);position:relative;border-radius:3px;overflow:hidden}
+#path-scores b,#digit-bars b{position:absolute;inset:auto 0 0;background:var(--muted)}
+#path-scores .best b,#digit-bars .best b{background:var(--jade)}
+#path-scores .best,#digit-bars .best{color:var(--jade);font-weight:700}
+#checkpoints .learn-record{display:grid;align-items:center;grid-template-columns:1.3fr 1fr 1.15fr;gap:5px;width:100%;font-size:15px;padding:9px;text-align:center}
+#checkpoints div.learn-record{color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+.learn-record :first-child{text-align:left}
+.learn-record :last-child{text-align:right}
+#model-rows{display:grid;gap:6px}
+#model-rows [aria-pressed=true]{background:var(--mint);color:var(--jade);border-color:var(--jade)}
+#digit-path .stages button{font-size:14px}
+#digit-path .slider{margin-top:10px}
+#path-stroke{border-top:1px solid var(--border);padding-top:6px}
+#path-edit a{display:inline-flex;min-height:44px;align-items:center}
+#path-guess{min-width:3em}
+@media(max-width:780px){
+ .ink-pair{gap:clamp(13px,4.3vw,24px);margin:15px 0}
+ #digit-lab .switch button{min-width:68px}
+ #digit-lab .prediction>div:first-child{font-size:14px;gap:9px;margin-bottom:8px}
+ #digit-guess{font-size:clamp(36px,11vw,56px)}
+ #digit-ranks>div{font-size:14px;gap:3px 5px;margin-top:6px}
+ #digit-ranks i{height:6px}
+ #rank-label{font-size:13px}
+ #digit-path .stages{gap:5px}
+ #digit-path .stages button,#crossbar button,#digit-path .slider button{font-size:13px}
+ #digit-bars>div,#path-scores>div{font-size:12px}
+ #checkpoints .learn-record{font-size:14px}
+ #crossbar,#digit-path .slider{gap:10px}
+}
+@media(max-width:410px){
+ #digit-lab .apart{gap:4px}
+ #digit-lab .switch button{min-width:55px;padding:5px 6px}
+ #digit-lab .switch{gap:4px}
+ #digit-lab .apart .credit{min-width:4.2em;flex:1;max-width:8em}
+ #digit-lab .ink-pair{grid-template-columns:1.18fr 1fr}
+ #checkpoints .learn-record{padding:9px 6px;gap:3px;font-size:13px}
+ #checkpoints .ink-pair{gap:10px}
+ #checkpoints figcaption,#checkpoints div.learn-record{font-size:12px}
+ #digit-ranks>div{font-size:13px}
+ #digit-path .stages{gap:4px}
+ #digit-path .stages button{padding-inline:0}
+ #crossbar button,#digit-path .slider button{padding:6px 8px;min-width:4.7em}
+}

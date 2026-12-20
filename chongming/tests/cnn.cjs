@@ -89,13 +89,134 @@ async function drag(p,selector,mobile,from,to){
   await p.mouse.move(a.x,a.y);await p.mouse.down();await p.mouse.move(b.x,b.y,{steps:7});await p.mouse.up()
  }
 }
+// Fixed scores from the PyTorch run. The browser receives only the pixels.
+async function verifyDigits(p){
+ const file=JSON.parse(fs.readFileSync(path.join(base,'media','mnist.json'),'utf8'))
+ assert.deepEqual(await p.evaluate(()=>digitData),file)
+ assert.equal(file.testSize,10000)
+ assert.deepEqual(file.snapshots.map(s=>[s.seen,s.correct]),[[0,1082],[1024,4299],[480000,9891]])
+ assert.deepEqual(file.samples.map(s=>[s.index,s.label]),[[2,1],[0,7],[2018,1],[3808,7]])
+ const expected=[
+  [[1,10.81643],[1,14.11376],[1,99.79869]],
+  [[5,10.91904],[7,13.55848],[7,99.99033]],
+  [[9,11.03151],[3,12.54310],[7,50.42764]],
+  [[1,11.18134],[1,12.62391],[8,92.90057]]
+ ]
+ const actual=await p.evaluate(()=>{
+  const models=digitData.snapshots.map(s=>digitModel(s.weights))
+  return digitData.samples.map(s=>models.map(net=>{
+   const x=Float32Array.from(atob(s.pixels),v=>v.charCodeAt(0)/255)
+   const {maps,scores,rank}=net(x)
+   return [rank[0],scores[rank[0]],scores.reduce((a,b)=>a+b),maps.map(x=>x.length)]
+  }))
+ })
+ actual.forEach((samples,i)=>samples.forEach(([top,score,total,shapes],j)=>{
+  assert.equal(top,expected[i][j][0])
+  assert(Math.abs(score-expected[i][j][1])<.001)
+  assert(Math.abs(total-100)<1e-8)
+  assert.deepEqual(shapes,[784,8*784,8*196,16*196,16*49])
+ }))
+}
+async function digitExercise({p,press,same},width){
+ const input=()=>p.locator('#digit-input').evaluate(c=>c.toDataURL())
+ const map=()=>p.locator('#path-map').evaluate(c=>c.toDataURL())
+ const mobile=width<=780
+ await same('digit-guess','1')
+ const one=await input()
+ if([320,390,768,820,1280,1440].includes(width)){
+  await drag(p,'#digit-pad',mobile,[135,36],[35,40])
+  await same('digit-guess','7')
+  assert.equal(await p.getAttribute('[data-ink="demo"]','aria-pressed'),'true')
+  await drag(p,'#digit-pad',mobile,[35,40],[135,36])
+  await same('digit-guess','1')
+ }
+ await press('#digit-tie')
+ const tie=Number(await p.inputValue('#digit-length'))
+ assert(tie>0&&tie<100)
+ const [a,b]=await p.locator('#digit-ranks div:visible span').allTextContents()
+ assert(Math.abs(parseFloat(a)-parseFloat(b))<10)
+ await p.press('#digit-length','End');await same('digit-guess','7')
+ await same('path-guess','猜 7')
+ assert.equal(await p.inputValue('#path-length'),'100')
+ assert.notEqual(await input(),one)
+ await press('[data-ink="test"]')
+ await press('[data-paper="3"]')
+ await same('digit-guess','8')
+ assert.match(await p.textContent('#digit-note'),/7.*92\.9%.*8/)
+ await layout(p)
+ await press('[data-ink="free"]')
+ await same('digit-guess','—')
+ await layout(p)
+ if(![320,390,768,820,1280,1440].includes(width))return
+ if(width===390)await verifyDigits(p)
+ await drag(p,'#digit-pad',mobile,[135,36],[89,188])
+ await same('digit-guess','1')
+ const firstStroke=await input()
+ await drag(p,'#digit-pad',mobile,[135,36],[35,40])
+ await same('digit-guess','7')
+ assert.notEqual(await input(),firstStroke)
+ await press('#digit-undo')
+ assert.equal(await input(),firstStroke)
+ await press('[data-ink="demo"]')
+ await same('digit-guess','7')
+ await press('[data-ink="free"]')
+ assert.equal(await input(),firstStroke)
+ await press('#digit-clear')
+ await same('digit-guess','—')
+ assert(await p.isDisabled('#digit-undo'))
+ assert.equal(await p.locator('#digit-bars .best').count(),0)
+ await press('[data-ink="test"]')
+ for(const [i,guess] of ['1','7','7','8'].entries()){
+  await press('[data-paper="'+i+'"]')
+  await same('digit-guess',guess)
+  assert.equal(await input(),await p.locator('#test-image').evaluate(c=>c.toDataURL()))
+  assert.equal(await input(),await p.locator('#path-input').evaluate(c=>c.toDataURL()))
+ }
+ for(const [i,guess] of ['1','1','8'].entries()){
+  await press('[data-snapshot="'+i+'"]')
+  assert.equal(await p.textContent('#digit-bars .best span'),guess)
+  assert.equal(await p.textContent('[data-snapshot="'+i+'"] b'),guess)
+  await same('digit-guess','8')
+ }
+ await press('[data-ink="demo"]')
+ await press('[data-snapshot="0"]')
+ await press('#see-fourth')
+ await same('digit-guess','8')
+ assert.equal(await p.getAttribute('[data-paper="3"]','aria-pressed'),'true')
+ assert.equal(await p.getAttribute('[data-snapshot="2"]','aria-pressed'),'true')
+ await press('[data-ink="demo"]')
+ await press('[data-toy="1"]')
+ const h=await p.locator('#toy-h').evaluate(c=>c.toDataURL())
+ await press('[data-toy="7"]')
+ assert.notEqual(await p.locator('#toy-h').evaluate(c=>c.toDataURL()),h)
+ await press('[data-toy="mine"]')
+ assert.equal(await input(),await p.locator('#toy-ink').evaluate(c=>c.toDataURL()))
+ for(const [i,side] of [28,14,14,7].entries()){
+  await press('[data-hop="'+i+'"]')
+  assert.equal(await p.locator('#path-map').evaluate(c=>c.width),side)
+  const before=await map()
+  await press('#next-map')
+  assert.notEqual(await map(),before)
+ }
+ await press('[data-hop="4"]')
+ assert.equal(await p.textContent('#path-scores .best span'),'7')
+ await p.press('#path-length','Home')
+ await same('digit-guess','1')
+ assert.equal(await input(),one)
+ assert.equal(await p.textContent('#path-scores .best span'),'1')
+ await press('#path-play')
+ assert.equal(await p.inputValue('#path-step'),'0')
+ await layout(p)
+}
 async function exercise(browser,width){
  const {p,press,same,close}=await open(browser,width)
  try{
   await layout(p)
   await same('cat-value','98.7%')
-  assert.equal(await p.locator('#toc a[href^="#"]').count(),7)
+  assert.deepEqual(await p.locator('#toc a[href^="#"]').evaluateAll(links=>links.map(a=>a.hash)),
+   ['#first','#mnist','#train','#apply','#combine','#path','#layers','#scores','#cover'])
   await press('#contents');await layout(p);await press('#contents')
+  await digitExercise({p,press,same},width)
   const sliderWidth=async()=>Math.round((await p.locator('#band').boundingBox()).width)
   const baseline=await sliderWidth()
   await press('[data-band="160"]');await same('cat-value','96.9%')
@@ -118,6 +239,10 @@ async function exercise(browser,width){
   await press('.more summary');await layout(p)
   await same('response','17.2');await same('sent','17.2')
   await press('[data-axis=v]');await same('response','0.6')
+  assert.match(await p.textContent('#response-note'),/找横线.*胡须下方/)
+  await press('[data-axis=h]');await press('[data-pick=below]')
+  await same('response','-4.0');await same('sent','0.0')
+  await press('[data-pick=hair]');await press('[data-axis=v]')
   await press('[data-pick=brow]');await same('sent','17.2')
   await press('[data-axis=h]');await same('sent','0.0')
   await press('[data-pick=below]');await same('response','-4.0');await same('sent','0.0')
@@ -158,6 +283,13 @@ async function play(browser){
  const {p,press,same,close}=await open(browser,1280)
  try{
   await p.emulateMedia({reducedMotion:'no-preference'})
+  await press('#digit-play');await p.waitForFunction(()=>+$('digit-length').value>=5)
+  await press('#digit-play')
+  const paused=await p.inputValue('#digit-length')
+  await p.waitForTimeout(250);assert.equal(await p.inputValue('#digit-length'),paused)
+  await press('#digit-play');await p.press('#digit-length','End');await same('digit-guess','7')
+  await press('#path-play');await p.waitForFunction(()=>+$('path-step').value===1)
+  await press('[data-hop="2"]')
   await press('#learn');await p.waitForFunction(()=>+$('epoch').value>=1)
   await press('#learn')
   const was=await p.inputValue('#epoch')
@@ -182,7 +314,7 @@ async function routes(browser){
   })
   await p.goto(root+'features.html#context');await ready(p)
   await press('.chapter-end [href="cnn.html"]');await p.waitForURL(root+'cnn.html');await ready(p)
-  for(const anchor of ['train','apply','combine','layers','scores','cover']){
+  for(const anchor of ['mnist','train','apply','combine','path','layers','scores','cover']){
    const url=root+'cnn.html?from=wx#'+anchor
    await p.goto(url);await ready(p)
    assert.equal(p.url(),url)
@@ -190,7 +322,14 @@ async function routes(browser){
    assert(r.y>0&&r.y<140,anchor+' y='+r.y)
   }
   await press('[data-place=middle]');await same('remain','11.7%')
+  await press('[data-ink="free"]')
+  await drag(p,'#digit-pad',true,[135,36],[89,188])
+  await same('digit-guess','1')
+  await press('#checkpoints a[href="#digit-sources"]')
+  await p.waitForURL(root+'cnn.html?from=wx#digit-sources')
+  assert(await p.locator('#digit-sources').evaluate(e=>e.open))
   await p.reload();await ready(p);await same('remain','98.3%')
+  await press('[data-ink="free"]');await same('digit-guess','—')
   await press('.chapter-end [href="features.html#context"]')
   await p.waitForURL(root+'features.html#context');await ready(p)
   for(const name of ['index','edges','convolution','features']){

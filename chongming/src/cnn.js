@@ -15,10 +15,10 @@ async function startCNN(){
  await Promise.all([photo.decode(),pics.input.decode()])
  source=document.createElement('canvas');source.width=W;source.height=H
  source.getContext('2d').drawImage(photo,0,0)
- bandExperiment();exercise();testPhoto();windowDemo();fieldDemo()
+ digitLab();bandExperiment();exercise();testPhoto();windowDemo();fieldDemo()
  layerExplorer();classification();squareExperiment()
  const el=$(location.hash.slice(1))
- if(el?.matches('section'))el.scrollIntoView()
+ if(el?.matches('section,details'))el.scrollIntoView()
  document.body.dataset.ready='1'
 }
 startCNN()
