@@ -12,18 +12,18 @@
 <body class="lesson reading {{slug}}">
 <header>
  <div class="bar">
-  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
-  <span class="series">{{series}}</span>
-  <span class="location" id="location">{{name}}</span>
   <nav>
-   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="本章目录"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></svg>目录</button>
-   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+   <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="展开目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM9 5v14"/><path d="M5 5l14 14M19 5 5 19"/></svg>目录</button>
    <div id="toc" hidden>
-    <div class="menu-title apart">{{number}}　{{name}}<small id="menu-count"></small></div>
+    <div class="menu-title"><span>{{number}}</span>{{name}}<small id="menu-count"></small></div>
     {{links}}
     <a class="chapter-link" href="ct.html">医学影像　胸部 CT →</a>
    </div>
   </nav>
+  <a class="brand" href="#first" title="回到开头"><!--logo-->重明</a>
+  <span class="series">{{series}}</span>
+  <span class="location" id="location">{{name}}</span>
+  <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
  </div>
  <div id="progress" aria-hidden="true"></div>
 </header>

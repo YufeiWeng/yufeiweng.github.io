@@ -53,12 +53,37 @@ function navigation(){
  useTheme(dark.matches?'dark':'light')
  $('theme').onclick=()=>useTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
  const toc=$('toc'),toggle=$('contents'),items=all('#toc a[href^="#"]'),chapter=$('location').textContent
- function menu(open){toc.hidden=!open;aria(toggle,'expanded',open)}
+ const wide=matchMedia('(min-width: 1200px)')
+ function reveal(link){
+  const top=toc.querySelector('.menu-title').offsetHeight
+  if(link.offsetTop<toc.scrollTop+top)toc.scrollTop=link.offsetTop-top
+  else if(link.offsetTop+link.offsetHeight>toc.scrollTop+toc.clientHeight)
+   toc.scrollTop=link.offsetTop+link.offsetHeight-toc.clientHeight
+ }
+ function menu(open){
+  const overlay=open&&!wide.matches
+  // Reflowing the experiments beside the sidebar can move the current section.
+  const current=toc.querySelector('[aria-current]'),section=$(current.hash.slice(1))
+  const top=section.getBoundingClientRect().top
+  document.documentElement.classList.toggle('toc-overlay',overlay)
+  document.documentElement.classList.toggle('toc-docked',open&&wide.matches)
+  all('main,footer').forEach(el=>el.inert=overlay)
+  toc.hidden=!open
+  aria(toggle,'expanded',open)
+  aria(toggle,'label',open?'收起目录':'展开目录')
+  if(open)reveal(current)
+  const shift=section.getBoundingClientRect().top-top
+  if(shift)scrollBy(0,shift)
+ }
+ wide.addEventListener('change',()=>{if(!toc.hidden)menu(true)})
  toggle.onclick=()=>menu(toc.hidden)
- items.forEach(a=>a.onclick=()=>menu(false))
- document.addEventListener('click',e=>{if(!e.target.closest('nav'))menu(false)})
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){menu(false);toggle.focus()}})
- document.addEventListener('focusin',e=>{if(!e.target.closest('nav'))menu(false)})
+ toc.onclick=e=>{if(e.target.closest('a'))menu(false)}
+ function dismiss(e){
+  if(!toc.hidden&&!wide.matches&&!toc.contains(e.target)&&!toggle.contains(e.target))menu(false)
+ }
+ document.addEventListener('click',dismiss)
+ document.addEventListener('focusin',dismiss)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){menu(false);toggle.focus({preventScroll:true})}})
  let pending=false
  function update(){
   const length=document.documentElement.scrollHeight-innerHeight
@@ -66,11 +91,14 @@ function navigation(){
   let index=0
   items.forEach((a,i)=>{
    if($(a.hash.slice(1)).getBoundingClientRect().top<Math.min(innerHeight*.32,240))index=i
-   a.removeAttribute('aria-current')
   })
   // On a tall tablet the final section may never reach the top of the viewport.
   if(length>0&&scrollY>=length-1)index=items.length-1
-  aria(items[index],'current','location')
+  if(!items[index].hasAttribute('aria-current')){
+   toc.querySelector('[aria-current]')?.removeAttribute('aria-current')
+   aria(items[index],'current','location')
+   if(!toc.hidden)reveal(items[index])
+  }
   const position=String(index+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0')
   write($('location'),chapter+'　'+position)
   write($('menu-count'),position)

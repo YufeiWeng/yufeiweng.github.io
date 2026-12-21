@@ -5,7 +5,6 @@
 .filters .take{font-size:18px;max-width:32em}
 .filters .caption{font-size:14px;line-height:1.72;text-wrap:pretty}
 .filters .slider output{font-weight:600;color:var(--red);font-size:17px}
-.filters #toc{width:min(290px,calc(100vw - 36px))}
 .filters .panel{padding:23px 25px 19px;background:var(--pale);border-radius:11px}
 .panel .actions button:not(.solid,[aria-pressed=true]),.targets button:not([aria-pressed=true]),.nudges button,.stepper button{background:var(--bg)}
 .math{color:var(--ink);text-align:center;font-size:20px;font-weight:500;line-height:1.6;margin-top:13px}

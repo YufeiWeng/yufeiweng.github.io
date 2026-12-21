@@ -1,0 +1,129 @@
+// node tests/navigation.cjs  (Playwright and Chromium)
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const {chromium}=require('playwright')
+const base=path.resolve(__dirname,'..'),site='https://reader.test/chongming/'
+const pages=fs.readdirSync(base).filter(name=>name.endsWith('.html'))
+const ready=p=>p.waitForSelector('body[data-ready="1"]')
+const frame=p=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+async function check(p,open){
+ const toggle=p.locator('#contents')
+ assert.equal(await toggle.getAttribute('aria-expanded'),String(open))
+ assert.equal(await toggle.getAttribute('aria-label'),open?'收起目录':'展开目录')
+ assert.equal(await p.isVisible('#toc'),open)
+ assert.equal(await p.locator('#toc [aria-current="location"]').count(),1)
+ const issues=await p.evaluate(open=>{
+  const box=sel=>document.querySelector(sel).getBoundingClientRect()
+  const problems=[...document.querySelectorAll('header,.bar,#contents,.brand,.series,#location,#toc,.menu-title,#toc a,main,section,footer')]
+   .filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.tagName)
+  if(document.documentElement.scrollWidth>innerWidth)problems.push('viewport')
+  if(box('#contents').right>box('.brand').left)problems.push('switch')
+  const docked=innerWidth>=1200
+  if(document.querySelector('main').inert!==(open&&!docked))problems.push('inert')
+  if(open){
+   const toc=box('#toc')
+   if(toc.left!==0||toc.top!==box('header').bottom||toc.bottom!==innerHeight)problems.push('panel')
+   if(docked&&toc.right>=box('main').left)problems.push('overlap')
+   if(!docked&&toc.right>innerWidth-44)problems.push('backdrop')
+  }
+  return problems
+ },open)
+ assert.deepEqual(issues,[],p.url()+' at '+p.viewportSize().width)
+}
+async function desktop(p){
+ for(const name of pages){
+  await p.goto(site+name)
+  await ready(p)
+  await check(p,false)
+  await p.click('#contents')
+  await check(p,true)
+  const missing=await p.locator('#toc a').evaluateAll((links,pages)=>links.map(a=>a.getAttribute('href'))
+   .filter(h=>h.startsWith('#')?!document.getElementById(h.slice(1)):!pages.includes(h.split('#')[0])),pages)
+  assert.deepEqual(missing,[],name)
+  await p.keyboard.press('Escape')
+  await check(p,false)
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'contents')
+ }
+ await p.goto(site+'cnn.html')
+ await ready(p)
+ await p.keyboard.press('Tab')
+ await p.keyboard.press('Enter')
+ await check(p,true)
+ await p.keyboard.press('Tab')
+ assert.equal(await p.evaluate(()=>document.activeElement.hash),'#first')
+ await p.click('[data-ink=free]')
+ await check(p,true)
+ assert(await p.isVisible('#ink-tools'))
+ await p.click('#theme')
+ await check(p,true)
+ assert.equal(await p.getAttribute('html','data-theme'),'dark')
+ await p.click('#contents')
+ await p.locator('#cover').evaluate(e=>e.scrollIntoView())
+ await frame(p)
+ const y=async()=>Math.round((await p.locator('#cover').boundingBox()).y)
+ const before=await y()
+ for(const open of [true,false]){
+  // Click the sticky button in place, without Playwright scrolling the page first.
+  const {x,y:top}=await p.locator('#contents').boundingBox()
+  await p.mouse.click(x+15,top+16)
+  await frame(p)
+  await check(p,open)
+  assert(Math.abs(await y()-before)<=1,'lost the reading position')
+  assert.equal(await p.getAttribute('#toc [aria-current]','href'),'#cover')
+ }
+}
+async function phone(p){
+ await p.goto(site+'cnn.html?from=wx#cover')
+ await ready(p)
+ await p.waitForSelector('#toc [href="#cover"][aria-current]',{state:'attached'})
+ await p.touchscreen.tap(36,25)
+ await check(p,true)
+ const active=await p.locator('#toc [aria-current]').boundingBox()
+ assert(active.y+active.height<=p.viewportSize().height)
+ const before=await p.evaluate(()=>scrollY)
+ await p.mouse.move(310,200)
+ await p.mouse.wheel(0,500)
+ await frame(p)
+ assert.equal(await p.evaluate(()=>scrollY),before)
+ await p.touchscreen.tap(310,200)
+ await check(p,false)
+ assert.equal(await p.evaluate(()=>scrollY),before)
+ await p.touchscreen.tap(36,25)
+ await p.tap('#toc a[href="#mnist"]')
+ await p.waitForSelector('#toc [href="#mnist"][aria-current]',{state:'attached'})
+ await check(p,false)
+ assert.equal(new URL(p.url()).hash,'#mnist')
+ await p.touchscreen.tap(36,25)
+ for(const width of [390,768,1199,1200,1280,1440,390]){
+  await p.setViewportSize({width,height:760})
+  await frame(p)
+  await check(p,true)
+ }
+ await p.tap('#toc a[href="attention.html"]')
+ await ready(p)
+ assert.equal(p.url(),site+'attention.html')
+ await p.tap('#contents')
+ await check(p,true)
+ await p.tap('#contents')
+ await check(p,false)
+}
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--no-proxy-server']})
+ try{
+  for(const mobile of [false,true]){
+   const p=await b.newPage({isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',viewport:mobile?{width:320,height:480}:{width:1200,height:800}})
+   const errors=[]
+   p.setDefaultTimeout(7500)
+   p.on('pageerror',e=>errors.push(e.message))
+   await p.route('**/*',r=>{
+    const file=path.basename(new URL(r.request().url()).pathname)
+    return pages.includes(file)?r.fulfill({path:path.join(base,file),contentType:'text/html;charset=utf-8'}):r.abort()
+   })
+   await (mobile?phone:desktop)(p)
+   await p.close()
+   assert.deepEqual(errors,[])
+  }
+  console.log('PASS left navigation on '+pages.length+' pages, keyboard, touch, independent scrolling, resizing, anchors and cross-chapter links')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

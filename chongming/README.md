@@ -201,7 +201,7 @@ node build.cjs
 
 ## 构建和验证
 
-构建只用 Node.js，无需安装依赖。修改 `chongming/src/` 的模板、样式、脚本或 `chongming/media/` 的素材后，在仓库的 `chongming/` 目录运行下方命令。九个 HTML 文件会在此目录重新生成，请把源码和生成页一起提交。单独静态部署时只需要这九个 HTML 文件。
+构建只用 Node.js，无需安装依赖。修改 `chongming/src/` 的模板、样式、脚本或 `chongming/media/` 的素材后，在仓库的 `chongming/` 目录运行下方命令。公共目录和样式会内嵌到每个页面，请把源码和生成页一起提交。单独静态部署时使用本次构建列出的全部 HTML 文件。
 
 ```sh
 node build.cjs
@@ -212,6 +212,7 @@ node build.cjs
 开发测试使用 Playwright 与 Chromium。本轮使用 Playwright 1.62.1，环境提供 /usr/bin/chromium。也可通过 CHROMIUM 指定其他 Chromium 可执行文件。
 
 ```sh
+node tests/navigation.cjs
 node tests/reader.cjs
 node tests/averages.cjs
 node tests/stripes.cjs
