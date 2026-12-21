@@ -45,6 +45,16 @@ module.exports=function addReadings(pages,chapter,read){
   ['专题选读',[ocr,bonus,{slug:'ct',name:'看懂胸部 CT'},{slug:'ct-doctor',name:'AI 怎么找肺结节'}]]
  ]
  const title='全书 '+all.length+' 章'
+ // Resolve a saved address against the current edition, even while offline.
+ const directory={}
+ for(const [,items] of groups)for(const item of items){
+  const file=item.slug+'.html',i=all.indexOf(item)
+  const nav=pages[file].split('<!--course-map-->')[0].split('<div class="toc-sections">')[1]
+  const sections=Array.from(nav.matchAll(/<a href="#([\w-]+)">([^<]+)<\/a>/g),m=>[m[1],m[2]])
+  if(!sections.length||sections.length!==nav.split('<a ').length-1)throw Error('Missing reading targets in '+file)
+  directory[file]=[(i<0?'选读':String(i+1).padStart(2,'0'))+' · '+item.name,sections]
+ }
+ const entry='<template id="resume-template"><a id="resume" title="阅读位置只保存在此浏览器中"><span>上次读到 <b>继续阅读 →</b></span><strong></strong><small></small></a></template>'
  const button='<button id="book" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>'+title+'</button>'
  for(const key in pages){
   const current=['average.html','plate.html'].includes(key)?'index.html':key
@@ -56,7 +66,8 @@ module.exports=function addReadings(pages,chapter,read){
   }
   const map=join(groups.map(([name,items])=>'<div class="book-group" role="group" aria-label="'+name+'">'+
    '<div class="group-caption">'+name+'</div>'+join(items.map(row))+'</div>'))
-  const heading='<div class="book-heading">'+title+'<button id="to-section">本章目录 ↑</button></div>'
+  const heading='<div class="book-heading">'+title+'<button id="to-section">本章目录 ↑</button></div>'+entry+
+   '<script type="application/json" id="reading-map" data-page="'+current+'">'+JSON.stringify(directory).replace(/</g,'\\u003c')+'</script>'
   if(!pages[key].includes('<!--book-button-->')||!pages[key].includes('<!--course-map-->'))throw Error('Missing book navigation in '+key)
   pages[key]=pages[key].replace('<!--book-button-->',button).replace('<!--course-map-->',heading+'\n    '+map)
  }

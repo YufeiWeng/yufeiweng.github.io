@@ -73,7 +73,9 @@ async function bookControls(p,mobile){
  }
  await p.goto(site+'attention.html')
  await ready(p)
+ await p.evaluate(()=>localStorage.removeItem('chongming:reading'))
  await tap('#book')
+ assert(await p.isHidden('#resume'))
  for(const width of mobile?[320,375,390,451,661,781,1199,1200,1440,320]:[1200,1366,1200]){
   await p.setViewportSize({width,height:760});await frame(p)
   await check(p,true)
@@ -97,6 +99,58 @@ async function bookControls(p,mobile){
  await ready(p)
  assert.equal(p.url(),site+'ocr.html')
  await p.setViewportSize(size)
+}
+async function readingPosition(p,mobile){
+ const tap=s=>mobile?p.tap(s):p.click(s)
+ const open=async name=>{await p.goto(site+name);await ready(p);await frame(p)}
+ const saved=()=>p.evaluate(()=>localStorage.getItem('chongming:reading'))
+ const target='attention.html#heads'
+ await open('attention.html?from=wx#heads')
+ assert.equal(await saved(),target)
+ await open('index.html')
+ await p.reload();await ready(p)
+ await p.waitForTimeout(850)
+ assert.equal(await saved(),target,'opening the home page erased the bookmark')
+ await tap('#book')
+ await check(p,true);await checkPosition(p)
+ assert.equal(await p.getAttribute('#resume','href'),target)
+ assert.equal(await p.textContent('#resume strong'),'10 · Transformer 与注意力')
+ assert.equal(await p.textContent('#resume small'),'04　同一句话的多组连线')
+ await p.keyboard.press('Tab')
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'resume')
+ if(mobile)await tap('#resume')
+ else await p.keyboard.press('Enter')
+ await p.waitForURL(site+target);await ready(p);await frame(p)
+ assert.equal(await p.getAttribute('#toc [aria-current]','href'),'#heads')
+ assert.equal(await p.textContent('#menu-count'),'04 / 05')
+ await p.locator('#mixing').evaluate(e=>e.scrollIntoView())
+ await p.waitForFunction(()=>localStorage.getItem('chongming:reading')==='attention.html#mixing')
+ await open('attention.html')
+ await tap('#book');await tap('#resume')
+ await p.waitForURL(site+'attention.html#mixing');await frame(p)
+ assert.equal(await p.getAttribute('#toc [aria-current]','href'),'#mixing')
+ await open('ct-doctor.html#merge')
+ assert.equal(await saved(),'ct-doctor.html#merge')
+ await open('overfitting.html')
+ await tap('#book')
+ await checkPosition(p)
+ assert.equal(await p.textContent('#resume strong'),'选读 · AI 怎么找肺结节')
+ assert.equal(await p.textContent('#resume small'),'04　候选框怎样去重')
+ await tap('#resume')
+ await p.waitForURL(site+'ct-doctor.html#merge');await ready(p);await frame(p)
+ assert.equal(await p.getAttribute('#toc [aria-current]','href'),'#merge')
+ await open('index.html')
+ for(const invalid of ['attention.html#missing','//outside.test/attention.html#heads','index.html#first#extra','__proto__']){
+  await p.evaluate(v=>localStorage.setItem('chongming:reading',v),invalid)
+  await tap('#book');await checkPosition(p)
+  assert(await p.isHidden('#resume'))
+  await tap('#book')
+ }
+ await p.evaluate(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}))
+ await tap('#book');await checkPosition(p)
+ assert(await p.isHidden('#resume'))
+ await tap('#to-section');await tap('#toc a[href="#second"]');await frame(p)
+ assert.equal(await p.getAttribute('#toc [aria-current]','href'),'#second')
 }
 async function pixelAnchor(p,mobile){
  const size=p.viewportSize()
@@ -158,6 +212,9 @@ async function themes(p){
  assert.equal(await theme(),'dark')
 }
 async function desktop(p){
+ const directory=await p.locator('#reading-map').evaluate(e=>JSON.parse(e.textContent))
+ assert.equal(Object.keys(directory).length,21)
+ assert.equal(Object.values(directory).reduce((n,[,sections])=>n+sections.length,0),123)
  for(const name of pages){
   await p.goto(site+name)
   await ready(p)
@@ -165,6 +222,10 @@ async function desktop(p){
   await p.click('#contents')
   await check(p,true)
   await bookOrder(p,name)
+  const file=['average.html','plate.html'].includes(name)?'index.html':name
+  assert.equal(await p.getAttribute('#reading-map','data-page'),file)
+  assert.deepEqual(await p.locator('#reading-map').evaluate(e=>JSON.parse(e.textContent)),directory)
+  assert.deepEqual(await p.locator('.toc-sections a').evaluateAll(links=>links.map(a=>[a.hash.slice(1),a.textContent])),directory[file][1])
   const missing=await p.locator('#toc a').evaluateAll((links,pages)=>links.map(a=>a.getAttribute('href'))
    .filter(h=>h.startsWith('#')?!document.getElementById(h.slice(1)):!pages.includes(h.split('#')[0])),pages)
   assert.deepEqual(missing,[],name)
@@ -254,6 +315,7 @@ async function phone(p){
    await themes(p)
    await bookControls(p,mobile)
    await (mobile?phone:desktop)(p)
+   await readingPosition(p,mobile)
    await p.close()
    assert.deepEqual(errors,[])
   }

@@ -53,8 +53,14 @@ header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px s
 #toc a[href^="#"]:before{counter-increment:listing;content:counter(listing,decimal-leading-zero);font:italic 17px Georgia,serif;color:var(--red);margin-right:15px}
 #toc a[aria-current],#toc .chapter-link.current-chapter{color:var(--red);background:var(--redpale);font-weight:600}
 .toc-sections{padding-bottom:16px;border-bottom:1px solid var(--border)}
-.book-heading{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 4px 6px 12px;font:600 18px/1.5 var(--serif)}
+.book-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 4px 6px 12px;font:600 18px/1.5 var(--serif)}
 #to-section{font:13px/1.5 var(--sans);color:var(--red);padding:0 8px;min-height:44px}
+#toc #resume{display:block;flex:1 0 100%;margin:3px -4px 3px -12px;padding:9px 12px;background:var(--pale);font:14px/1.6 var(--sans)}
+#resume span{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+#resume b{font-weight:500;color:var(--red)}
+#resume strong{display:block;color:var(--ink);font-weight:600}
+#resume small{display:block;font-size:13px}
+#toc #resume:hover{background:var(--redpale)}
 .group-caption{display:flex;align-items:center;gap:12px;color:var(--red);font:600 14px/1.5 var(--serif);padding:10px 12px 5px;letter-spacing:.08em}
 .group-caption:after{content:"";height:1px;flex:1;background:var(--border)}
 .book-group+.book-group{margin-top:8px}
@@ -706,7 +712,7 @@ footer p{margin:10px 0;max-width:68em}
     <a href="#compare">比较两份成绩</a>
     <a href="#test">最后留九张新图</a>
    </div>
-    <div class="book-heading">全书 17 章<button id="to-section">本章目录 ↑</button></div>
+    <div class="book-heading">全书 17 章<button id="to-section">本章目录 ↑</button></div><template id="resume-template"><a id="resume" title="阅读位置只保存在此浏览器中"><span>上次读到 <b>继续阅读 →</b></span><strong></strong><small></small></a></template><script type="application/json" id="reading-map" data-page="overfitting.html">{"index.html":["01 · 像素",[["first","放大一张照片"],["second","找一个像素"],["color","屏幕的三种光"],["gray","灰度"],["resolution","缩小再放大"],["jpeg","JPEG 压缩"],["ai","AI 超分辨率"],["send","这次要发原图吗？"]]],"edges.html":["02 · 边缘",[["first","照片变线稿"],["pair","从两格开始"],["whiskers","一根胡须，两条边"],["direction","往哪个方向比？"],["threshold","留下哪些线？"],["colors","灰度看漏的颜色"],["scan","手机扫描纸张"],["sketch","做一张线稿"]]],"convolution.html":["03 · 滤镜与卷积",[["first","照片里的颗粒"],["spot","邻居帮个忙"],["window","推一推小窗"],["slide","逐格扫过照片"],["weights","给中间多几份"],["sharp","把胡须描清楚"],["lab","自己调滤镜"],["clue","两个一样的答案"]]],"features.html":["04 · 特征",[["first","满脸都是毛，哪根是胡须"],["across","横跨细线看三格"],["along","沿着亮点往两边找"],["feature-map","在整张照片上找"],["turn","把照片转个方向"],["draw","画几笔考考它"],["context","白线旁边有什么"]]],"cnn.html":["05 · 卷积神经网络",[["first","给 1 添一横"],["mnist","用 MNIST 学认数字"],["train","教一张小表找线"],["apply","用小表找笔画"],["combine","两条线怎样拼成窗角"],["path","跟着数字逐层看"],["layers","从认数字到认猫"],["scores","家猫得分从哪里来"],["cover","让电脑改口"]]],"detection.html":["06 · 目标检测",[["first","院子里有几只猫"],["box","亲手框住橘猫"],["candidates","一个框从哪里来"],["overlap","两个框有多像"],["nms","从三十个框到三个"],["hide","花盆后的小猫"]]],"segmentation.html":["07 · 图像分割",[["first","把橘猫贴进山水画"],["mask","补上猫耳尖"],["color-rule","只挑橘色行吗"],["network","模型怎样画蒙版"],["ear","耳尖去哪儿了"],["separate","分清三只猫"],["studio","做一张猫咪明信片"]]],"language.html":["08 · 语言模型",[["first","接半句话"],["pieces","一句话拆成几块"],["odds","看下一步的候选"],["compose","跟着模型一步步写"],["check","翻开合影核对颜色"]]],"embedding.html":["09 · 词嵌入",[["first","猫、鸟和狗"],["table","翻开嵌入表"],["compare","比一比整串数"],["flower","两个「花」"],["pronoun","只换一个词元"]]],"attention.html":["10 · Transformer 与注意力",[["first","它指的是谁"],["mask","能用后面的词吗"],["mixing","权重怎样起作用"],["heads","同一句话的多组连线"],["stack","从注意力到下一块"]]],"pretraining.html":["11 · 预训练",[["first","日记里的答案"],["chance","给答案分多少"],["learning","回放 80 次更新"],["diary","换一批日记"],["using","训练还是使用"]]],"instruction.html":["12 · 指令微调",[["first","只写地点"],["example","怎样教它停下"],["versions","比较两版模型"],["template","换成对话格式"],["evidence","留言里没写的事"]]],"clip.html":["13 · 图文对齐与 CLIP",[["first","给相册一句话"],["pairs","给三张图配说明"],["angle","用箭头比较两串数"],["choice","候选会改变什么"],["stripe-test","找一件竖纹上衣"]]],"multimodal.html":["14 · VLM 工作原理",[["first","只换取景范围"],["patches","从照片到视觉词元"],["joint","图片和文字在哪里相遇"],["write","逐步回放模型回答"],["verify","再看三只猫的关系"]]],"grounding.html":["15 · 视觉定位",[["first","听描述，找只猫"],["coordinates","四个数画一个框"],["phrases","换句话，换个目标"],["methods","三种模型怎么找"],["evidence","找到了，再核对"]]],"training-data.html":["16 · 训练数据",[["first","给猫换个背景"],["learn","翻看八张训练图"],["exam","换一套考题"],["lab","亲手换训练数据"],["new","再去窗台试试"]]],"overfitting.html":["17 · 过拟合",[["first","换张图考一考"],["practice","满分从哪儿来"],["vote","让三张图投票"],["compare","比较两份成绩"],["test","最后留九张新图"]]],"ocr.html":["选读 · OCR 文字识别",[["first","从照片里复制号码"],["lines","找出每一行字"],["read","分清一个 1 和两个 1"],["proof","换种语言再核对"],["try","用自己的图片试试"]]],"vlm.html":["选读 · 看图问答",[["first","问一张合影"],["evidence","分清观察和猜测"],["retry","换个问法再试"],["jobs","画框、抠图还是问答"],["poem","给照片配两句诗"]]],"ct.html":["选读 · 看懂胸部 CT",[["first","同一层，三种看法"],["window","亲手调窗"],["slices","跟着结节翻片"],["alerts","AI 的提示可靠吗"]]],"ct-doctor.html":["选读 · AI 怎么找肺结节",[["first","核对三处提示"],["density","传统方法怎么初筛"],["learn","三维网络怎样画框"],["merge","候选框怎样去重"],["review","分数门槛与漏检"],["models","开源模型与商业产品"]]]}</script>
     <div class="book-group" role="group" aria-label="视觉入门"><div class="group-caption">视觉入门</div><a class="chapter-link" href="index.html"><span>01</span>像素</a>
     <a class="chapter-link" href="edges.html"><span>02</span>边缘</a>
     <a class="chapter-link" href="convolution.html"><span>03</span>滤镜与卷积</a>
@@ -923,6 +929,40 @@ function navigation(){
  const toc=$('toc'),toggle=$('contents'),book=$('book'),items=all('#toc a[href^="#"]'),chapter=$('location').textContent
  const sections=toc.querySelector('.toc-sections')
  const wide=matchMedia('(min-width: 1200px)')
+ const readingKey='chongming:reading',page=$('reading-map').dataset.page
+ let positionToSave='',saveTimer,reading
+ function savePosition(){
+  clearTimeout(saveTimer)
+  if(!positionToSave)return
+  try{localStorage.setItem(readingKey,positionToSave)}catch{}
+  positionToSave=''
+ }
+ function remember(link,now){
+  reading=link
+  clearTimeout(saveTimer)
+  positionToSave=page+link.hash
+  if(now)savePosition()
+  else saveTimer=setTimeout(savePosition,700)
+ }
+ addEventListener('pagehide',savePosition)
+ document.querySelector('main').addEventListener('click',e=>{
+  if(e.isTrusted)remember(toc.querySelector('[aria-current]'),true)
+ })
+ function showResume(current){
+  let saved
+  try{saved=localStorage.getItem(readingKey)}catch{return}
+  if(!saved||saved===page+current.hash)return
+  const [file,id]=saved.split('#')
+  const entry=JSON.parse($('reading-map').textContent)[file]
+  if(!Array.isArray(entry)||saved!==file+'#'+id)return
+  const index=entry[1].findIndex(([key])=>key===id)
+  if(index<0)return
+  const link=$('resume-template').content.firstElementChild.cloneNode(true)
+  link.href=saved
+  write(link.querySelector('strong'),entry[0])
+  write(link.querySelector('small'),String(index+1).padStart(2,'0')+'　'+entry[1][index][1])
+  toc.querySelector('.book-heading').append(link)
+ }
  function reveal(link){
   const top=toc.querySelector('.menu-title').offsetHeight
   if(link.offsetTop<toc.scrollTop+top)toc.scrollTop=link.offsetTop-top
@@ -947,7 +987,11 @@ function navigation(){
   aria(book,'expanded',whole)
   aria(toggle,'expanded',open)
   aria(toggle,'label',open?'收起目录':'展开目录')
-  if(whole)centerChapter()
+  $('resume')?.remove()
+  if(whole){
+   showResume(current)
+   centerChapter()
+  }
   else if(open)reveal(current)
   const shift=section.getBoundingClientRect().top-top
   if(shift)scrollBy(0,shift)
@@ -965,7 +1009,12 @@ function navigation(){
   menu(true)
   toc.querySelector('[aria-current]').focus({preventScroll:true})
  }
- toc.onclick=e=>{if(e.target.closest('a'))menu(false)}
+ toc.onclick=e=>{
+  const link=e.target.closest('a')
+  if(!link)return
+  if(items.includes(link))remember(link,true)
+  menu(false)
+ }
  function dismiss(e){
   if(!toc.hidden&&!wide.matches&&!toc.contains(e.target)&&!toggle.contains(e.target)&&!book.contains(e.target))menu(false)
  }
@@ -996,6 +1045,9 @@ function navigation(){
    aria(items[index],'current','location')
    if(!toc.hidden&&!sections.hidden)reveal(items[index])
   }
+  // Wait for an anchor, a scroll or an interaction before replacing a previous bookmark.
+  const direct=items[index].hash===location.hash
+  if(items[index]!==reading&&(reading||index||direct||scrollY>120))remember(items[index],direct)
   const position=String(index+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0')
   write($('location'),chapter+'　'+position)
   write($('menu-count'),position)
