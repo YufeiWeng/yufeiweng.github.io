@@ -48,10 +48,19 @@
   <div class="kicker"><b><span>04</span>验证集</b><small>用来比较方法、做选择的一批新题。</small></div>
   <h2>练习少答对两题，<br>值得吗？</h2>
   <p>训练图还是那 9 张。把刚才的橘猫和另外 8 张没参加训练的图放在一起，做一套验证题。</p>
-  <p class="guide">点「看 3 张」，再点「全看 9 张」。看看练习和验证两份成绩分别怎么变。</p>
+  <p class="guide">只看 1 张时，练习题全对，验证题答对了 5 道。改成看 3 张，练习题会少答对 2 道。验证题呢？</p>
  </div>
  <figure class="lab board">
-  <div class="actions" role="group" aria-label="选几张训练图投票"><button data-compare="1">只看 1 张</button><button data-compare="3">看 3 张</button><button data-compare="9">全看 9 张</button></div>
+  <div class="prediction">
+   <p id="forecast">猜一猜，改成看 3 张，验证题能答对几道？</p>
+   <div class="actions" id="predictions" role="group" aria-labelledby="forecast">
+    <button data-forecast="less" aria-pressed="false">少于 5 道</button>
+    <button data-forecast="same" aria-pressed="false">还是 5 道</button>
+    <button data-forecast="more" aria-pressed="false">多于 5 道</button>
+   </div>
+   <p class="caption" role="status" id="prediction-note">先选一个答案，再点「看 3 张」验证。</p>
+  </div>
+  <div class="actions" role="group" aria-label="选几张训练图投票"><button data-compare="1">只看 1 张</button><button data-compare="3" disabled>看 3 张</button><button data-compare="9" disabled>全看 9 张</button></div>
   <div class="score-row" id="practice-score"></div>
   <div class="score-row" id="validation-score"></div>
   <figcaption class="caption" id="change" role="status"></figcaption>
@@ -62,7 +71,7 @@
    <div id="validation-detail" class="focus-note" role="status"></div>
   </details>
  </figure>
- <p class="take">从看 1 张改成看 3 张，值得。练习少答对 2 道，验证题却从答对 5 道变成答对 8 道。这提示我们，只看 1 张时，模型可能过于依赖个别训练图，出现了过拟合。</p>
+ <p class="take" id="comparison-result" hidden>这次值得。改成看 3 张，练习题少答对 2 道，验证题却从答对 5 道变成答对 8 道。只看 1 张时，模型可能太依赖个别训练图，出现了过拟合。</p>
 </section>
 <section id="test" data-label="最后留九张新图" class="spread">
  <div class="lead">

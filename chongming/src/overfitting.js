@@ -101,8 +101,26 @@ function lesson(){
   const i=answers.findIndex(a=>!a.ok)
   select(i<0?0:i)
  }
+ const threeButton=document.querySelector('[data-compare="3"]')
+ const nineButton=document.querySelector('[data-compare="9"]')
+ let forecast=''
+ connect('forecast',value=>{
+  if(!$('comparison-result').hidden)return
+  forecast=document.querySelector('[data-forecast="'+value+'"]').textContent
+  press('forecast',value)
+  threeButton.disabled=false
+  write($('prediction-note'),'点「看 3 张」，对照两份成绩。')
+ })
  choose('compare',1,v=>{
   const k=+v,tr=score(practice,k),val=score(validation,k)
+  if(k===3&&forecast&&$('comparison-result').hidden){
+   $('predictions').hidden=true
+   write($('forecast'),'看 3 张时，你猜'+forecast+'，实际答对了 '+val.correct+' 道。')
+   write($('prediction-note'),'再试试「全看 9 张」，投票的图越多越好吗？')
+   $('comparison-result').hidden=false
+   nineButton.disabled=false
+  }
+  if(!$('comparison-result').hidden)$('prediction-note').hidden=k!==3
   bar('practice-score','练习题（训练图）',tr);bar('validation-score','验证题',val)
   const note=k===1?'用训练图出题，模型每次都能找到原图。换成验证题，有 '+(9-val.correct)+' 道答错了。':
    k===3?'拿开头那只耳高 22 格的兔子出题，原图投给兔子，另外两张（26 格和 17 格）都投给猫。结果，模型把兔子认成了猫。':

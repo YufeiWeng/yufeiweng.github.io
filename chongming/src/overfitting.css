@@ -33,6 +33,10 @@
 .overfitting #tally{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}
 .overfitting #tally strong{color:var(--ink);font-size:16px}
 .overfitting .score-row{margin:19px 0 9px}
+.overfitting .prediction{padding-bottom:13px;border-bottom:1px solid var(--border);text-align:center}
+.overfitting #forecast{color:var(--ink);font-weight:550;text-wrap:balance}
+.overfitting #predictions{margin-top:10px}
+.overfitting #predictions [aria-pressed=true]{color:var(--jade);border-color:var(--jade);background:var(--sea)}
 .overfitting .score-row b{font-weight:550;font-size:15px}
 .overfitting .cells{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:5px}
 .overfitting .cells span{text-align:center;font:500 18px/1.9 var(--sans);border-radius:5px}

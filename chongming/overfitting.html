@@ -629,6 +629,10 @@ footer p{margin:10px 0;max-width:68em}
 .overfitting #tally{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}
 .overfitting #tally strong{color:var(--ink);font-size:16px}
 .overfitting .score-row{margin:19px 0 9px}
+.overfitting .prediction{padding-bottom:13px;border-bottom:1px solid var(--border);text-align:center}
+.overfitting #forecast{color:var(--ink);font-weight:550;text-wrap:balance}
+.overfitting #predictions{margin-top:10px}
+.overfitting #predictions [aria-pressed=true]{color:var(--jade);border-color:var(--jade);background:var(--sea)}
 .overfitting .score-row b{font-weight:550;font-size:15px}
 .overfitting .cells{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:5px}
 .overfitting .cells span{text-align:center;font:500 18px/1.9 var(--sans);border-radius:5px}
@@ -775,10 +779,19 @@ footer p{margin:10px 0;max-width:68em}
   <div class="kicker"><b><span>04</span>验证集</b><small>用来比较方法、做选择的一批新题。</small></div>
   <h2>练习少答对两题，<br>值得吗？</h2>
   <p>训练图还是那 9 张。把刚才的橘猫和另外 8 张没参加训练的图放在一起，做一套验证题。</p>
-  <p class="guide">点「看 3 张」，再点「全看 9 张」。看看练习和验证两份成绩分别怎么变。</p>
+  <p class="guide">只看 1 张时，练习题全对，验证题答对了 5 道。改成看 3 张，练习题会少答对 2 道。验证题呢？</p>
  </div>
  <figure class="lab board">
-  <div class="actions" role="group" aria-label="选几张训练图投票"><button data-compare="1">只看 1 张</button><button data-compare="3">看 3 张</button><button data-compare="9">全看 9 张</button></div>
+  <div class="prediction">
+   <p id="forecast">猜一猜，改成看 3 张，验证题能答对几道？</p>
+   <div class="actions" id="predictions" role="group" aria-labelledby="forecast">
+    <button data-forecast="less" aria-pressed="false">少于 5 道</button>
+    <button data-forecast="same" aria-pressed="false">还是 5 道</button>
+    <button data-forecast="more" aria-pressed="false">多于 5 道</button>
+   </div>
+   <p class="caption" role="status" id="prediction-note">先选一个答案，再点「看 3 张」验证。</p>
+  </div>
+  <div class="actions" role="group" aria-label="选几张训练图投票"><button data-compare="1">只看 1 张</button><button data-compare="3" disabled>看 3 张</button><button data-compare="9" disabled>全看 9 张</button></div>
   <div class="score-row" id="practice-score"></div>
   <div class="score-row" id="validation-score"></div>
   <figcaption class="caption" id="change" role="status"></figcaption>
@@ -789,7 +802,7 @@ footer p{margin:10px 0;max-width:68em}
    <div id="validation-detail" class="focus-note" role="status"></div>
   </details>
  </figure>
- <p class="take">从看 1 张改成看 3 张，值得。练习少答对 2 道，验证题却从答对 5 道变成答对 8 道。这提示我们，只看 1 张时，模型可能过于依赖个别训练图，出现了过拟合。</p>
+ <p class="take" id="comparison-result" hidden>这次值得。改成看 3 张，练习题少答对 2 道，验证题却从答对 5 道变成答对 8 道。只看 1 张时，模型可能太依赖个别训练图，出现了过拟合。</p>
 </section>
 <section id="test" data-label="最后留九张新图" class="spread">
  <div class="lead">
@@ -1204,8 +1217,26 @@ function lesson(){
   const i=answers.findIndex(a=>!a.ok)
   select(i<0?0:i)
  }
+ const threeButton=document.querySelector('[data-compare="3"]')
+ const nineButton=document.querySelector('[data-compare="9"]')
+ let forecast=''
+ connect('forecast',value=>{
+  if(!$('comparison-result').hidden)return
+  forecast=document.querySelector('[data-forecast="'+value+'"]').textContent
+  press('forecast',value)
+  threeButton.disabled=false
+  write($('prediction-note'),'点「看 3 张」，对照两份成绩。')
+ })
  choose('compare',1,v=>{
   const k=+v,tr=score(practice,k),val=score(validation,k)
+  if(k===3&&forecast&&$('comparison-result').hidden){
+   $('predictions').hidden=true
+   write($('forecast'),'看 3 张时，你猜'+forecast+'，实际答对了 '+val.correct+' 道。')
+   write($('prediction-note'),'再试试「全看 9 张」，投票的图越多越好吗？')
+   $('comparison-result').hidden=false
+   nineButton.disabled=false
+  }
+  if(!$('comparison-result').hidden)$('prediction-note').hidden=k!==3
   bar('practice-score','练习题（训练图）',tr);bar('validation-score','验证题',val)
   const note=k===1?'用训练图出题，模型每次都能找到原图。换成验证题，有 '+(9-val.correct)+' 道答错了。':
    k===3?'拿开头那只耳高 22 格的兔子出题，原图投给兔子，另外两张（26 格和 17 格）都投给猫。结果，模型把兔子认成了猫。':
