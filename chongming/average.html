@@ -836,7 +836,10 @@ function navigation(){
   $('progress').style.transform='scaleX('+clamp(scrollY/Math.max(1,length),0,1)+')'
   let index=0
   items.forEach((a,i)=>{
-   if($(a.hash.slice(1)).getBoundingClientRect().top<Math.min(innerHeight*.32,240))index=i
+   const section=$(a.hash.slice(1)),top=section.getBoundingClientRect().top
+   // The pixel picker leaves the photo in view above its heading.
+   if(top<Math.min(innerHeight*.32,240) || (a.hash===location.hash &&
+      top<=parseFloat(getComputedStyle(section).scrollMarginTop)+parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)+1))index=i
   })
   // On a tall tablet the final section may never reach the top of the viewport.
   if(length>0&&scrollY>=length-1)index=items.length-1
@@ -852,6 +855,7 @@ function navigation(){
  }
  function queue(){if(!pending){pending=true;requestAnimationFrame(update)}}
  addEventListener('scroll',queue,{passive:true})
+ addEventListener('hashchange',queue)
  addEventListener('resize',queue,{passive:true})
  new ResizeObserver(queue).observe(document.body)
  update()

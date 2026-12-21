@@ -31,6 +31,31 @@ async function check(p,open){
  },open)
  assert.deepEqual(issues,[],p.url()+' at '+p.viewportSize().width)
 }
+async function pixelAnchor(p,mobile){
+ const size=p.viewportSize()
+ const tap=s=>mobile?p.tap(s):p.click(s)
+ for(const viewport of mobile?[{width:390,height:844}]:[size,{width:1600,height:1100}]){
+  await p.setViewportSize(viewport)
+  await p.goto(site+'index.html')
+  await ready(p)
+  for(const [hash,count] of [['#second','02'],['#first','01'],['#second','02'],['#color','03']]){
+   await tap('#contents')
+   await tap('#toc [href="'+hash+'"]')
+   await p.waitForURL(site+'index.html'+hash)
+   await frame(p)
+   assert.equal(await p.getAttribute('#toc [aria-current]','href'),hash)
+   assert.equal(await p.textContent('#menu-count'),count+' / 08')
+   if(hash==='#second')assert((await p.locator('#zoom').boundingBox()).y<viewport.height)
+  }
+  await p.goto(site+'index.html?from=wx#second')
+  await ready(p);await frame(p)
+  assert.equal(await p.getAttribute('#toc [aria-current]','href'),'#second')
+  await p.evaluate(()=>document.querySelector('#gray').scrollIntoView())
+  await frame(p)
+  assert.equal(await p.getAttribute('#toc [aria-current]','href'),'#gray')
+ }
+ await p.setViewportSize(size)
+}
 async function desktop(p){
  for(const name of pages){
   await p.goto(site+name)
@@ -120,6 +145,7 @@ async function phone(p){
     const file=path.basename(new URL(r.request().url()).pathname)
     return pages.includes(file)?r.fulfill({path:path.join(base,file),contentType:'text/html;charset=utf-8'}):r.abort()
    })
+   await pixelAnchor(p,mobile)
    await (mobile?phone:desktop)(p)
    await p.close()
    assert.deepEqual(errors,[])
