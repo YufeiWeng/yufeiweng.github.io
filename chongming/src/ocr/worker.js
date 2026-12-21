@@ -9,7 +9,9 @@ self.onmessage=async({data:{assets,png,languages}})=>{
   }
   const {text}=await recognize(TesseractCore,unpack,png,languages)
   self.postMessage({text})
- }catch{
-  self.postMessage({error:true})
+ }catch(err){
+  // Emscripten wraps a rejected WebAssembly compilation in a RuntimeError.
+  const policy=/Content Security Policy|wasm-unsafe-eval|blocked by CSP/i.test(err.message)
+  self.postMessage({error:policy?'policy':'recognition'})
  }
 }

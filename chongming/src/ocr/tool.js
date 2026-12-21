@@ -101,10 +101,10 @@ function setupTool(){
   press('lang',lang)
   note('语言已切换。点「识别文字」后，结果才会更新。')
  })
- function fail(id){
+ function fail(id,reason){
   if(id!==revision)return
   stopJob()
-  note('本机识别未完成。请用新版浏览器重新打开本页，或试试更小、更清晰的图片。')
+  note(reason==='policy'?'网页的安全策略阻止了识别程序启动。换图片或切换语言也无法解决。':'本机识别未完成。请用新版浏览器重新打开本页，或试试更小、更清晰的图片。')
  }
  run.onclick=async()=>{
   if(worker){
@@ -123,7 +123,7 @@ function setupTool(){
    worker.onerror=()=>fail(id)
    worker.onmessage=({data})=>{
     if(id!==revision)return
-    if(data.error){fail(id);return}
+    if(data.error){fail(id,data.error);return}
     stopJob()
     result.value=data.text
     update()
