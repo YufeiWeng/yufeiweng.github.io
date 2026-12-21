@@ -31,8 +31,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('shenji:theme') 
   --serif:
     'Shenji Titles', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Noto Serif SC',
     SimSun, serif;
-  --sans:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
   --num: 'Inter', 'Helvetica Neue', 'Arial', sans-serif;
   --max: 1160px;
   --pad: 6.5vw;
@@ -1641,6 +1640,10 @@ dialog.ops {
   fill: white;
   font-weight: 600;
 }
+.diagram text.offsetLabel {
+  fill: var(--paper);
+  font-weight: 600;
+}
 .labActions {
   display: flex;
   align-items: center;
@@ -1709,6 +1712,81 @@ dialog.ops {
 
 #vla .barBtns {
   margin-top: 15px;
+}
+
+/* Chapter 8. Keep the final comparison next to the experiment on larger screens. */
+@media (min-width: 901px) {
+  #trial {
+    grid-template-rows: auto 1fr;
+    row-gap: 28px;
+  }
+  #trial .visual {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+.comparison table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+  text-align: center;
+}
+.comparison caption {
+  text-align: left;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--ink);
+  padding-bottom: 5px;
+}
+.comparison th {
+  color: var(--soft);
+  font-weight: 400;
+  padding-block: 7px;
+}
+.comparison :is(td, th) {
+  border-bottom: 1px solid var(--rule);
+}
+.comparison tr th:first-child {
+  text-align: left;
+  width: 27%;
+}
+.comparison td {
+  padding: 3px;
+}
+.comparison button {
+  min-height: 44px;
+  font: 500 16px/1.35 var(--num);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  width: 100%;
+  padding: 4px 1px;
+}
+.comparison button[aria-pressed='true'] {
+  background: var(--wash);
+  font-weight: 700;
+  color: var(--key);
+}
+@media (hover: hover) {
+  .comparison button[aria-pressed='false']:hover {
+    background: var(--field);
+  }
+}
+.comparison p {
+  margin-top: 10px;
+}
+.task .measure {
+  white-space: nowrap;
+}
+@media (max-width: 375px) {
+  .comparison button {
+    font-size: 14px;
+  }
+}
+.reply a,
+.expandText a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }</style>
 <style>
 .reader-picker {
@@ -1926,6 +2004,8 @@ const hint = (t) => `<span class="hint">${t}</span>`;
 function tint(el) {
   el.style.setProperty('--pct', (100 * (el.value - el.min)) / (el.max - el.min) + '%');
 }
+// The current chapter's controls. History stores only their numeric parameters.
+const experiments = new Map();
 function interactive(init, html, render, attach) {
   return (root) => {
     root.innerHTML = html;
@@ -1954,6 +2034,7 @@ function interactive(init, html, render, attach) {
       if (b.hasAttribute('data-reset')) update(init);
       if (b.dataset.k) update({ [b.dataset.k]: Number(b.dataset.v) });
     });
+    experiments.set(root.closest('.lesson').id, { state: s, update });
     update();
     if (attach) attach(root, s, update);
   };
@@ -2183,15 +2264,7 @@ function graspWidget() {
       grid(262) +
         txt(20, 25, '俯视图', 'small', 'start') +
         line(280, 62, 280, 205, 'soft', 1.8, dashed) +
-        rect(
-          255,
-          181,
-          50,
-          50,
-          'none',
-          5,
-          'stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="5 5"'
-        ) +
+        rect(255, 181, 50, 50, 'none', 5, 'stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="5 5"') +
         `<path d="${path}" stroke="${varc(good ? 'green' : 'key')}" fill="none" stroke-width="3" stroke-dasharray="8 5"/>` +
         rect(x - 24, 185, 50, 49, '#25201a', 5, 'opacity=".15"') +
         rect(x - 25, 181, 50, 50, '#b7321c', 5) +
@@ -2294,7 +2367,10 @@ function graspWidget() {
         if (!active) ready();
         update({ offset: clamp(Math.round((x - origin) / 9.4) * 5, -90, 90) });
       });
-      events.signal.addEventListener('abort', () => cancelAnimationFrame(tick));
+      events.signal.addEventListener('abort', () => {
+        cancelAnimationFrame(tick);
+        active = false;
+      });
     }
   );
 }
@@ -2469,9 +2545,7 @@ const preQC = interactive(
     let kept = 0;
     const rows = qcClips
       .map(([d, w, h], i) => {
-        const why = [d < duration && '时长', w < width && '宽度', shape && w <= h && '比例'].filter(
-          Boolean
-        );
+        const why = [d < duration && '时长', w < width && '宽度', shape && w <= h && '比例'].filter(Boolean);
         kept += !why.length;
         return `<div class="qcRow"><b>${'ABCD'[i]}</b><span>${d} s</span><span>${w} × ${h}</span><span class="${why.length ? 'key' : 'good'}">${why.length ? why.join('、') : '保留'}</span></div>`;
       })
@@ -2486,10 +2560,7 @@ const preQC = interactive(
 );
 const splice = interactive(
   { cut: 49 },
-  topbar(hint('第一段的末帧是第 49 帧')) +
-    slot() +
-    range('cut', '第二段起点', 45, 55, ' 帧') +
-    slot('info'),
+  topbar(hint('第一段的末帧是第 49 帧')) + slot() + range('cut', '第二段起点', 45, 55, ' 帧') + slot('info'),
   ({ cut }) => {
     const gap = cut - 50,
       where = (n) => 22 + (n - 40) * 25.8,
@@ -2629,9 +2700,7 @@ const labels = interactive(
   }
 );
 function shapePixel(x, y) {
-  return (
-    Math.abs(x - 6.5) <= 4 && y >= 2 + Math.abs(x - 6.5) * 0.45 && y <= 11.5 - Math.abs(x - 6.5) * 0.45
-  );
+  return Math.abs(x - 6.5) <= 4 && y >= 2 + Math.abs(x - 6.5) * 0.45 && y <= 11.5 - Math.abs(x - 6.5) * 0.45;
 }
 const iou = interactive(
   { shift: 2, occluded: 0 },
@@ -2898,62 +2967,144 @@ const extrinsic = interactive(
     };
   }
 );
-const trackOverlay = interactive(
-  { err: 30, clock: 0 },
-  topbar(hint('图像平面 · 参考轨迹与重投影')) +
-    slot() +
-    range('err', '外参横向误差', -80, 80, ' mm', 5) +
-    range('clock', '动作错位', -3, 3, ' 帧') +
-    slot('text'),
-  ({ err, clock }) => {
-    // Synthetic gripper stroke on a plane at Z=600 mm, fx = fy = 600 px.
-    const p = (i) => [95 + 20 * i, 192 - 103 * Math.sin((i / 18) * Math.PI)];
-    const ref = Array.from({ length: 19 }, (_, i) => p(i));
-    const proj = ref.map((_, i) => {
-      const [x, y] = p(i + clock);
-      return [x + err, y];
-    });
-    let dist = 0;
-    const paired = ref.flatMap(([x, y], i) => {
-      if (i + clock < 0 || i + clock > 18) return [];
-      const [a, b] = proj[i];
-      dist += Math.hypot(a - x, b - y);
-      return [line(x, y, a, b, 'soft', 1, dashed) + dot(x, y, 4, 'green') + dot(a, b, 4, 'key')];
-    });
-    const avg = dist / paired.length;
-    return {
-      canvas: svg(
-        276,
-        '绿色表示视频里的参考点，红色表示三维轨迹投到画面后的点',
-        grid(276, 30) +
-          line(34, 30, 60, 30, 'green', 3) +
-          txt(69, 31, '画面标记', 'small', 'start') +
-          line(202, 30, 228, 30, 'key', 3) +
-          txt(237, 31, '轨迹投影', 'small', 'start') +
-          poly(ref, 'green', 2) +
-          poly(
-            proj.filter((_, i) => i + clock >= 0 && i + clock <= 18),
-            'key',
-            2
-          ) +
-          paired.join('') +
-          txt(
-            280,
-            248,
-            '平均偏差 ' + avg.toFixed(1) + ' px · ' + paired.length + ' 对点',
-            avg < 0.01 ? 'good' : 'key'
-          )
-      ),
-      text: note(
-        !err && !clock
-          ? '两条轨迹在本例中逐点重合。换一个深度和运动方向再试，才能进一步检验标定。'
+// The reference stroke is sampled at 19 instants on a plane with fx / Z = 1 px/mm.
+const stroke = Array.from({ length: 19 }, (_, i) => [95 + 20 * i, 207 - 103 * Math.sin((i / 18) * Math.PI)]);
+function projectedPairs(err, clock) {
+  return stroke.map(([x, y], i) => {
+    const point = stroke[i + clock];
+    if (!point) return null;
+    const target = [point[0] + err, point[1]];
+    return { target, distance: Math.hypot(target[0] - x, target[1] - y) };
+  });
+}
+function trackOverlay(root) {
+  const presets = [
+    ['对齐', 0, 0],
+    ['横移 30 mm', 30, 0],
+    ['错开 2 帧', 0, 2],
+  ];
+  const choices = `<div class="seg" role="group" aria-label="对照实验">${presets
+    .map(([name], i) => `<button data-example="${i}">${name}</button>`)
+    .join('')}</div>`;
+  const diamond = (x, y, r, extra = '') =>
+    `<path d="M${x} ${y - r}l${r} ${r} -${r} ${r} -${r} -${r}Z" fill="var(--key)" ${extra}/>`;
+  const barX = (i) => 46 + 26 * i;
+  const halo = 'stroke="var(--paper)" stroke-width="2"';
+  const outline = (x, y) => dot(x, y, 13, 'paper', 'stroke="var(--green)" stroke-width="3"');
+  interactive(
+    { err: 30, clock: 0, frame: 6 },
+    topbar(choices) +
+      slot() +
+      range('frame', '画面帧号', 0, 18) +
+      range('err', '外参横向误差', -80, 80, ' mm', 5) +
+      range('clock', '动作错位', -3, 3, ' 帧') +
+      slot('text'),
+    ({ err, clock, frame }) => {
+      $$('[data-example]', root).forEach((button, i) => {
+        const [, e, t] = presets[i];
+        button.setAttribute('aria-pressed', e === err && t === clock);
+      });
+      const pairs = projectedPairs(err, clock);
+      const valid = pairs.filter(Boolean);
+      const avg = valid.reduce((sum, p) => sum + p.distance, 0) / valid.length;
+      const pair = pairs[frame],
+        [x, y] = stroke[frame];
+      const video = `画面第 ${frame} 帧`,
+        action = pair ? `动作第 ${frame + clock} 帧` : '没有对应动作';
+      const offset = pair ? pair.distance.toFixed(1) + ' px' : '缺帧';
+      const highlight = !pair
+        ? outline(x, y) + dot(x, y, 7, 'green')
+        : line(x, y, ...pair.target, 'paper', 9) +
+          line(x, y, ...pair.target, 'ink', 4) +
+          outline(x, y) +
+          dot(x, y, 7, 'green') +
+          diamond(...pair.target, 10, halo);
+      const labelX = pair ? (x + pair.target[0]) / 2 : x;
+      const labelY = Math.min(y, pair?.target[1] ?? y) - 36;
+      const label =
+        rect(labelX - 48, labelY - 15, 96, 30, 'ink', 6) + txt(labelX, labelY, offset, 'offsetLabel');
+      // Same vertical scale in all three presets. An absent pair is a dash, never zero.
+      const bars = pairs
+        .map((p, i) => {
+          const left = barX(i) - 8;
+          if (!p) return line(left, 314, left + 16, 314, 'soft', 2);
+          const h = Math.max(2, p.distance * 0.4);
+          return rect(
+            left,
+            320 - h,
+            16,
+            h,
+            i === frame ? 'key' : 'blue',
+            2,
+            i === frame ? '' : 'opacity=".55"'
+          );
+        })
+        .join('');
+      const help = !pair
+        ? '这一帧的动作超出了记录范围，图下方用短横线标出。平均值只计算有效帧对。'
+        : !err && !clock
+          ? '红色菱形落在绿色圆心上，每对点都重合。试试「错开 2 帧」，看同一条路径上的两个点怎样分开。'
           : clock
-            ? `<strong>留意连接同一时刻的虚线。</strong>动作错开时，即使两条弧线看起来重合，配对的点也可能对不上。这里只比较两边都有记录的时刻。`
-            : '本例中的轨迹深度固定，外参平移误差使整条弧线一起移动。把误差调回 0，再单独引入两帧错位。'
-      ),
-    };
-  }
-);
+            ? `画面第 ${frame} 帧配到动作第 ${frame + clock} 帧。${err ? '时间和外参都发生了变化，先把其中一项调到零，再看另一项。' : '两条弧线沿着同一路径，配对的点却来自不同时刻。拖动画面帧号，看看哪里错得最多。'}`
+            : '每个点都向' +
+              (err > 0 ? '右' : '左') +
+              '平移了 ' +
+              Math.abs(err) +
+              ' px，所以每根柱子一样高。再试试「错开 2 帧」。';
+      return {
+        canvas:
+          svg(
+            358,
+            `${video}，${action}，当前偏差${offset}。下方柱高表示各帧偏差。`,
+            grid(358, 30) +
+              dot(30, 30, 7, 'green') +
+              txt(46, 31, video, 'bold', 'start') +
+              diamond(230, 30, 8) +
+              txt(247, 31, action, 'bold', 'start') +
+              line(431, 30, 458, 30, 'ink', 3) +
+              txt(470, 31, '偏差', 'small', 'start') +
+              poly(stroke, 'green', 3, 'opacity=".65"') +
+              poly(
+                valid.map((p) => p.target),
+                'key',
+                2.5,
+                dashed
+              ) +
+              stroke.map(([a, b]) => dot(a, b, 3.6, 'green')).join('') +
+              valid.map((p) => diamond(...p.target, 4.5, 'opacity=".8"')).join('') +
+              highlight +
+              label +
+              line(20, 233, 540, 233, 'rule') +
+              txt(22, 253, '逐帧偏差（px）', 'small', 'start') +
+              txt(538, 253, '拖动柱图查看', 'small', 'end') +
+              rect(barX(frame) - 12, 263, 24, 61, 'wash', 3) +
+              line(26, 321, 534, 321, 'track') +
+              bars +
+              [0, 3, 6, 9, 12, 15, 18].map((i) => txt(barX(i), 339, i, 'small num')).join(''),
+            draggable
+          ) +
+          stats(
+            ['当前偏差', offset, 'key'],
+            ['平均偏差', avg.toFixed(1) + ' px'],
+            ['有效配对', valid.length + ' 对点']
+          ),
+        text: note(help),
+      };
+    },
+    (r, s, update) => {
+      $$('[data-example]', r).forEach((button, i) =>
+        on(button, 'click', () => {
+          const [, err, clock] = presets[i];
+          update({ err, clock, frame: 6 });
+        })
+      );
+      dragDiagram(r, (x, y) => {
+        const i = y >= 233 ? (x - barX(0)) / 26 : (x - stroke[0][0]) / 20;
+        update({ frame: clamp(Math.round(i), 0, 18) });
+      });
+    }
+  )(root);
+}
 book(
   '坐标与标定',
   [
@@ -2992,7 +3143,7 @@ book(
       '轨迹画回去，能对上吗？',
       '把机器人记录的夹爪位置变到相机坐标系，再用内参投到画面上。把投影和同一时刻的图像标记连起来，就能检查每对点差多远。',
       trackOverlay,
-      '清零外参误差，再把动作错开两帧。',
+      '点「错开 2 帧」，拖动下方柱图。弧线看着重合，为什么还会有偏差？',
       details(
         '怎样从误差找原因？',
         '<p>本例深度和焦距的数值都为 600，横向偏移 1 mm 正好对应 1 px。实际数据上，整段偏移可以先查外参和工具中心点，转弯处对不上可以查时间戳。仅靠一种图案不足以断定原因。</p>'
@@ -3066,8 +3217,8 @@ function traceChart({ curves, lo, hi, n, unit, highlight = '', footer = '', heig
   return svg(height, '横轴为帧号，纵轴单位为 ' + unit + '。' + curves.map((a) => a[2]).join('、'), content);
 }
 const raw = [
-  4, 6, 5, 9, 12, 19, 16, 26, 23, 34, 39, 33, 43, 47, 53, 61, 72, 70, 64, 53, 43, 39, 29, 29, 24, 18, 14,
-  18, 12, 12, 6,
+  4, 6, 5, 9, 12, 19, 16, 26, 23, 34, 39, 33, 43, 47, 53, 61, 72, 70, 64, 53, 43, 39, 29, 29, 24, 18, 14, 18,
+  12, 12, 6,
 ];
 const smooth = interactive(
   { w: 1, causal: 0 },
@@ -3291,12 +3442,12 @@ function fk(a, b) {
   return { j, p: [j[0] + L2 * Math.cos(a + b), j[1] + L2 * Math.sin(a + b)] };
 }
 function ik(x, y, branch) {
-  const d = Math.hypot(x, y),
+  const d = Math.sqrt(x * x + y * y),
     r = clamp(d, L1 - L2, L1 + L2);
   const b = (branch ? 1 : -1) * Math.acos(clamp((r * r - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1));
   const a = Math.atan2(y, x) - Math.atan2(L2 * Math.sin(b), L1 + L2 * Math.cos(b));
   const check = fk(a, b);
-  return { a, b, err: Math.hypot(x - check.p[0], y - check.p[1]), reachable: d <= 210 && d >= 30 };
+  return { a, b, d, r, err: Math.hypot(x - check.p[0], y - check.p[1]), reachable: d === r };
 }
 const ox = 191,
   oy = 246;
@@ -3358,18 +3509,27 @@ const inverse = interactive(
     range('y', '目标 Y', 0, 220, ' mm') +
     slot('status'),
   ({ x, y, branch }) => {
-    const { a, b, err, reachable } = ik(x, y, branch),
-      d = Math.hypot(x, y);
+    const { a, b, d, r, err, reachable } = ik(x, y, branch);
+    // A one-millimetre move perpendicular to a fully extended arm can add just 0.0024 mm.
+    const nearEdge = Math.min(Math.abs(d - (L1 - L2)), Math.abs(d - (L1 + L2))) < 0.1;
+    const distance = fmt(d, nearEdge ? 4 : 2);
+    const residual = fmt(err, nearEdge ? 4 : 2);
+    const boundary = d === L1 - L2 || d === L1 + L2;
+    const reason = reachable
+      ? boundary
+        ? '位于工作空间边界，两种构型在几何上重合。'
+        : '切换构型，肘关节可以换到另一侧，末端仍到达同一点。'
+      : `比${d > r ? '最远能伸到的位置还远' : '最近能收回的位置还近'} ${residual} mm。两段臂的可达距离是 30 至 210 mm，图中夹爪停在 ${r} mm 的边界上。`;
     return {
       canvas:
         drawArm(a, b, [ox + x, oy - y]) +
         stats(
           ['肩关节', fmt((a * 180) / Math.PI) + '°'],
           ['肘关节', fmt((b * 180) / Math.PI) + '°'],
-          ['回算误差', fmt(err, 2) + ' mm', reachable ? 'good' : 'key']
+          ['回算误差', residual + ' mm', reachable ? 'good' : 'key']
         ),
       status: note(
-        `<strong>${reachable ? '位置可达。' : d > 210 ? '太远了。' : '太近了。'}</strong>目标离基座 ${fmt(d)} mm。${reachable ? (d === 30 || d === 210 ? '位于工作空间边界，两种构型在几何上重合。' : '切换构型，肘关节可以换到另一侧，末端仍到达同一点。') : '两段臂的可达距离是 30 至 210 mm。图中把手停在沿目标方向最近的边界。'}`
+        `<strong>${reachable ? '位置可达。' : d > r ? '太远了。' : '太近了。'}</strong>目标离基座 ${distance} mm。${reason}`
       ),
     };
   },
@@ -3785,7 +3945,14 @@ function fitPolicy(bad) {
   const w = xs.reduce((v, x, i) => v + x * ys[i], 0) / xs.reduce((v, x) => v + x * x, 0);
   return { xs, ys, w };
 }
-let modelVariant = 0;
+// Only choosing a demonstration (or resetting it) changes the other experiment.
+function linkDemos(root) {
+  const other = root.closest('#learning') ? 'trial' : 'learning';
+  on(root, 'click', (event) => {
+    const choice = event.target.closest('button[data-k="bad"],button[data-reset]');
+    if (choice) experiments.get(other).update({ bad: Number(choice.dataset.v || 0) });
+  });
+}
 const cloning = interactive(
   { bad: 0, goal: 50 },
   topbar(seg('bad', ['原始示教', '写反一条动作'], '训练样本')) +
@@ -3793,8 +3960,6 @@ const cloning = interactive(
     range('goal', '目标相对距离', -60, 60, ' mm', 5) +
     slot('status'),
   ({ bad, goal }) => {
-    modelVariant = bad;
-    document.dispatchEvent(new CustomEvent('ys-training', { detail: bad }));
     const { xs, ys, w } = fitPolicy(bad),
       prediction = goal * w;
     const X = (x) => 280 + x * 3.49,
@@ -3833,7 +3998,8 @@ const cloning = interactive(
           : '示范者每一步靠近剩余距离的一半，模型也学到了这个比例。红圈是当前距离对应的预测动作。'
       ),
     };
-  }
+  },
+  linkDemos
 );
 const vla = interactive(
   { command: 0, swap: 0 },
@@ -3869,29 +4035,80 @@ const vla = interactive(
     };
   }
 );
+// The target moves just after action 2. The first corrected action can be step 3.
+function simulate(bad, mode, move) {
+  const { w } = fitPolicy(bad);
+  const path = [0],
+    dest = [50];
+  for (let i = 0; i < 8; i++) {
+    const goal = mode ? dest[i] : dest[0];
+    path.push(path[i] + (goal - path[i]) * w);
+    dest.push(i >= 1 ? dest[0] + move : dest[0]);
+  }
+  return { w, path, dest, error: (i) => Math.abs(dest[i] - path[i]) };
+}
+function rolloutDigits(error) {
+  return error > 0 && error < 0.05 ? 2 : 1;
+}
 function rollout(root) {
+  const samples = ['原始示教', '一条写反'],
+    modes = ['照原计划', '每步重看'];
+  const comparison = document.createElement('div');
+  comparison.className = 'comparison';
+  comparison.innerHTML = `<table>
+    <caption>第 8 步的横向偏差</caption>
+    <thead><tr><th scope="col">示教</th>${modes.map((m) => `<th scope="col">${m}</th>`).join('')}</tr></thead>
+    <tbody>${samples
+      .map(
+        (s, i) =>
+          `<tr><th scope="row">${s}</th>${modes
+            .map(
+              (m, j) =>
+                `<td><button type="button" data-result="${2 * i + j}" title="查看${s}、${m}的第 8 步"></button></td>`
+            )
+            .join('')}</tr>`
+      )
+      .join('')}</tbody>
+    </table><p class="fine"><span></span>点数值切换轨迹。</p>`;
+  root.after(comparison);
+  const cells = $$('[data-result]', comparison);
+  function compare(move, bad, mode, step) {
+    const trials = cells.map((cell, index) => {
+      const trial = simulate(Math.floor(index / 2), index % 2, move);
+      const selected = index === bad * 2 + mode;
+      const error = trial.error(8);
+      const value = error.toFixed(rolloutDigits(error)) + ' mm';
+      cell.textContent = value;
+      cell.setAttribute('aria-label', cell.title + '，偏差 ' + value);
+      cell.setAttribute('aria-pressed', selected && step === 8);
+      return trial;
+    });
+    $('p span', comparison).textContent =
+      move === 0 ? '方块没有移动。' : `方块${move > 0 ? '右' : '左'}移 ${Math.abs(move)} mm。`;
+    return trials[bad * 2 + mode];
+  }
   const run = interactive(
-    { bad: modelVariant, step: 5, move: 35, mode: 1 },
-    topbar(
-      seg('mode', ['照原计划', '每步重看'], '反馈方式'),
-      seg('bad', ['原始示教', '一条写反'], '策略来源')
-    ) +
+    { bad: 0, step: 8, move: 35, mode: 1 },
+    topbar(seg('mode', modes, '反馈方式'), seg('bad', samples, '策略来源')) +
       slot() +
       range('move', '第二步后偏移', -50, 50, ' mm', 5) +
       range('step', '执行步数', 1, 8, ' 步') +
       slot('info'),
     ({ bad, step, move, mode }) => {
-      const { w } = fitPolicy(bad);
-      const path = [0],
-        dest = [50];
-      for (let i = 0; i < 8; i++) {
-        const here = path[i],
-          goal = mode ? dest[i] : 50;
-        path.push(here + (goal - here) * w);
-        dest.push(i >= 1 ? 50 + move : 50);
-      }
-      const err = Math.abs(dest[step] - path[step]),
+      const { w, path, dest, error } = compare(move, bad, mode, step);
+      const err = error(step),
+        digits = rolloutDigits(err),
         ok = err <= 5;
+      const explanation =
+        move === 0
+          ? '方块没有移动，两种反馈方式给出相同的轨迹。'
+          : step < 2
+            ? '下一步结束时，方块的位置会改变。'
+            : !mode
+              ? '夹爪仍在靠近最初的 50 mm，目标的位置没有更新。'
+              : bad
+                ? '每步都重看，但写反的示教让每一步走得更短，可能来不及对准。'
+                : '每步重看，下一步就能把剩余的横向偏差缩小一半。';
       const X = (i) => 50 + 57 * i,
         Y = (y) => 220 - y * 1.73;
       const P = path.slice(0, step + 1).map((v, i) => [X(i), Y(v)]);
@@ -3926,15 +4143,24 @@ function rollout(root) {
           ) +
           stats(
             ['策略系数', w.toFixed(3)],
-            ['当前偏差', err.toFixed(1) + ' mm'],
+            ['当前偏差', err.toFixed(digits) + ' mm'],
             ['能否对准', ok ? '已对准' : '还没对准', ok ? 'good' : 'key']
           ),
         info: note(
-          `<strong>第 ${step} 步，夹爪在 ${path[step].toFixed(1)} mm，方块在 ${dest[step]} mm。</strong>${step < 2 ? '下一步结束时，方块的位置会更新。' : mode ? '每次重新测量后再算下一步。示教里有错误时，即使能纠偏，也可能来不及走到位。' : '机械臂还在追最初的 50 mm。只要方块移动，就可能对不准。'}本例允许 5 mm 偏差，只判断横向位置。`
+          `<strong>第 ${step} 步，夹爪在 ${path[step].toFixed(digits)} mm，方块在 ${dest[step]} mm。</strong>${explanation}本例允许 5 mm 偏差，只判断横向位置。`
         ),
       };
     },
-    (r, s, update) => on(document, 'ys-training', (e) => update({ bad: e.detail }))
+    (r, s, update) => {
+      linkDemos(r);
+      cells.forEach((cell, index) =>
+        on(cell, 'click', () => {
+          const bad = Math.floor(index / 2);
+          experiments.get('learning').update({ bad });
+          update({ bad, mode: index % 2, step: 8 });
+        })
+      );
+    }
   );
   run(root);
 }
@@ -3947,7 +4173,7 @@ book(
       '看过几次示范，<br>就知道怎么动？',
       '把目标到手的横向距离当作输入，把下一步的位移当作答案。让模型尽量复现示范者的动作，这种学法叫作<strong>行为克隆</strong>。',
       cloning,
-      '把一条示教的方向写反，观察模型的预测。',
+      '把一条示教的方向写反，观察模型的预测。这里和章末共用一组示教，距离滑块只改变这次试算的输入。',
       details(
         '这个小模型真的在学习吗？',
         '<p>是的。浏览器用六组示教现场拟合一条过原点的直线。目标在右边时距离为正，向右的动作也为正。</p>' +
@@ -3973,27 +4199,31 @@ book(
       'trial',
       '闭环验证',
       '回到最初的方块，抓偏了怎么办？',
-      '用本章开头学到的比例，控制夹爪靠近目标。最初方块在右侧 50 mm，第二步结束时有人把它挪走了。每走一步，再看看手和方块分别在哪儿。',
+      '四次实验都从同一处出发，方块在夹爪右侧 50&nbsp;mm。第二步结束时挪动方块。照原计划走，夹爪仍向原处靠近。每步重看，夹爪从第三步起就能修正方向。',
       rollout,
-      '把执行步数拉到 8，比较两种策略和两套示教。',
+      '先横着看，重看能纠正多少偏差？再竖着看，写反一条示教，八步还够吗？',
       details(
-        '做完这个实验，可以怎样检查真实数据？',
-        '<p>先按整条示教划分训练集和测试集，避免近重复片段跨集合。再固定任务、初始位置和干扰条件，分别比较动作预测误差与多次执行的任务完成率。</p><p>如果模型在画面里选对了方块，却始终偏向同一侧，回看第四章的外参和投影。如果手总晚一步，先查第二章的时间对齐。到位后抓不住，再检查朝向、接触和抓取时机。</p>'
+        '离线预测很准，为什么还要闭环验证？',
+        '<p>每次动作都会改变下一次观测。哪怕只走偏一点，模型下一步看到的场景也可能和示教不同。让它根据自己造成的新局面继续行动，才看得出误差会缩小还是累积。</p><p>用真实数据验证时，先按整条示教划分训练集和测试集，排除近重复片段。固定任务、初始位置和干扰条件，分别比较动作预测误差与多次执行的任务完成率。</p><p>如果夹爪总偏向一侧，回看<a href="#overlay">第四章的投影</a>。如果手总晚一步，先查<a href="#sync">第二章的时间对齐</a>。到位后抓不住，再检查朝向、接触和抓取时机。</p>'
       )
     ),
   ],
-  '离线动作预测误差很小，为什么还要做闭环验证？',
+  '夹爪已经对准方块，横向误差只有 <span class="measure">0.7 mm</span>，能判定抓取成功了吗？',
   [
     [
-      '实际动作会改变下一次观测，小偏差可能逐步累积。',
-      '模型需要在自己的动作造成的新状态下继续决策。最终还要看它能否完成任务。',
+      '能，误差小于 5 mm，已经达标了。',
+      '5 mm 是<a href="#feedback">第一章的横向对准标准</a>。即使夹爪正好在方块上方，方块也可能还在桌上。',
     ],
     [
-      '只要训练样本足够多，就不用检查执行过程。',
-      '更多示教无法自动消除时间错位、动作定义错误或测试环境的变化。',
+      '还不能，要看方块有没有被夹住并提起。',
+      '0.7 mm 说明横向对准了。按<a href="#success">第七章的验收标准</a>，第 6 秒时方块仍被夹住、底面离桌至少 50 mm 才算完成。若只知道横向偏差，结果应记为待复核。',
+    ],
+    [
+      '不能，没看到提起就算失败。',
+      '缺少证据时要待复核。看见方块仍在桌上，才能据此判定未完成。回到<a href="#success">第七章</a>，对比三种结尾。',
     ],
   ],
-  0,
+  1,
   [
     ['ACT · 从示教中学习动作序列', 'https://tonyzhaozh.github.io/aloha/'],
     ['OpenVLA · 视觉语言动作模型', 'https://openvla.github.io/'],
@@ -4054,13 +4284,32 @@ function contents() {
       )
       .join('');
 }
+function searchKey(text) {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/<[^>]+>|[\s·、，。_/-]+/gu, '');
+}
+const searchIndex = ops.map((op) => {
+  const { c, s } = byId.get(op.anchor);
+  const names = [op.name, s.label, s.title].map(searchKey);
+  const fields = [op.code, op.typ, op.anchor, op.io, op.reason, c.title, ...names].map(searchKey);
+  return { op, names, fields };
+});
+function findOperators(query) {
+  const key = searchKey(query);
+  if (!key) return query.trim() ? [] : ops;
+  return searchIndex
+    .filter(({ fields }) => fields.some((field) => field.includes(key)))
+    .sort((a, b) => Number(b.names.includes(key)) - Number(a.names.includes(key)))
+    .map(({ op }) => op);
+}
 function index(query) {
-  body.innerHTML = `<div class="opsearch"><input type="search" name="query" autocomplete="off" aria-label="搜索算子" placeholder="搜索知识点、算子名或数据字段"></div><div class="hint" id="opcount"></div><div id="results"></div>`;
+  body.innerHTML = `<div class="opsearch"><input type="search" name="query" autocomplete="off" aria-label="搜索算子" placeholder="搜索小节、算子名或数据字段"></div><div class="hint" id="opcount"></div><div id="results"></div>`;
   const input = $('input', body);
   input.value = query;
   const find = () => {
-    const text = input.value.trim().toLowerCase();
-    const list = ops.filter((x) => Object.values(x).join(' ').toLowerCase().includes(text));
+    const list = findOperators(input.value);
     $('#opcount').textContent = `${list.length} 项 · 算子条目介绍处理思路，实验使用简化数据。`;
     $('#results').innerHTML =
       list
@@ -4111,6 +4360,7 @@ function chapterBlock(item, i, n) {
 }
 function render(n) {
   if (events) events.abort();
+  experiments.clear();
   events = new AbortController();
   const c = chapters[n];
   document.title = c.title + ' · 神机 · 具身智能入门';
@@ -4152,15 +4402,55 @@ function current() {
     }
   }
 }
-function go(id, focus = false) {
+// The URL points to the section originally opened. Readers often scroll through
+// several more sections before following a case study or looking up an operator.
+function readingPosition(link) {
+  const section = link?.closest('.lesson') || document.getElementById(sectionNow);
+  if (!section) return null;
+  return {
+    id: section.id,
+    top: section.getBoundingClientRect().top,
+    width: innerWidth,
+    controls: Array.from(experiments, ([key, exp]) => [key, { ...exp.state }]),
+    expanded: $$('details', main).map((el) => el.open),
+    answer: $('.answer[aria-pressed="true"]', main)?.dataset.answer,
+    frame: $('#scrub')?.value,
+  };
+}
+function restoreInputs(position) {
+  for (const [id, state] of position.controls) experiments.get(id)?.update(state);
+  $$('details', main).forEach((el, i) => {
+    el.open = position.expanded[i];
+  });
+  const scrub = $('#scrub');
+  if (scrub && position.frame != null) {
+    scrub.value = position.frame;
+    scrub.dispatchEvent(new Event('input'));
+  }
+  if (position.answer != null) $$('.answer', main)[position.answer]?.click();
+}
+function go(id, focus = false, position = null) {
   if (drawer.open) drawer.close();
   const { s, n, j } = byId.get(id) || byId.get('grasp');
-  if (n !== active) render(n);
+  if (n !== active || position) render(n);
+  if (position) restoreInputs(position);
   const dest = document.getElementById(s.id);
   if (focus) dest.focus({ preventScroll: true });
-  if (j === 0) window.scrollTo(0, 0);
+  if (position && position.width === innerWidth) {
+    window.scrollBy(0, dest.getBoundingClientRect().top - position.top);
+  } else if (j === 0) window.scrollTo(0, 0);
   else dest.scrollIntoView({ block: 'start' });
   current();
+}
+// Each browser visit gets its own snapshot, even when two entries share a hash.
+history.scrollRestoration = 'manual';
+const visits = new Map();
+let visit = history.state?.visit || performance.timeOrigin;
+let nextVisit = Math.max(visit, Date.now());
+function saveVisit(link) {
+  const position = readingPosition(link);
+  if (position) visits.set(visit, position);
+  return position;
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
@@ -4168,17 +4458,25 @@ document.addEventListener('click', (e) => {
   const id = a.hash.substring(1);
   if (!byId.has(id)) return;
   e.preventDefault();
-  if (location.hash !== a.hash) {
+  if (location.hash !== a.hash || sectionNow !== id) {
     try {
-      history.pushState(null, '', a.hash);
+      const position = saveVisit(a);
+      history.replaceState({ visit, position }, '');
+      history.pushState({ visit: ++nextVisit }, '', a.hash);
+      visit = nextVisit;
     } catch {
       location.hash = a.hash;
+      return;
     }
   }
   go(id, true);
 });
-history.scrollRestoration = 'manual';
-window.addEventListener('hashchange', () => go(location.hash.slice(1), true));
+window.addEventListener('popstate', (e) => {
+  saveVisit();
+  visit = e.state?.visit || ++nextVisit;
+  const position = visits.get(visit) || e.state?.position;
+  go(position?.id || location.hash.slice(1), true, position);
+});
 window.addEventListener(
   'scroll',
   () => {
