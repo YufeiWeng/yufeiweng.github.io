@@ -1031,8 +1031,20 @@ function navigation(){
    document.documentElement.dataset.theme=v
    aria($('theme'),'label',v==='dark'?'切换到浅色':'切换到深色')
  }
- useTheme(dark.matches?'dark':'light')
- $('theme').onclick=()=>useTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
+ const themeKey='chongming:theme'
+ function restoreTheme(){
+  let saved
+  try{saved=localStorage.getItem(themeKey)}catch{}
+  useTheme(saved==='light'||saved==='dark'?saved:dark.matches?'dark':'light')
+ }
+ restoreTheme()
+ addEventListener('pageshow',e=>{if(e.persisted)restoreTheme()})
+ addEventListener('storage',e=>{if(e.key===themeKey)restoreTheme()})
+ $('theme').onclick=()=>{
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark'
+  useTheme(next)
+  try{localStorage.setItem(themeKey,next)}catch{}
+ }
  const toc=$('toc'),toggle=$('contents'),items=all('#toc a[href^="#"]'),chapter=$('location').textContent
  const wide=matchMedia('(min-width: 1200px)')
  function reveal(link){

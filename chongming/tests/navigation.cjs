@@ -56,6 +56,31 @@ async function pixelAnchor(p,mobile){
  }
  await p.setViewportSize(size)
 }
+async function themes(p){
+ const open=async file=>{await p.goto(site+file+'.html');await ready(p)}
+ const theme=()=>p.getAttribute('html','data-theme')
+ await p.emulateMedia({colorScheme:'dark'})
+ await open('index')
+ assert.equal(await theme(),'dark')
+ await p.click('#theme')
+ await p.click('#contents');await p.click('#toc a[href="edges.html"]')
+ await ready(p)
+ assert.equal(await theme(),'light')
+ await p.click('#theme')
+ await p.emulateMedia({colorScheme:'light'})
+ await open('attention')
+ assert.equal(await theme(),'dark')
+ await p.reload();await ready(p)
+ assert.equal(await theme(),'dark')
+ await p.click('#theme')
+ await p.goBack();await ready(p)
+ assert.equal(await theme(),'light')
+ await p.evaluate(()=>localStorage.removeItem('chongming:theme'))
+ // A restricted WebView can deny all storage access. Switching still works on this page.
+ await p.evaluate(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}))
+ await p.click('#theme')
+ assert.equal(await theme(),'dark')
+}
 async function desktop(p){
  for(const name of pages){
   await p.goto(site+name)
@@ -146,6 +171,7 @@ async function phone(p){
     return pages.includes(file)?r.fulfill({path:path.join(base,file),contentType:'text/html;charset=utf-8'}):r.abort()
    })
    await pixelAnchor(p,mobile)
+   await themes(p)
    await (mobile?phone:desktop)(p)
    await p.close()
    assert.deepEqual(errors,[])
