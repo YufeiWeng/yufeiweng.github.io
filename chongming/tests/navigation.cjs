@@ -44,15 +44,40 @@ async function bookOrder(p,name){
  assert.deepEqual(await p.locator('.chapter-link span').allTextContents(),Array.from({length:17},(_,i)=>String(i+1).padStart(2,'0')))
  assert.equal(await p.textContent('.current-chapter small'),'在读')
 }
+async function checkPosition(p){
+ const {top,bottom,first,last,start,end}=await p.evaluate(()=>{
+  const list=document.querySelector('#toc')
+  const {top,bottom}=list.querySelector('.current-chapter').getBoundingClientRect()
+  return {top,bottom,first:list.querySelector('.book-heading').getBoundingClientRect().bottom,
+   last:list.getBoundingClientRect().bottom,start:list.scrollTop<=1,
+   end:list.scrollHeight-list.clientHeight-list.scrollTop<=1}
+ })
+ assert(top>=first-1&&bottom<=last+1,'current chapter clipped on '+p.url())
+ const delta=(top+bottom-first-last)/2
+ assert(Math.abs(delta)<=1||(delta<0&&start)||(delta>0&&end),'current chapter off center on '+p.url())
+}
 async function bookControls(p,mobile){
  const size=p.viewportSize()
  const tap=s=>mobile?p.tap(s):p.click(s)
+ if(mobile){
+  await p.setViewportSize({width:390,height:844})
+  for(const name of ['index','multimodal','overfitting','ct-doctor']){
+   await p.goto(site+name+'.html')
+   await ready(p)
+   await tap('#book')
+   await checkPosition(p)
+   await p.locator('#toc').evaluate(el=>el.scrollTop=0)
+   await tap('#book');await tap('#book')
+   await checkPosition(p)
+  }
+ }
  await p.goto(site+'attention.html')
  await ready(p)
  await tap('#book')
  for(const width of mobile?[320,375,390,451,661,781,1199,1200,1440,320]:[1200,1366,1200]){
   await p.setViewportSize({width,height:760});await frame(p)
   await check(p,true)
+  await checkPosition(p)
   assert.equal(await p.getAttribute('#book','aria-expanded'),'true')
   assert(await p.isHidden('.toc-sections'))
   assert((await p.locator('.current-chapter').boundingBox()).height<=45,'wrapped title at '+width)
@@ -146,6 +171,9 @@ async function desktop(p){
   await p.keyboard.press('Escape')
   await check(p,false)
   assert.equal(await p.evaluate(()=>document.activeElement.id),'contents')
+  await p.click('#book')
+  await checkPosition(p)
+  await p.keyboard.press('Escape')
  }
  await p.goto(site+'cnn.html')
  await ready(p)

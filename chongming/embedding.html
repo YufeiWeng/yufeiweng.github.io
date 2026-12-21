@@ -877,6 +877,11 @@ function navigation(){
   else if(link.offsetTop+link.offsetHeight>toc.scrollTop+toc.clientHeight)
    toc.scrollTop=link.offsetTop+link.offsetHeight-toc.clientHeight
  }
+ function centerChapter(){
+  const row=toc.querySelector('.current-chapter').getBoundingClientRect()
+  const top=toc.querySelector('.book-heading').getBoundingClientRect().bottom
+  toc.scrollTop+=(row.top+row.bottom-top-toc.getBoundingClientRect().bottom)/2
+ }
  function menu(open,whole=false){
   const overlay=open&&!wide.matches
   // Reflowing the experiments beside the sidebar can move the current section.
@@ -890,16 +895,17 @@ function navigation(){
   aria(book,'expanded',whole)
   aria(toggle,'expanded',open)
   aria(toggle,'label',open?'收起目录':'展开目录')
-  if(open&&!whole)reveal(current)
+  if(whole)centerChapter()
+  else if(open)reveal(current)
   const shift=section.getBoundingClientRect().top-top
   if(shift)scrollBy(0,shift)
  }
  wide.addEventListener('change',()=>{if(!toc.hidden)menu(true,sections.hidden)})
+ addEventListener('resize',()=>{if(sections.hidden)centerChapter()})
  toggle.onclick=()=>menu(toc.hidden)
  book.onclick=()=>{
   if(sections.hidden)return menu(false)
   menu(true,true)
-  toc.scrollTop=0
   $('to-section').focus({preventScroll:true})
  }
  $('to-section').onclick=()=>{
