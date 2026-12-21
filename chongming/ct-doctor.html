@@ -35,7 +35,8 @@ header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px s
 .location{margin-left:auto;color:var(--muted);font-size:13px}
 .bar button{gap:7px;color:var(--ink);justify-content:center;font-size:14px;min-height:40px;padding:0 11px;border:0}
 #contents{background:var(--pale)}
-#contents[aria-expanded=true]{background:var(--redpale);color:var(--red)}
+#book{color:var(--red)}
+#contents[aria-expanded=true],#book[aria-expanded=true]{background:var(--redpale);color:var(--red)}
 #contents[aria-expanded=false] path:last-child,#contents[aria-expanded=true] path:first-child{display:none}
 #theme{width:40px;padding:0}
 .bar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -48,11 +49,18 @@ header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px s
 .menu-title span,.menu-title small{font:13px/1.5 var(--sans)}
 .menu-title span{display:block;color:var(--red);margin-bottom:4px}
 .menu-title small{position:absolute;top:18px;right:12px}
-#toc a{display:flex;align-items:center;min-height:44px;padding:9px 12px;font-size:15px;line-height:1.5;text-decoration:none;color:var(--body);border-radius:6px;scroll-margin-block:90px 8px}
+#toc a,#toc .current-chapter{display:flex;align-items:center;min-height:44px;padding:9px 12px;font-size:15px;line-height:1.5;text-decoration:none;color:var(--body);border-radius:6px;scroll-margin-block:90px 8px}
 #toc a[href^="#"]:before{counter-increment:listing;content:counter(listing,decimal-leading-zero);font:italic 17px Georgia,serif;color:var(--red);margin-right:15px}
-#toc a[aria-current]{color:var(--red);background:var(--redpale);font-weight:600}
-#toc a[href^="#"]+.chapter-link{border-top:1px solid var(--border);border-radius:0;margin-top:12px;padding-top:18px}
-#toc .chapter-link{color:var(--muted);font-size:14px}
+#toc a[aria-current],#toc .chapter-link.current-chapter{color:var(--red);background:var(--redpale);font-weight:600}
+.toc-sections{padding-bottom:16px;border-bottom:1px solid var(--border)}
+.book-heading{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 4px 6px 12px;font:600 18px/1.5 var(--serif)}
+#to-section{font:13px/1.5 var(--sans);color:var(--red);padding:0 8px;min-height:44px}
+.group-caption{display:flex;align-items:center;gap:12px;color:var(--red);font:600 14px/1.5 var(--serif);padding:10px 12px 5px;letter-spacing:.08em}
+.group-caption:after{content:"";height:1px;flex:1;background:var(--border)}
+.book-group+.book-group{margin-top:8px}
+#toc .chapter-link span{margin-right:14px;color:var(--muted);font:italic 17px Georgia,serif}
+#toc .current-chapter span{color:inherit}
+#toc .current-chapter small{font-size:12px;white-space:nowrap;color:inherit;margin-left:auto;padding-left:6px}
 .toc-overlay{overflow:hidden}
 .toc-overlay nav::before{content:"";background:#14141155;touch-action:none}
 .toc-overlay #toc{box-shadow:10px 0 32px #10121412}
@@ -60,6 +68,10 @@ header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px s
 .toc-docked body{margin-left:var(--toc-width)}
 .toc-docked header{margin-left:calc(-1 * var(--toc-width))}
 .toc-docked main,.toc-docked footer{width:min(1020px,calc(100% - 48px))}
+@media(min-width:1200px) and (max-width:1340px){
+ #toc .chapter-link{font-size:14px;padding-inline:10px}
+ #toc .chapter-link span{margin-right:10px}
+}
 main,footer{width:min(1020px,calc(100% - 88px));margin:auto}
 section{padding:clamp(54px,6.4vw,84px) 0;border-bottom:1px solid var(--border)}
 .spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:clamp(45px,7.3vw,94px);align-items:center}
@@ -348,10 +360,12 @@ footer p{margin:10px 0;max-width:68em}
  .end h2{font-size:23px}.end{padding:28px 0 21px;gap:12px}
  footer{padding:4px 0 28px;font-size:13px}
 }
-@media(max-width:450px){.location{display:none}.series{margin-right:auto}.bar{gap:9px}}
+@media(max-width:660px){.location{display:none}#book{margin-left:auto}}
+@media(max-width:450px){.series{display:none}.bar{gap:9px}}
 @media(max-width:375px){
  main,footer{width:calc(100% - 28px)}
- .bar{padding:0 14px}.location{display:none}.series{margin-right:auto}
+ .bar{padding:0 14px;gap:6px}
+ #book svg{display:none}
  button,.actions button{font-size:13px}
  .lead p{font-size:15px}.sublead p{font-size:14px}
  .slider{gap:7px}
@@ -622,15 +636,36 @@ footer p{margin:10px 0;max-width:68em}
  <div class="bar">
   <nav>
    <button id="contents" aria-expanded="false" aria-controls="toc" aria-label="展开目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM9 5v14"/><path d="M5 5l14 14M19 5 5 19"/></svg>目录</button>
-   <div id="toc" hidden><div class="menu-title"><span>专题一</span>肺结节检测<small id="menu-count">01 / 06</small></div>
+   <div id="toc" hidden><div class="toc-sections"><div class="menu-title"><span>专题一</span>肺结节检测<small id="menu-count">01 / 06</small></div>
     <a href="#first">核对三处提示</a>
     <a href="#density">传统方法怎么初筛</a>
     <a href="#learn">三维网络怎样画框</a>
     <a href="#merge">候选框怎样去重</a>
     <a href="#review">分数门槛与漏检</a>
     <a href="#models">开源模型与商业产品</a>
+   </div>
+    <div class="book-heading">全书 17 章<button id="to-section">本章目录 ↑</button></div>
+    <div class="book-group" role="group" aria-label="视觉入门"><div class="group-caption">视觉入门</div><a class="chapter-link" href="index.html"><span>01</span>像素</a>
+    <a class="chapter-link" href="edges.html"><span>02</span>边缘</a>
+    <a class="chapter-link" href="convolution.html"><span>03</span>滤镜与卷积</a>
+    <a class="chapter-link" href="features.html"><span>04</span>特征</a>
+    <a class="chapter-link" href="cnn.html"><span>05</span>卷积神经网络</a>
+    <a class="chapter-link" href="detection.html"><span>06</span>目标检测</a>
+    <a class="chapter-link" href="segmentation.html"><span>07</span>图像分割</a></div>
+    <div class="book-group" role="group" aria-label="语言入门"><div class="group-caption">语言入门</div><a class="chapter-link" href="language.html"><span>08</span>语言模型</a>
+    <a class="chapter-link" href="embedding.html"><span>09</span>词嵌入</a>
+    <a class="chapter-link" href="attention.html"><span>10</span>Transformer 与注意力</a>
+    <a class="chapter-link" href="pretraining.html"><span>11</span>预训练</a>
+    <a class="chapter-link" href="instruction.html"><span>12</span>指令微调</a></div>
+    <div class="book-group" role="group" aria-label="图文入门"><div class="group-caption">图文入门</div><a class="chapter-link" href="clip.html"><span>13</span>图文对齐与 CLIP</a>
+    <a class="chapter-link" href="multimodal.html"><span>14</span>VLM 工作原理</a>
+    <a class="chapter-link" href="grounding.html"><span>15</span>视觉定位</a></div>
+    <div class="book-group" role="group" aria-label="视觉实验"><div class="group-caption">视觉实验</div><a class="chapter-link" href="training-data.html"><span>16</span>训练数据</a>
+    <a class="chapter-link" href="overfitting.html"><span>17</span>过拟合</a></div>
+    <div class="book-group" role="group" aria-label="专题选读"><div class="group-caption">专题选读</div><a class="chapter-link" href="ocr.html">OCR 文字识别</a>
+    <a class="chapter-link" href="vlm.html">看图问答</a>
     <a class="chapter-link" href="ct.html">看懂胸部 CT</a>
-    <a class="chapter-link" href="detection.html">视觉入门　目标检测</a>
+    <div class="chapter-link current-chapter">AI 怎么找肺结节<small>在读</small></div></div>
    </div>
   </nav>
   <a class="brand" href="#first" title="回到开头"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true" color="#983e30" fill="currentColor">
@@ -644,6 +679,7 @@ footer p{margin:10px 0;max-width:68em}
 重明</a>
   <span class="series">医学影像</span>
   <span class="location" id="location">肺结节检测</span>
+  <button id="book" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>全书 17 章</button>
   <button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
  </div>
  <div id="progress" aria-hidden="true"></div>
@@ -899,7 +935,8 @@ function navigation(){
   useTheme(next)
   try{localStorage.setItem(themeKey,next)}catch{}
  }
- const toc=$('toc'),toggle=$('contents'),items=all('#toc a[href^="#"]'),chapter=$('location').textContent
+ const toc=$('toc'),toggle=$('contents'),book=$('book'),items=all('#toc a[href^="#"]'),chapter=$('location').textContent
+ const sections=toc.querySelector('.toc-sections')
  const wide=matchMedia('(min-width: 1200px)')
  function reveal(link){
   const top=toc.querySelector('.menu-title').offsetHeight
@@ -907,7 +944,7 @@ function navigation(){
   else if(link.offsetTop+link.offsetHeight>toc.scrollTop+toc.clientHeight)
    toc.scrollTop=link.offsetTop+link.offsetHeight-toc.clientHeight
  }
- function menu(open){
+ function menu(open,whole=false){
   const overlay=open&&!wide.matches
   // Reflowing the experiments beside the sidebar can move the current section.
   const current=toc.querySelector('[aria-current]'),section=$(current.hash.slice(1))
@@ -916,21 +953,40 @@ function navigation(){
   document.documentElement.classList.toggle('toc-docked',open&&wide.matches)
   all('main,footer').forEach(el=>el.inert=overlay)
   toc.hidden=!open
+  sections.hidden=whole
+  aria(book,'expanded',whole)
   aria(toggle,'expanded',open)
   aria(toggle,'label',open?'收起目录':'展开目录')
-  if(open)reveal(current)
+  if(open&&!whole)reveal(current)
   const shift=section.getBoundingClientRect().top-top
   if(shift)scrollBy(0,shift)
  }
- wide.addEventListener('change',()=>{if(!toc.hidden)menu(true)})
+ wide.addEventListener('change',()=>{if(!toc.hidden)menu(true,sections.hidden)})
  toggle.onclick=()=>menu(toc.hidden)
+ book.onclick=()=>{
+  if(sections.hidden)return menu(false)
+  menu(true,true)
+  toc.scrollTop=0
+  $('to-section').focus({preventScroll:true})
+ }
+ $('to-section').onclick=()=>{
+  toc.scrollTop=0
+  menu(true)
+  toc.querySelector('[aria-current]').focus({preventScroll:true})
+ }
  toc.onclick=e=>{if(e.target.closest('a'))menu(false)}
  function dismiss(e){
-  if(!toc.hidden&&!wide.matches&&!toc.contains(e.target)&&!toggle.contains(e.target))menu(false)
+  if(!toc.hidden&&!wide.matches&&!toc.contains(e.target)&&!toggle.contains(e.target)&&!book.contains(e.target))menu(false)
  }
  document.addEventListener('click',dismiss)
  document.addEventListener('focusin',dismiss)
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){menu(false);toggle.focus({preventScroll:true})}})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!toc.hidden){
+   const opener=sections.hidden?book:toggle
+   menu(false)
+   opener.focus({preventScroll:true})
+  }
+ })
  let pending=false
  function update(){
   const length=document.documentElement.scrollHeight-innerHeight
@@ -947,7 +1003,7 @@ function navigation(){
   if(!items[index].hasAttribute('aria-current')){
    toc.querySelector('[aria-current]')?.removeAttribute('aria-current')
    aria(items[index],'current','location')
-   if(!toc.hidden)reveal(items[index])
+   if(!toc.hidden&&!sections.hidden)reveal(items[index])
   }
   const position=String(index+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0')
   write($('location'),chapter+'　'+position)

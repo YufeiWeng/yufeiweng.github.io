@@ -15,7 +15,7 @@ async function check(p,open){
  assert.equal(await p.locator('#toc [aria-current="location"]').count(),1)
  const issues=await p.evaluate(open=>{
   const box=sel=>document.querySelector(sel).getBoundingClientRect()
-  const problems=[...document.querySelectorAll('header,.bar,#contents,.brand,.series,#location,#toc,.menu-title,#toc a,main,section,footer')]
+  const problems=[...document.querySelectorAll('header,.bar,#contents,.brand,.series,#location,#book,#toc,.menu-title,.book-heading,.chapter-link,#toc a,main,section,footer')]
    .filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.tagName)
   if(document.documentElement.scrollWidth>innerWidth)problems.push('viewport')
   if(box('#contents').right>box('.brand').left)problems.push('switch')
@@ -30,6 +30,48 @@ async function check(p,open){
   return problems
  },open)
  assert.deepEqual(issues,[],p.url()+' at '+p.viewportSize().width)
+}
+async function bookOrder(p,name){
+ const slug=['plate.html','average.html'].includes(name)?'index.html':name
+ const expected=['index','edges','convolution','features','cnn','detection','segmentation',
+  'language','embedding','attention','pretraining','instruction','clip','multimodal','grounding',
+  'training-data','overfitting','ocr','vlm','ct','ct-doctor']
+ assert.equal(await p.textContent('#book'),'全书 17 章')
+ assert.deepEqual(await p.locator('.group-caption').allTextContents(),['视觉入门','语言入门','图文入门','视觉实验','专题选读'])
+ assert.deepEqual(await p.locator('.book-group').evaluateAll(groups=>groups.map(g=>g.querySelectorAll('.chapter-link').length)),[7,5,3,2,4])
+ assert.deepEqual(await p.locator('.chapter-link').evaluateAll(rows=>rows.map(r=>r.getAttribute('href'))),
+  expected.map(s=>s+'.html'===slug?null:s+'.html'),name)
+ assert.deepEqual(await p.locator('.chapter-link span').allTextContents(),Array.from({length:17},(_,i)=>String(i+1).padStart(2,'0')))
+ assert.equal(await p.textContent('.current-chapter small'),'在读')
+}
+async function bookControls(p,mobile){
+ const size=p.viewportSize()
+ const tap=s=>mobile?p.tap(s):p.click(s)
+ await p.goto(site+'attention.html')
+ await ready(p)
+ await tap('#book')
+ for(const width of mobile?[320,375,390,451,661,781,1199,1200,1440,320]:[1200,1366,1200]){
+  await p.setViewportSize({width,height:760});await frame(p)
+  await check(p,true)
+  assert.equal(await p.getAttribute('#book','aria-expanded'),'true')
+  assert(await p.isHidden('.toc-sections'))
+  assert((await p.locator('.current-chapter').boundingBox()).height<=45,'wrapped title at '+width)
+ }
+ await tap('#to-section')
+ assert.equal(await p.getAttribute('#book','aria-expanded'),'false')
+ assert.equal(await p.evaluate(()=>document.activeElement.hash),'#first')
+ await tap('#book')
+ await p.keyboard.press('Tab')
+ assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('href')),'index.html')
+ await p.keyboard.press('Escape')
+ await check(p,false)
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'book')
+ await tap('#book');await tap('#book')
+ await check(p,false)
+ await tap('#book');await tap('#toc [href="ocr.html"]')
+ await ready(p)
+ assert.equal(p.url(),site+'ocr.html')
+ await p.setViewportSize(size)
 }
 async function pixelAnchor(p,mobile){
  const size=p.viewportSize()
@@ -88,6 +130,7 @@ async function desktop(p){
   await check(p,false)
   await p.click('#contents')
   await check(p,true)
+  await bookOrder(p,name)
   const missing=await p.locator('#toc a').evaluateAll((links,pages)=>links.map(a=>a.getAttribute('href'))
    .filter(h=>h.startsWith('#')?!document.getElementById(h.slice(1)):!pages.includes(h.split('#')[0])),pages)
   assert.deepEqual(missing,[],name)
@@ -172,6 +215,7 @@ async function phone(p){
    })
    await pixelAnchor(p,mobile)
    await themes(p)
+   await bookControls(p,mobile)
    await (mobile?phone:desktop)(p)
    await p.close()
    assert.deepEqual(errors,[])

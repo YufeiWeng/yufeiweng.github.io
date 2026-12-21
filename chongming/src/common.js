@@ -64,7 +64,8 @@ function navigation(){
   useTheme(next)
   try{localStorage.setItem(themeKey,next)}catch{}
  }
- const toc=$('toc'),toggle=$('contents'),items=all('#toc a[href^="#"]'),chapter=$('location').textContent
+ const toc=$('toc'),toggle=$('contents'),book=$('book'),items=all('#toc a[href^="#"]'),chapter=$('location').textContent
+ const sections=toc.querySelector('.toc-sections')
  const wide=matchMedia('(min-width: 1200px)')
  function reveal(link){
   const top=toc.querySelector('.menu-title').offsetHeight
@@ -72,7 +73,7 @@ function navigation(){
   else if(link.offsetTop+link.offsetHeight>toc.scrollTop+toc.clientHeight)
    toc.scrollTop=link.offsetTop+link.offsetHeight-toc.clientHeight
  }
- function menu(open){
+ function menu(open,whole=false){
   const overlay=open&&!wide.matches
   // Reflowing the experiments beside the sidebar can move the current section.
   const current=toc.querySelector('[aria-current]'),section=$(current.hash.slice(1))
@@ -81,21 +82,40 @@ function navigation(){
   document.documentElement.classList.toggle('toc-docked',open&&wide.matches)
   all('main,footer').forEach(el=>el.inert=overlay)
   toc.hidden=!open
+  sections.hidden=whole
+  aria(book,'expanded',whole)
   aria(toggle,'expanded',open)
   aria(toggle,'label',open?'收起目录':'展开目录')
-  if(open)reveal(current)
+  if(open&&!whole)reveal(current)
   const shift=section.getBoundingClientRect().top-top
   if(shift)scrollBy(0,shift)
  }
- wide.addEventListener('change',()=>{if(!toc.hidden)menu(true)})
+ wide.addEventListener('change',()=>{if(!toc.hidden)menu(true,sections.hidden)})
  toggle.onclick=()=>menu(toc.hidden)
+ book.onclick=()=>{
+  if(sections.hidden)return menu(false)
+  menu(true,true)
+  toc.scrollTop=0
+  $('to-section').focus({preventScroll:true})
+ }
+ $('to-section').onclick=()=>{
+  toc.scrollTop=0
+  menu(true)
+  toc.querySelector('[aria-current]').focus({preventScroll:true})
+ }
  toc.onclick=e=>{if(e.target.closest('a'))menu(false)}
  function dismiss(e){
-  if(!toc.hidden&&!wide.matches&&!toc.contains(e.target)&&!toggle.contains(e.target))menu(false)
+  if(!toc.hidden&&!wide.matches&&!toc.contains(e.target)&&!toggle.contains(e.target)&&!book.contains(e.target))menu(false)
  }
  document.addEventListener('click',dismiss)
  document.addEventListener('focusin',dismiss)
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){menu(false);toggle.focus({preventScroll:true})}})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!toc.hidden){
+   const opener=sections.hidden?book:toggle
+   menu(false)
+   opener.focus({preventScroll:true})
+  }
+ })
  let pending=false
  function update(){
   const length=document.documentElement.scrollHeight-innerHeight
@@ -112,7 +132,7 @@ function navigation(){
   if(!items[index].hasAttribute('aria-current')){
    toc.querySelector('[aria-current]')?.removeAttribute('aria-current')
    aria(items[index],'current','location')
-   if(!toc.hidden)reveal(items[index])
+   if(!toc.hidden&&!sections.hidden)reveal(items[index])
   }
   const position=String(index+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0')
   write($('location'),chapter+'　'+position)

@@ -16,11 +16,11 @@ const assets={
  eng:pack('eng.traineddata','7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2')
 }
 const worker=[vendor('tesseract-core-lstm.js','6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85').toString(),text('recognize.js'),text('worker.js')].join('\n')
-module.exports=function buildOcr(courseLinks){
+module.exports=function buildOcr(){
  const [sections,sources]=text('chapter.html').split('<!--sources-->')
  const chapters=Array.from(sections.matchAll(/<section id="([\w-]+)" data-label="([^"]+)"/g))
  if(!sources||chapters.length!==5)throw Error('Section count')
- const links=chapters.map(([,id,title])=>'<a href="#'+id+'">'+title+'</a>').join('\n')+'\n    '+courseLinks
+ const links=chapters.map(([,id,title])=>'<a href="#'+id+'">'+title+'</a>').join('\n    ')
  const fields={slug:'ocr',series:'视觉实验',name:'OCR 文字识别',number:'选读',title:'照片里的取餐号，怎么复制？',description:'从一张咖啡小票看懂 OCR 怎么找字、认字，再用自己的图片离线提取文字。',links,navigation:'<a class="read-more" href="index.html">← 重明 · 视觉入门</a><a class="read-more" href="#first">回到开头 ↑</a>',sections,sources}
  const script=[site('common.js'),site('reading.js').replace(/^\/\/.*\n/,'').replace('/*records*/{}',()=>text('observations.json')),text('tool.js'),text('lesson.js')].join('\n')
  if([worker,script].some(s=>/<\/script/i.test(s)))throw Error('Invalid script')

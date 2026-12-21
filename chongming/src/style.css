@@ -26,7 +26,8 @@ header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px s
 .location{margin-left:auto;color:var(--muted);font-size:13px}
 .bar button{gap:7px;color:var(--ink);justify-content:center;font-size:14px;min-height:40px;padding:0 11px;border:0}
 #contents{background:var(--pale)}
-#contents[aria-expanded=true]{background:var(--redpale);color:var(--red)}
+#book{color:var(--red)}
+#contents[aria-expanded=true],#book[aria-expanded=true]{background:var(--redpale);color:var(--red)}
 #contents[aria-expanded=false] path:last-child,#contents[aria-expanded=true] path:first-child{display:none}
 #theme{width:40px;padding:0}
 .bar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -39,11 +40,18 @@ header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px s
 .menu-title span,.menu-title small{font:13px/1.5 var(--sans)}
 .menu-title span{display:block;color:var(--red);margin-bottom:4px}
 .menu-title small{position:absolute;top:18px;right:12px}
-#toc a{display:flex;align-items:center;min-height:44px;padding:9px 12px;font-size:15px;line-height:1.5;text-decoration:none;color:var(--body);border-radius:6px;scroll-margin-block:90px 8px}
+#toc a,#toc .current-chapter{display:flex;align-items:center;min-height:44px;padding:9px 12px;font-size:15px;line-height:1.5;text-decoration:none;color:var(--body);border-radius:6px;scroll-margin-block:90px 8px}
 #toc a[href^="#"]:before{counter-increment:listing;content:counter(listing,decimal-leading-zero);font:italic 17px Georgia,serif;color:var(--red);margin-right:15px}
-#toc a[aria-current]{color:var(--red);background:var(--redpale);font-weight:600}
-#toc a[href^="#"]+.chapter-link{border-top:1px solid var(--border);border-radius:0;margin-top:12px;padding-top:18px}
-#toc .chapter-link{color:var(--muted);font-size:14px}
+#toc a[aria-current],#toc .chapter-link.current-chapter{color:var(--red);background:var(--redpale);font-weight:600}
+.toc-sections{padding-bottom:16px;border-bottom:1px solid var(--border)}
+.book-heading{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 4px 6px 12px;font:600 18px/1.5 var(--serif)}
+#to-section{font:13px/1.5 var(--sans);color:var(--red);padding:0 8px;min-height:44px}
+.group-caption{display:flex;align-items:center;gap:12px;color:var(--red);font:600 14px/1.5 var(--serif);padding:10px 12px 5px;letter-spacing:.08em}
+.group-caption:after{content:"";height:1px;flex:1;background:var(--border)}
+.book-group+.book-group{margin-top:8px}
+#toc .chapter-link span{margin-right:14px;color:var(--muted);font:italic 17px Georgia,serif}
+#toc .current-chapter span{color:inherit}
+#toc .current-chapter small{font-size:12px;white-space:nowrap;color:inherit;margin-left:auto;padding-left:6px}
 .toc-overlay{overflow:hidden}
 .toc-overlay nav::before{content:"";background:#14141155;touch-action:none}
 .toc-overlay #toc{box-shadow:10px 0 32px #10121412}
@@ -51,6 +59,10 @@ header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px s
 .toc-docked body{margin-left:var(--toc-width)}
 .toc-docked header{margin-left:calc(-1 * var(--toc-width))}
 .toc-docked main,.toc-docked footer{width:min(1020px,calc(100% - 48px))}
+@media(min-width:1200px) and (max-width:1340px){
+ #toc .chapter-link{font-size:14px;padding-inline:10px}
+ #toc .chapter-link span{margin-right:10px}
+}
 main,footer{width:min(1020px,calc(100% - 88px));margin:auto}
 section{padding:clamp(54px,6.4vw,84px) 0;border-bottom:1px solid var(--border)}
 .spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:clamp(45px,7.3vw,94px);align-items:center}
@@ -339,10 +351,12 @@ footer p{margin:10px 0;max-width:68em}
  .end h2{font-size:23px}.end{padding:28px 0 21px;gap:12px}
  footer{padding:4px 0 28px;font-size:13px}
 }
-@media(max-width:450px){.location{display:none}.series{margin-right:auto}.bar{gap:9px}}
+@media(max-width:660px){.location{display:none}#book{margin-left:auto}}
+@media(max-width:450px){.series{display:none}.bar{gap:9px}}
 @media(max-width:375px){
  main,footer{width:calc(100% - 28px)}
- .bar{padding:0 14px}.location{display:none}.series{margin-right:auto}
+ .bar{padding:0 14px;gap:6px}
+ #book svg{display:none}
  button,.actions button{font-size:13px}
  .lead p{font-size:15px}.sublead p{font-size:14px}
  .slider{gap:7px}

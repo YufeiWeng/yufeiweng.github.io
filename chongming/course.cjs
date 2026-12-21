@@ -19,17 +19,14 @@ const lessons=[
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
  const number=item=>item===bonus||item===ocr?'选读':'第'+nums[all.indexOf(item)]+'章'
- const link=item=>'<a class="chapter-link" href="'+item.slug+'.html">'+number(item)+'　'+item.name+' →</a>'
  const join=items=>items.join('\n    ')
- for(const key in pages)pages[key]=pages[key].replace('<!--reading-links-->',join([...lessons,bonus,ocr].map(link)))
  for(const item of [...lessons,bonus]){
   const {slug,images,records}=item,i=all.indexOf(item)
   const extra=item===bonus,prev=extra?lessons.find(c=>c.slug==='multimodal'):all[i-1],next=extra?lessons.find(c=>c.slug==='grounding'):all[i+1]
   const [sections,sources]=read('src/'+slug+'.html').split('<!--sources-->')
   const toc=Array.from(sections.matchAll(/<section id="([\w-]+)" data-label="([^"]+)"/g),m=>'<a href="#'+m[1]+'">'+m[2]+'</a>')
   if(!sources||!toc.length||toc.length!==sections.match(/<section /g).length)throw Error('Missing section or source for '+slug)
-  const others=extra?all:[...all.slice(0,i).reverse(),...all.slice(i+1),bonus]
-  const links=join([...toc,...others.map(link),link(ocr)])
+  const links=join(toc)
   const navigation='<a href="'+prev.slug+'.html" class="read-more">← '+(extra?'回到':'上一章')+'《'+prev.name+'》</a>'+
    (next?'<a class="read-more" href="'+next.slug+'.html">'+next.name+' <span>→</span></a>':'<a class="read-more" href="#first">回到开头 ↑</a>')
   const fields={...item,number:number(item),links,navigation,sections,sources}
@@ -39,5 +36,28 @@ module.exports=function addReadings(pages,chapter,read){
    .replace('/*readingStyles*/',()=>read('src/reading.css')+read('src/'+slug+'.css'))
    .replace('/*records*/{}',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
  }
- pages['ocr.html']=require('./src/ocr/build.cjs')(join([...all,bonus].map(link)))
+ pages['ocr.html']=require('./src/ocr/build.cjs')()
+
+ // One reading order for every chapter and elective, including the two pixel deep links.
+ const groups=[
+  ['视觉入门',all.slice(0,7)],['语言入门',all.slice(7,12)],
+  ['图文入门',all.slice(12,15)],['视觉实验',all.slice(15)],
+  ['专题选读',[ocr,bonus,{slug:'ct',name:'看懂胸部 CT'},{slug:'ct-doctor',name:'AI 怎么找肺结节'}]]
+ ]
+ const title='全书 '+all.length+' 章'
+ const button='<button id="book" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>'+title+'</button>'
+ for(const key in pages){
+  const current=['average.html','plate.html'].includes(key)?'index.html':key
+  const row=item=>{
+   const file=item.slug+'.html',i=all.indexOf(item)
+   const label=(i<0?'':'<span>'+String(i+1).padStart(2,'0')+'</span>')+item.name
+   return file===current?'<div class="chapter-link current-chapter">'+label+'<small>在读</small></div>':
+    '<a class="chapter-link" href="'+file+'">'+label+'</a>'
+  }
+  const map=join(groups.map(([name,items])=>'<div class="book-group" role="group" aria-label="'+name+'">'+
+   '<div class="group-caption">'+name+'</div>'+join(items.map(row))+'</div>'))
+  const heading='<div class="book-heading">'+title+'<button id="to-section">本章目录 ↑</button></div>'
+  if(!pages[key].includes('<!--book-button-->')||!pages[key].includes('<!--course-map-->'))throw Error('Missing book navigation in '+key)
+  pages[key]=pages[key].replace('<!--book-button-->',button).replace('<!--course-map-->',heading+'\n    '+map)
+ }
 }
