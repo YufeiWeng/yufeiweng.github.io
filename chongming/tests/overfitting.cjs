@@ -81,7 +81,8 @@ async function main(){
  assert.match(await text('#validation-score'),/5 \/ 9/)
  await choice('compare',3)
  assert(await p.isVisible('#comparison-result'))
- assert.match(await text('#forecast'),/多于 5 道.*8 道/)
+ assert.match(await text('#forecast'),/看 3 张，验证题答对 8 \/ 9/)
+ assert.match(await text('#prediction-note'),/多于 5 道/)
  assert(await p.isEnabled('[data-compare="9"]'))
  await tap('#mistakes summary')
  async function inspect(prefix,index,g){
@@ -102,10 +103,17 @@ async function main(){
    assert.equal(await p.locator('#'+id+'-score .right').count(),counts[i][j].correct)
    assert.deepEqual(await p.locator('#'+id+'-score .cells span').allTextContents(),counts[i][j].answers.map(z=>z.ok?'✓':'×'))
   }
-  if(k===3)assert.match(await text('#change'),/22 格.*26 格和 17 格.*都投给猫/)
+  assert.equal(await text('#forecast'),['只看 1 张','看 3 张','全看 9 张'][i]+'，验证题答对 '+counts[i][1].correct+' / 9。')
+  if(k===1)assert.match(await text('#comparison-result'),/只看 1 张.*5 道.*过拟合/)
+  if(k===3){
+   assert.match(await text('#change'),/练习题.*22 格.*26 格和 17 格.*都投给猫/)
+   assert.match(await text('#comparison-result'),/从看 1 张改成看 3 张.*5 道.*8 道/)
+  }
   if(k===9){
    assert.match(await text('#validation-score'),/4 \/ 9/)
-   assert.match(await text('#comparison-result'),/从看 1 张改成看 3 张.*5 道.*8 道/)
+   assert.match(await text('#comparison-result'),/全看 9 张.*4 道.*欠拟合/)
+   assert.match(await text('#prediction-note'),/看 3 张.*8 道.*多看了 6 张.*少答对 4 道/)
+   assert.doesNotMatch(await text('#comparison-result'),/8 道|过拟合/)
   }
   await inspect('validation',i,1)
  }
@@ -142,7 +150,8 @@ async function main(){
  await p.press('[data-forecast="same"]','Enter')
  assert(await p.isHidden('#comparison-result'))
  await p.press('[data-compare="3"]','Enter')
- assert.match(await text('#forecast'),/还是 5 道.*8 道/)
+ assert.match(await text('#forecast'),/看 3 张，验证题答对 8 \/ 9/)
+ assert.match(await text('#prediction-note'),/还是 5 道/)
  for(const k of [1,9]){
   await p.locator('[data-pick="'+k+'"]').press('Enter')
   await p.locator('#submit').press('Enter')

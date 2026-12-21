@@ -115,16 +115,27 @@ function lesson(){
   const k=+v,tr=score(practice,k),val=score(validation,k)
   if(k===3&&forecast&&$('comparison-result').hidden){
    $('predictions').hidden=true
-   write($('forecast'),'你猜「'+forecast+'」。看 3 张时，模型实际答对了 '+val.correct+' 道验证题。')
-   write($('prediction-note'),'再试试「全看 9 张」，投票的图越多越好吗？')
+   write($('compare-guide'),'切换投票的张数，对照练习题和验证题的成绩。哪种方法在新题上表现更好？')
    $('comparison-result').hidden=false
    nineButton.disabled=false
   }
-  if(!$('comparison-result').hidden)$('prediction-note').hidden=k!==3
+  if(!$('comparison-result').hidden){
+   const label=document.querySelector('[data-compare="'+k+'"]').textContent
+   write($('forecast'),label+'，验证题答对 '+val.correct+' / '+val.answers.length+'。')
+   const threeCorrect=score(validation,3).correct
+   const hint=k===1?'练习题全对，为什么换一组图就错了 '+(val.answers.length-val.correct)+' 道？':
+    k===3?'你猜「'+forecast+'」。再试试「全看 9 张」，投票的图越多越好吗？':
+    '看 3 张时答对了 '+threeCorrect+' 道。为什么多看了 6 张，反而少答对 '+(threeCorrect-val.correct)+' 道？'
+   write($('prediction-note'),hint)
+   const summary=k===1?'只看 1 张，模型答对了全部练习题，却只答对了 '+val.correct+' 道验证题。它可能太依赖个别训练图，出现了过拟合。':
+    k===3?'在这组题上，从看 1 张改成看 3 张，值得。模型少答对了 2 道练习题，答对的验证题却从 5 道增加到 '+val.correct+' 道。':
+    '全看 9 张，模型只答对了 '+val.correct+' 道验证题。它连耳朵长短这条线索都没用上。这就是欠拟合。'
+   write($('comparison-result'),summary)
+  }
   bar('practice-score','练习题（训练图）',tr);bar('validation-score','验证题',val)
   const note=k===1?'用训练图出题，模型每次都能找到原图。换成验证题，有 '+(9-val.correct)+' 道答错了。':
-   k===3?'拿开头那只耳高 22 格的兔子出题，原图投给兔子，另外两张（26 格和 17 格）都投给猫。结果，模型把兔子认成了猫。':
-   '训练图里有 5 只猫、4 只兔子。全部投票，模型每次都选猫，连耳高这个线索都用不上。这是欠拟合。'
+   k===3?'有一道练习题用的是开头那只耳高 22 格的兔子。原图投给兔子，另外两张（26 格和 17 格）都投给猫。结果，模型把兔子认成了猫。':
+   '每道题都是同样的 9 张图投票。猫总是 5 票，兔子总是 4 票。哪怕给模型看一只长耳朵的兔子，它也会选猫。'
   write($('change'),note)
   showAnswers('validation',val.answers)
  })
