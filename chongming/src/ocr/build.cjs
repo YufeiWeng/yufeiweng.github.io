@@ -30,7 +30,6 @@ module.exports=function buildOcr(){
   .replace(/{{(\w+)}}/g,(_,k)=>fields[k])
   .replace("script-src 'unsafe-inline';","script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob: "+workerURL+";")
   .replace('<!--icon-->',()=>'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,'+Buffer.from(site('phoenix-eye.svg')).toString('base64')+'">')
-  .replace('<!--logo-->',()=>site('phoenix-eye.svg'))
   .replace('/*styles*/',()=>site('style.css')+site('lesson.css'))
   .replace('/*readingStyles*/',()=>site('reading.css')+text('chapter.css'))
   .replace('<!--table-->',()=>text('table.svg'))

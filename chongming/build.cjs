@@ -3,6 +3,8 @@ const path=require('node:path')
 const {createHash}=require('node:crypto')
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8')
 const svg=read('src/phoenix-eye.svg')
+const readerSwitcher=require('../ai/switcher.cjs')
+const ox=read('../ai/shenji.svg')
 const modes=['cat-reference','cat-input','cat-linear','cat-sr','shirt-horizontal','shirt-vertical','shirt-input','shirt-sr']
 const samples=Object.fromEntries([...modes,'cnn-input'].map(id=>[id,'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'media',id+'.png')).toString('base64')]))
 const binary=file=>fs.readFileSync(path.join(__dirname,'media',file)).toString('base64')
@@ -11,7 +13,6 @@ function chapter(file,keys,scripts,style=''){
  const data=Object.fromEntries(keys.map(k=>[k,samples[k]]))
  const engine=read('src/common.js').replace('/*samples*/{}',()=>JSON.stringify(data))+'\n'+scripts.map(n=>read('src/'+n+'.js')).join('\n')
  return read('src/'+file+'.html')
-   .replace('<!--logo-->',()=>svg)
    .replace('<!--icon-->',()=>'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64')+'">')
    .replace('<!--notes-->',()=>read('src/notes.html'))
    .replace('/*styles*/',()=>read('src/style.css')+(style?read('src/'+style):''))
@@ -56,7 +57,8 @@ require('./course.cjs')(pages,chapter,read)
 // Serve the same OCR code as a dedicated same-origin worker and in the offline file.
 fs.writeFileSync(path.join(__dirname,'ocr-worker.js'),require('./src/ocr/build.cjs').worker)
 for(const [name,html] of Object.entries(pages)){
- fs.writeFileSync(path.join(__dirname,name),html)
+ pages[name]=readerSwitcher(html,'chongming',svg,ox)
+ fs.writeFileSync(path.join(__dirname,name),pages[name])
 }
 for(const [file,html] of Object.entries(pages)){
  console.log(file,Buffer.byteLength(html),createHash('sha256').update(html).digest('hex'))

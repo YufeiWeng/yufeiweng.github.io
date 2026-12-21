@@ -29,7 +29,7 @@ async function read(browser,width,full=false,normal=false){
  const press=sel=>phone?page.tap(sel):page.click(sel)
  const range=(key,value)=>page.evaluate(([sel,v])=>{const input=document.querySelector(sel);input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))},[key,value])
  const check=async()=>{
-  const bad=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth,...[...document.querySelectorAll('header .bar,nav #contents,header .brand,header .series,#location,h1,h2,h3,button,p,small,figcaption')].filter(el=>el.clientWidth>0&&(el.scrollWidth>el.clientWidth+2 || ((el.matches('#location,.brand,.series')&&el.clientHeight>34)))).map(e=>e.id||e.className)])
+  const bad=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth,...[...document.querySelectorAll('header .bar,nav #contents,header .brand,header .brand b,header .series,#location,h1,h2,h3,button,p,small,figcaption')].filter(el=>el.clientWidth>0&&(el.scrollWidth>el.clientWidth+2 || (el.matches('#location,.brand b,.series')&&el.clientHeight>34) || (el.matches('.brand')&&el.clientHeight!==44))).map(e=>e.id||e.className)])
   assert.deepEqual(bad,[width,width])
  }
  const text=sel=>page.locator(sel).textContent()

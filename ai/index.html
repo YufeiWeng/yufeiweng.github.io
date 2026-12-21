@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>AI 科普 · 重明与神机 · yweng.dev</title>
+  <meta name="description" content="两本可以动手试的 AI 读物。跟着《重明》看机器怎样认出一只猫，在《神机》里让机械臂抓起一块积木。">
+  <link rel="icon" href="/chongming/src/phoenix-eye.svg" type="image/svg+xml">
+  <script>
+    try {
+      const saved = localStorage.getItem('yweng_theme')
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved
+    } catch {}
+  </script>
+  <style>
+    :root {
+      --paper: #fffefa;
+      --ink: #242421;
+      --text: #4d4e49;
+      --muted: #686a65;
+      --rule: #dfdfd7;
+      --red: #a43f2e;
+      --serif: "Songti SC", "Noto Serif CJK SC", "STSong", SimSun, serif;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --paper: #191b1a;
+      --ink: #f6f5ee;
+      --text: #deded6;
+      --muted: #b6b7b2;
+      --rule: #424541;
+      --red: #ffab96;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+    :focus-visible { outline: 2px solid var(--red); outline-offset: 5px }
+    svg { display: block; flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+    p, h1, h2 { margin: 0 }
+    header { border-bottom: 1px solid var(--rule) }
+    .wrap { margin-inline: auto; width: min(90%, 940px) }
+    .bar, .back, h2, .read { display: flex; align-items: center }
+    .bar { height: 64px; gap: 18px; font-size: 15px }
+    .back { min-height: 44px; color: var(--muted); gap: 8px; font-family: system-ui, sans-serif }
+    .back svg { width: 17px }
+    .bar span { border-left: 1px solid var(--rule); padding-left: 18px; line-height: 1.35; letter-spacing: .04em }
+    .back:hover, #theme:hover { color: var(--red) }
+    #theme { margin: 0 0 0 auto; height: 44px; width: 44px; display: grid; place-items: center; background: none; color: inherit; border: 0; cursor: pointer }
+    .sun, [data-theme="dark"] .moon { display: none }
+    [data-theme="dark"] .sun { display: block }
+    h1 { font: 700 clamp(30px, 4.5vw, 45px)/1.4 var(--serif); letter-spacing: .02em; margin: clamp(32px, 7vh, 80px) 0 clamp(30px, 5.5vh, 60px) }
+    .shelf { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4.5vw, 56px) }
+    .book { display: flex; flex-direction: column; min-width: 0 }
+    .cover { display: block; position: relative; overflow: hidden; border-radius: 7px; aspect-ratio: 1.6; background: var(--rule) }
+    img { display: block; width: 100%; height: 100%; object-fit: cover }
+    .cover::after {
+      content: "";
+      position: absolute;
+      left: var(--x); top: var(--y);
+      width: 13%; aspect-ratio: 1;
+      background:
+        linear-gradient(white,white) top left, linear-gradient(white,white) top left,
+        linear-gradient(white,white) top right, linear-gradient(white,white) top right,
+        linear-gradient(white,white) bottom right, linear-gradient(white,white) bottom right,
+        linear-gradient(white,white) bottom left, linear-gradient(white,white) bottom left;
+      background-size: 2px 22%, 22% 2px;
+      background-repeat: no-repeat;
+      transform: translate(-50%, -50%) scale(1.2);
+      opacity: 0;
+    }
+    .book:is(:hover,:focus-visible) .cover::after { opacity: .95; transform: translate(-50%, -50%) scale(1) }
+    h2 { font: 700 30px/1.4 var(--serif); letter-spacing: .08em; gap: 11px; margin: 23px 0 10px }
+    h2::before {
+      content: "";
+      width: 42px; height: 42px;
+      background-color: var(--red);
+      -webkit-mask: var(--mark) center / contain no-repeat;
+      mask: var(--mark) center / contain no-repeat;
+    }
+    .bird { --mark: url("/chongming/src/phoenix-eye.svg"); --x: 38%; --y: 37% }
+    .ox { --mark: url("/ai/shenji.svg"); --x: 29.7%; --y: 83% }
+    h2 small { margin-left: 5px; padding-left: 16px; border-left: 1px solid var(--rule); font: 400 15px/1.3 system-ui,sans-serif; letter-spacing: .045em; color: var(--muted) }
+    .book p { color: var(--text); line-height: 1.85; text-wrap: pretty; margin-bottom: 14px }
+    .read { color: var(--red); font-size: 15px; gap: 9px; margin-top: auto }
+    .read svg { width: 19px }
+    .book:is(:hover,:focus-visible) .read svg { transform: translateX(5px) }
+    .book:is(:hover,:focus-visible) h2 { color: var(--red) }
+    footer { color: var(--muted); font-size: 14px; margin: clamp(28px, 6vh, 68px) 0 0; padding: 20px 0 32px; border-top: 1px solid var(--rule) }
+    @media (prefers-reduced-motion: no-preference) {
+      .cover::after, .read svg { transition: opacity .18s, transform .22s }
+      h2 { transition: color .18s }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: min(90%, 480px) }
+      .bar { height: 54px; font-size: 14px; gap: 14px }
+      .bar span { padding-left: 14px }
+      h1 { font-size: clamp(23px, 6.7vw, 31px); margin: 30px 0 24px }
+      .shelf { grid-template-columns: 1fr; gap: 30px }
+      .book { display: grid; grid-template-columns: 1fr auto; gap: 0 6px }
+      .cover, .book p { grid-column: 1 / -1 }
+      .cover { aspect-ratio: 1.78 }
+      .cover::after { display: none }
+      h2 { font-size: 23px; gap: 7px; margin: 13px 0 8px }
+      h2::before { width: 31px; height: 31px }
+      h2 small { font-size: 13px; padding-left: 10px; margin-left: 2px }
+      .read { grid-column: 2; grid-row: 2; align-self: center; margin: 5px 0 0; gap: 4px; font-size: 13px }
+      .book p { font-size: 14px; margin: 0 }
+      footer { margin-top: 26px; padding: 16px 0 24px; font-size: 13px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>yweng.dev</a>
+      <span>AI 科普</span>
+      <button id="theme" type="button" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="moon" aria-hidden="true"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></svg>
+        <svg viewBox="0 0 24 24" class="sun" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5l1.5 1.5M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>机器怎么看，又怎么动？</h1>
+    <div class="shelf">
+      <a class="book bird" href="/chongming/">
+        <div class="cover"><img src="/chongming/media/cat-reference.png" width="448" height="288" alt="小猫 Chelsea 的眼睛和胡须"></div>
+        <h2>重明<small>视觉与语言</small></h2>
+        <p>放大一根猫须，看看像素怎样连成边缘。再给 AI 一句话，试试它能不能在合影里找到那只猫。</p>
+        <span class="read">开始阅读<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+      </a>
+      <a class="book ox" href="/shenji/">
+        <div class="cover"><img src="/ai/grasp.webp" width="1408" height="880" alt="机械臂伸向一块红色积木"></div>
+        <h2>神机<small>具身智能</small></h2>
+        <p>在夹爪落下前，挪动红色方块。看看机械臂怎样重新瞄准，再教它从一段示范里学会抓取。</p>
+        <span class="read">开始阅读<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+      </a>
+    </div>
+    <footer>阅读时，点左上角的书名就能切换读物。</footer>
+  </main>
+  <script>
+    const root = document.documentElement
+    const button = document.getElementById('theme')
+    function setTheme(theme) {
+      root.dataset.theme = theme
+      button.setAttribute('aria-label', theme === 'dark' ? '切换到浅色' : '切换到深色')
+    }
+    setTheme(root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+    button.onclick = () => {
+      setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark')
+      try { localStorage.setItem('yweng_theme', root.dataset.theme) } catch {}
+    }
+  </script>
+</body>
+</html>

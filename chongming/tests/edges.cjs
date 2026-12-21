@@ -66,7 +66,8 @@ async function exercise(b,width){
    return check && Math.abs(s.width-s.clientWidth*448/s.clientHeight)<1.01
   }))
   if(!full)return
-  await press('a.brand')
+  await press('.brand')
+  await press('.reader-list [aria-current]')
   const rect=await p.locator('#wipe-frame').boundingBox()
   const y=rect.y+rect.height*.5
   if(phone)await p.touchscreen.tap(rect.x+rect.width*.22,y)

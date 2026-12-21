@@ -1,0 +1,90 @@
+.reader-picker {
+  --tone: var(--red, var(--key));
+  --edge: var(--border, var(--rule));
+  --quiet: var(--muted, var(--soft));
+  --height: var(--bar-height, var(--bar));
+  flex: none;
+  position: relative;
+  z-index: 2;
+}
+/* The sticky title already sits above the document's scroll padding. */
+.reader-picker, .reader-picker .brand, .reader-picker .brand > * {
+  scroll-margin-top: calc(-1 * var(--height) - 24px);
+}
+.reader-picker .brand {
+  padding: 0;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+.reader-picker .brand::-webkit-details-marker { display: none }
+.reader-picker .brand::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: -4px 2px 0 0;
+  border: solid var(--quiet);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.reader-picker[open] .brand::after {
+  transform: rotate(225deg);
+  margin-top: 4px;
+  border-color: var(--tone);
+}
+.reader-picker[open] .brand b, .reader-picker .brand:hover b { color: var(--tone) }
+.reader-list {
+  position: absolute;
+  left: -12px;
+  top: calc(50% + var(--height) / 2 + 6px);
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - var(--height) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  background: var(--bg, var(--paper));
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #21160818, 0 2px 6px #2116080a;
+}
+.reader-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border-radius: 7px;
+  height: 54px;
+  font: 14px/1.45 var(--sans);
+  color: var(--quiet);
+  text-decoration: none;
+}
+.reader-list b { font: 700 19px/1.25 var(--serif); letter-spacing: .08em; color: var(--ink) }
+.reader-list svg { width: 28px; height: 28px; color: var(--tone) }
+.reader-list a::after {
+  content: "";
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.reader-list a[aria-current] { background: var(--redpale, var(--wash)); color: var(--tone) }
+.reader-list [aria-current] b { color: inherit }
+.reader-list [aria-current]::after { width: 5px; height: 10px; border-width: 0 2px 2px 0; margin-top: -3px }
+.reader-list .reader-home {
+  height: 44px;
+  border-top: 1px solid var(--edge);
+  border-radius: 0 0 7px 7px;
+  margin-top: 5px;
+}
+.reader-list a:is(:hover, :focus-visible) { color: var(--tone); background: var(--pale, var(--field)); outline-offset: -2px }
+@media (max-width: 420px) {
+  .reader-list { position: fixed; left: 12px; top: calc(var(--height) + 6px) }
+}
+@media (max-width: 345px) {
+  .bar #contents { padding-inline: 6px }
+  .bar #book { padding-inline: 4px }
+  .bar #theme { width: 36px }
+}

@@ -51,7 +51,9 @@ async function routes(browser){
   await p.waitForURL(host+'chongming/edges.html')
   await ready(p)
   await p.goto(host)
-  for(const [sel,suffix] of [['.project-card[href="./chongming/"]',''],['#ending .read-more','edges.html'],['.chapter-end [href="convolution.html"]','convolution.html'],['.chapter-end a','edges.html']]){
+  await p.tap('.project-card[href="./ai/"]')
+  await p.waitForURL(host+'ai/')
+  for(const [sel,suffix] of [['.book[href="/chongming/"]',''],['#ending .read-more','edges.html'],['.chapter-end [href="convolution.html"]','convolution.html'],['.chapter-end a','edges.html']]){
    await p.tap(sel);await p.waitForURL(host+'chongming/'+suffix);await ready(p)
   }
   await p.goto(host+'chongming/convolution.html#sweep');await ready(p)
@@ -221,7 +223,7 @@ async function exercise(browser,width){
   await p.waitForFunction(()=>$('menu-count').textContent==='07 / 08')
   assert(await p.isHidden('#toc'))
   if(![320,390,768,820,1280,1440].includes(width))return
-  await tap('.brand');await range('#passes',0)
+  await tap('.brand');await tap('.reader-list [aria-current]');await range('#passes',0)
   assert(await p.evaluate(()=>$('grain').toDataURL()===$('smooth').toDataURL()))
   await range('#passes',1)
   assert(await p.evaluate(()=>{

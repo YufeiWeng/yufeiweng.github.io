@@ -550,6 +550,98 @@ footer p{margin:10px 0;max-width:68em}
 #story-play{min-width:64px}
 @media(max-width:780px){#along .take{margin-top:0}}
 </style>
+<style>
+.reader-picker {
+  --tone: var(--red, var(--key));
+  --edge: var(--border, var(--rule));
+  --quiet: var(--muted, var(--soft));
+  --height: var(--bar-height, var(--bar));
+  flex: none;
+  position: relative;
+  z-index: 2;
+}
+/* The sticky title already sits above the document's scroll padding. */
+.reader-picker, .reader-picker .brand, .reader-picker .brand > * {
+  scroll-margin-top: calc(-1 * var(--height) - 24px);
+}
+.reader-picker .brand {
+  padding: 0;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+.reader-picker .brand::-webkit-details-marker { display: none }
+.reader-picker .brand::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: -4px 2px 0 0;
+  border: solid var(--quiet);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.reader-picker[open] .brand::after {
+  transform: rotate(225deg);
+  margin-top: 4px;
+  border-color: var(--tone);
+}
+.reader-picker[open] .brand b, .reader-picker .brand:hover b { color: var(--tone) }
+.reader-list {
+  position: absolute;
+  left: -12px;
+  top: calc(50% + var(--height) / 2 + 6px);
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - var(--height) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  background: var(--bg, var(--paper));
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #21160818, 0 2px 6px #2116080a;
+}
+.reader-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border-radius: 7px;
+  height: 54px;
+  font: 14px/1.45 var(--sans);
+  color: var(--quiet);
+  text-decoration: none;
+}
+.reader-list b { font: 700 19px/1.25 var(--serif); letter-spacing: .08em; color: var(--ink) }
+.reader-list svg { width: 28px; height: 28px; color: var(--tone) }
+.reader-list a::after {
+  content: "";
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.reader-list a[aria-current] { background: var(--redpale, var(--wash)); color: var(--tone) }
+.reader-list [aria-current] b { color: inherit }
+.reader-list [aria-current]::after { width: 5px; height: 10px; border-width: 0 2px 2px 0; margin-top: -3px }
+.reader-list .reader-home {
+  height: 44px;
+  border-top: 1px solid var(--edge);
+  border-radius: 0 0 7px 7px;
+  margin-top: 5px;
+}
+.reader-list a:is(:hover, :focus-visible) { color: var(--tone); background: var(--pale, var(--field)); outline-offset: -2px }
+@media (max-width: 420px) {
+  .reader-list { position: fixed; left: 12px; top: calc(var(--height) + 6px) }
+}
+@media (max-width: 345px) {
+  .bar #contents { padding-inline: 6px }
+  .bar #book { padding-inline: 4px }
+  .bar #theme { width: 36px }
+}
+</style>
 </head>
 <body class="features">
 <header>
@@ -583,15 +675,33 @@ footer p{margin:10px 0;max-width:68em}
     <a class="chapter-link" href="ct-doctor.html">AI 怎么找肺结节</a></div>
    </div>
   </nav>
-  <a class="brand" href="#first" title="回到开头"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true" color="#983e30" fill="currentColor">
+  <details class="reader-picker" data-book="chongming">
+   <summary class="brand" aria-label="重明，切换读物" title="切换读物"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true" color="#983e30" fill="currentColor">
   <style>@media (prefers-color-scheme:dark){svg:root{color:#ffab96}}</style>
   <path fill-rule="evenodd" d="M0 10C9.5 21 21 25 34 22C48 18.8 57 24.1 64 35C55 31.2 53 38 46 43C32 53 22 42 9 48Q15.4 38 23 31C13 31 6 25.5 0 10Z
     M17.9 41Q38 18.7 55 30.7C40 47.5 32.4 43 17.9 41Z"/>
   <path d="M0 25Q7 33.5 17 33Q6 41 0 25Z"/>
   <circle cx="31.8" cy="37.5" r="3.8"/>
   <circle cx="42.1" cy="33.3" r="3.8"/>
-</svg>
-重明</a>
+</svg><b>重明</b></summary>
+   <div class="reader-list" role="group" aria-label="AI 科普">
+    <a aria-current="true" href="#first"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true" color="#983e30" fill="currentColor">
+  <style>@media (prefers-color-scheme:dark){svg:root{color:#ffab96}}</style>
+  <path fill-rule="evenodd" d="M0 10C9.5 21 21 25 34 22C48 18.8 57 24.1 64 35C55 31.2 53 38 46 43C32 53 22 42 9 48Q15.4 38 23 31C13 31 6 25.5 0 10Z
+    M17.9 41Q38 18.7 55 30.7C40 47.5 32.4 43 17.9 41Z"/>
+  <path d="M0 25Q7 33.5 17 33Q6 41 0 25Z"/>
+  <circle cx="31.8" cy="37.5" r="3.8"/>
+  <circle cx="42.1" cy="33.3" r="3.8"/>
+</svg><b>重明</b><span>回到本章开头</span></a>
+    <a data-reader="shenji" href="/shenji/"><svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112" fill="currentColor" aria-hidden="true">
+  <path d="M22 5C10 21 18 36 37 45C54 53 78 50 97 35C94 44 85 51 72 57L66 66A10.8 10.8 0 0 0 50.7 71C42 70 37 65 35 60Q48 64 57 59C32 61 10 50 5 34C1 22 10 10 22 5Z"/>
+  <path d="M40 72Q45 74 50.4 75.6C52 82 58 87 67 90C52 92 35 99 23 107C24.5 94 30 81 40 72Z"/>
+  <circle cx="61" cy="74" r="5.8"/>
+  <path fill-rule="evenodd" d="M70 68L75 60Q80 57.5 84 54L96 65L95 69Q100 78 109 84Q108.3 88 104 92L98 93.5L104 86.2L100 86.2L94 94Q91 95 88 92C83 87 71 89 64 85A10.8 10.8 0 0 0 70 68ZM78 65C81 70 84 69 89 70Q87 65 78 65Z"/>
+</svg><b>神机</b><span>具身智能</span></a>
+    <a class="reader-home" href="/ai/">AI 科普首页</a>
+   </div>
+  </details>
   <span class="series">视觉入门</span>
   <span class="location" id="location">特征</span>
   <button id="book" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>全书 17 章</button>
@@ -1535,5 +1645,59 @@ function story(){
  button.onclick=()=>{if(+slider.value===100)control.seek(0);else toggle()}
 }
 features()
+</script>
+<script>
+(() => {
+  const picker = document.querySelector('.reader-picker')
+  const brand = picker.querySelector('summary')
+  const other = picker.querySelector('a[data-reader]')
+  const current = picker.dataset.book
+  const key = id => 'ai:position:' + id
+
+  // Remember only the chapter and section when switching within this tab.
+  // Never use a stored string as a URL, and keep both books usable without storage.
+  function remember() {
+    if (location.protocol === 'file:') return
+    const section = current === 'chongming'
+      ? document.querySelector('#toc .toc-sections a[aria-current]')?.hash.slice(1)
+      : document.querySelector('main').dataset.section
+    const chapter = location.pathname.split('/').pop()
+    try { sessionStorage.setItem(key(current), JSON.stringify({ chapter, section })) } catch {}
+  }
+  function destination() {
+    const id = other.dataset.reader
+    let path = '/' + id + '/'
+    try {
+      const { chapter, section } = JSON.parse(sessionStorage.getItem(key(id)) || '{}')
+      if (id === 'chongming' && /^[a-z-]+\.html$/.test(chapter)) path += chapter
+      if (/^[\w-]+$/.test(section || '')) path += '#' + section
+    } catch {}
+    other.href = path
+  }
+  if (location.protocol === 'file:') {
+    for (const a of picker.querySelectorAll('[href^="/"]')) a.href = 'https://yweng.dev' + a.getAttribute('href')
+  } else {
+    destination()
+    window.addEventListener('pageshow', destination)
+  }
+  function closeOutside(event) {
+    if (picker.open && !picker.contains(event.target)) picker.open = false
+  }
+  document.addEventListener('click', closeOutside)
+  document.addEventListener('focusin', closeOutside)
+  picker.addEventListener('click', e => {
+    const link = e.target.closest('a')
+    if (!link) return
+    if (!link.hasAttribute('aria-current')) remember()
+    picker.open = false
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !picker.open) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    picker.open = false
+    brand.focus({ preventScroll: true })
+  }, true)
+})()
 </script>
 </body></html>
