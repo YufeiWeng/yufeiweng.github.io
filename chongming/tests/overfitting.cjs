@@ -103,6 +103,10 @@ async function main(){
    assert.deepEqual(await p.locator('#'+id+'-score .cells span').allTextContents(),counts[i][j].answers.map(z=>z.ok?'✓':'×'))
   }
   if(k===3)assert.match(await text('#change'),/22 格.*26 格和 17 格.*都投给猫/)
+  if(k===9){
+   assert.match(await text('#validation-score'),/4 \/ 9/)
+   assert.match(await text('#comparison-result'),/从看 1 张改成看 3 张.*5 道.*8 道/)
+  }
   await inspect('validation',i,1)
  }
  assert.equal(await p.isDisabled('#submit'),true)

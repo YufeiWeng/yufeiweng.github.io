@@ -115,7 +115,7 @@ function lesson(){
   const k=+v,tr=score(practice,k),val=score(validation,k)
   if(k===3&&forecast&&$('comparison-result').hidden){
    $('predictions').hidden=true
-   write($('forecast'),'看 3 张时，你猜'+forecast+'，实际答对了 '+val.correct+' 道。')
+   write($('forecast'),'你猜「'+forecast+'」。看 3 张时，模型实际答对了 '+val.correct+' 道验证题。')
    write($('prediction-note'),'再试试「全看 9 张」，投票的图越多越好吗？')
    $('comparison-result').hidden=false
    nineButton.disabled=false
