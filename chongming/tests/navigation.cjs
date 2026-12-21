@@ -87,7 +87,16 @@ async function pixelAnchor(p,mobile){
    await frame(p)
    assert.equal(await p.getAttribute('#toc [aria-current]','href'),hash)
    assert.equal(await p.textContent('#menu-count'),count+' / 08')
-   if(hash==='#second')assert((await p.locator('#zoom').boundingBox()).y<viewport.height)
+   if(hash==='#second'){
+    assert((await p.locator('#zoom').boundingBox()).y<viewport.height)
+    // Use the sticky button in place. Locator actions can auto-scroll back to the top.
+    const {x,y}=await p.locator('#contents').boundingBox()
+    const reopen=()=>mobile?p.touchscreen.tap(x+15,y+16):p.mouse.click(x+15,y+16)
+    await reopen();await frame(p)
+    assert(await p.isVisible('#toc [href="#second"][aria-current]'))
+    assert.equal(await p.textContent('#menu-count'),'02 / 08')
+    await reopen()
+   }
   }
   await p.goto(site+'index.html?from=wx#second')
   await ready(p);await frame(p)
