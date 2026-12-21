@@ -111,7 +111,8 @@ async function main(){
   }
   if(k===9){
    assert.match(await text('#validation-score'),/4 \/ 9/)
-   assert.match(await text('#comparison-result'),/全看 9 张.*4 道.*欠拟合/)
+   assert.match(await text('#comparison-result'),/全看 9 张.*4 道.*无论耳高是多少.*欠拟合/)
+   assert.match(await text('#change'),/9 张训练图.*5 票.*4 票.*验证题里只有 4 张猫图.*4 道/)
    assert.match(await text('#prediction-note'),/看 3 张.*8 道.*多看了 6 张.*少答对 4 道/)
    assert.doesNotMatch(await text('#comparison-result'),/8 道|过拟合/)
   }
