@@ -53,6 +53,8 @@ const pages={
  'average.html':text.replace('<body>','<body data-start="averages">')
 }
 require('./course.cjs')(pages,chapter,read)
+// Serve the same OCR code as a dedicated same-origin worker and in the offline file.
+fs.writeFileSync(path.join(__dirname,'ocr-worker.js'),require('./src/ocr/build.cjs').worker)
 for(const [name,html] of Object.entries(pages)){
  fs.writeFileSync(path.join(__dirname,name),html)
 }

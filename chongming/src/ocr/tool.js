@@ -1,6 +1,18 @@
 function setupTool(){
  const canvas=$('input-image'),pen=ctx('input-image'),result=$('output'),run=$('run'),file=$('file')
  let source=$('ticket'),turns=0,worker=null,url='',revision=0,languages='chi_sim+eng',loading=false
+ // On the public site the document policy permits same-origin workers. Load the
+ // script before any picture is chosen. The offline page stays self-contained.
+ const workerURL='@@ocr-worker@@'
+ let hosted=null
+ function prepareWorker(){
+  if(hosted||!window.Worker||location.origin!==new URL(workerURL).origin)return
+  try{
+   const thread=new Worker(workerURL)
+   hosted=thread
+   thread.onerror=()=>{thread.terminate();if(hosted===thread)hosted=null}
+  }catch{} // Fall back to the embedded worker if the script is unavailable.
+ }
  const note=text=>write($('feedback'),text)
  const update=()=>{
   $('copy-text').disabled=$('save').disabled=!result.value.trim()
@@ -10,9 +22,12 @@ function setupTool(){
   result.value=''
   update()
  }
- function stopJob(){
+ function stopJob(finished=false){
   revision++
-  worker?.terminate()
+  if(worker&&worker===hosted){
+   if(finished)worker.onmessage=worker.onerror=null
+   else{worker.terminate();hosted=null;prepareWorker()}
+  }else worker?.terminate()
   worker=null
   if(url)URL.revokeObjectURL(url)
   url=''
@@ -118,13 +133,16 @@ function setupTool(){
   }
   const id=++revision
   try{
-   url=URL.createObjectURL(new Blob([$('worker-source').textContent],{type:'text/javascript'}))
-   worker=new Worker(url)
+   if(hosted)worker=hosted
+   else{
+    url=URL.createObjectURL(new Blob([$('worker-source').textContent],{type:'text/javascript'}))
+    worker=new Worker(url)
+   }
    worker.onerror=()=>fail(id)
    worker.onmessage=({data})=>{
     if(id!==revision)return
     if(data.error){fail(id,data.error);return}
-    stopJob()
+    stopJob(true)
     result.value=data.text
     update()
     note(data.text?'识别完成。请对照原图检查文字，直接在下方修改。':'没读出文字。请检查图片方向，或换一张字更清楚的图。')
@@ -153,6 +171,8 @@ function setupTool(){
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   write($('transfer-note'),'已请求保存。如果浏览器不支持下载，可以复制文字。')
  }
- addEventListener('pagehide',reset)
+ addEventListener('pagehide',()=>{hosted?.terminate();hosted=null;reset()})
+ addEventListener('pageshow',e=>{if(e.persisted)prepareWorker()})
+ prepareWorker()
  reset()
 }

@@ -16,6 +16,8 @@ const assets={
  eng:pack('eng.traineddata','7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2')
 }
 const worker=[vendor('tesseract-core-lstm.js','6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85').toString(),text('recognize.js'),text('worker.js')].join('\n')
+const workerURL='https://yweng.dev/chongming/ocr-worker.js'
+const version=crypto.createHash('sha256').update(worker).digest('hex').slice(0,12)
 module.exports=function buildOcr(){
  const [sections,sources]=text('chapter.html').split('<!--sources-->')
  const chapters=Array.from(sections.matchAll(/<section id="([\w-]+)" data-label="([^"]+)"/g))
@@ -26,7 +28,7 @@ module.exports=function buildOcr(){
  if([worker,script].some(s=>/<\/script/i.test(s)))throw Error('Invalid script')
  const html=site('reading.html')
   .replace(/{{(\w+)}}/g,(_,k)=>fields[k])
-  .replace("script-src 'unsafe-inline';","script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:;")
+  .replace("script-src 'unsafe-inline';","script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob: "+workerURL+";")
   .replace('<!--icon-->',()=>'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,'+Buffer.from(site('phoenix-eye.svg')).toString('base64')+'">')
   .replace('<!--logo-->',()=>site('phoenix-eye.svg'))
   .replace('/*styles*/',()=>site('style.css')+site('lesson.css'))
@@ -35,6 +37,8 @@ module.exports=function buildOcr(){
   .replaceAll('@@receipt@@',()=>'data:image/png;base64,'+read('receipt.png').toString('base64'))
   .replace('@@notices@@',()=>escape(text('vendor/NOTICES.txt')))
   .replace('<script>/*engine*/</script>',()=>'<script type="text/plain" id="worker-source">'+worker+'</script>\n<script type="application/json" id="files">'+JSON.stringify(assets)+'</script>\n<script>'+script+'</script>')
+  .replace('@@ocr-worker@@',workerURL+'?v='+version)
  if(/undefined<\/|{{\w+}}|@@\w+@@/.test(html))throw Error('Unresolved template')
  return html
 }
+module.exports.worker=worker

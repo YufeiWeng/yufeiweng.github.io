@@ -1,4 +1,4 @@
-// One isolated worker per request. Only the chosen language packs are expanded in memory.
+// Each request creates a fresh OCR engine and expands only the chosen language packs.
 self.onmessage=async({data:{assets,png,languages}})=>{
  try{
   async function unpack(name){
