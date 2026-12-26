@@ -112,6 +112,16 @@ node tests/field.cjs confidence
 
 `media/chest.dat` 仅包含已审核胸部区域的整数 CT 值，使用逐行差分无损编码。完整署名和致谢见 [影像来源](ct.html#sources)。数据源为 Armato III 等的 [TCIA LIDC-IDRI](https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX)（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）及 van Ginneken、Jacobs 的 [LUNA16 Part 1/2](https://doi.org/10.5281/zenodo.3723295)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。从已去标识的序列中节选相邻 23 层，移除头部元数据与定位信息，取 400 × 320 教学视野、隔点采样概览及 96 × 96 原采样局部。原始病例文件、映射信息和原始标注表不随项目分发。替换样本须重新核权、脱敏并逐层复核标记。无需原始影像即可构建网站。
 
+### 医学影像 · 肺结节检测评估选读
+
+从[《AI 怎么找肺结节》](ct-doctor.html)文末可依次阅读这三篇，也可从全书「医学影像」组直接进入各篇。三个页面共用 `src/ct-study.css`，各自的同名脚本只在浏览器内运算。页面未内嵌新的患者影像，出处见各页的 `#sources`。
+
+| 入口 | 复测重点 |
+| --- | --- |
+| [结节的参考标准](ct-reference.html) | 四位读片者、三种模拟计分规则与 LUNA16 公开汇总数 |
+| [按患者划分数据](ct-split.html) | 切片、检查和患者三种分组，资料归组与重试 |
+| [在本科室验证 AI](ct-validation.html) | 两院模拟结果、少检出一个结节的影响和 1 毫米组占比的 11 个档位 |
+
 ### 第五章《卷积神经网络》
 
 试读路径为 `/chongming/cnn.html`。手写、训练进度对比和数字特征图共用一个在 MNIST 上训练的小型卷积神经网络。浏览器读取三个训练阶段的参数，本机实时计算。单张找线小表的练习单独运行。Chelsea 的照片分类沿用 SqueezeNet 的离线推理记录。
@@ -258,6 +268,9 @@ node tests/convolution.cjs
 node tests/features.cjs
 node tests/cnn.cjs
 node tests/detection-ct.cjs
+node tests/ct-doctor.cjs
+node tests/related.cjs
+node tests/ct-studies.cjs
 node tests/segmentation.cjs
 node tests/reading.cjs
 node tests/training-data.cjs
