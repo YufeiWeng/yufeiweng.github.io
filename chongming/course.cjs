@@ -1,7 +1,7 @@
 // New chapters share the existing reader layout. Only built lessons appear in navigation.
 const first=['index','edges','convolution','features','cnn','detection','segmentation']
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
-const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const ocr={slug:'ocr',name:'OCR 文字识别'}
 const lessons=[
@@ -15,6 +15,11 @@ const lessons=[
  {slug:'grounding',name:'视觉定位',series:'图文入门',title:'花盆后面的猫，AI 能指给你看吗？',description:'看一句话，在合影里点出那只猫。跟着四个数画出边界框，再用原图核对三个模型的实测结果。',images:['courtyard'],records:['grounding']},
  {slug:'training-data',name:'训练数据',series:'视觉实验',title:'AI 认出的是猫，还是沙发？',description:'给同一只猫换个背景，再动手改八张训练图，看一个小模型怎样学会走捷径。',images:[],records:[],scripts:['animals']},
  {slug:'overfitting',name:'过拟合',series:'视觉实验',title:'练习全对，换张图呢？',description:'用耳高区分猫和兔子。让最接近的 1 张、3 张或全部 9 张训练图投票，看看练习全对的模型，换一套题还能答对几道。',images:[],records:[],scripts:['overfitting-art','overfitting-model']},
+ {slug:'evaluation',name:'模型评估',series:'视觉实验',title:'答对了 95 张，怎么还没找到猫？',description:'两种找猫方法都答对了 95 张。亲手调提醒门槛，看误报、漏报、精确率和召回率怎样变化。',images:[],records:[],scripts:['overfitting-art']},
+ {slug:'generalization',name:'泛化与数据分布',series:'视觉实验',title:'数字没变，挪一下还认得吗？',description:'把同一个手写数字向右挪几格，看卷积网络的答案和整批测试成绩，再改变写偏的数字所占的比例。',images:[],records:['shift'],scripts:['mnist','field']},
+ {slug:'augmentation',name:'数据增强',series:'视觉实验',title:'同一个 7，能换着位置练吗？',description:'把数字移到纸格的不同位置，对照两次真实训练，看看哪些变化有用，哪些会把答案也改掉。',images:[],records:['shift','jitter'],scripts:['mnist','field']},
+ {slug:'transfer',name:'迁移学习',series:'视觉实验',title:'各给五张图，能分清 8 和 9 吗？',description:'让一个只学过 0 到 7 的网络改认 8 和 9。拆开特征提取和分类，比较使用已有经验与从零开始的结果。',images:[],records:['transfer'],scripts:['field']},
+ {slug:'deployment',name:'模型部署',series:'视觉实验',title:'断了网，手机还能认字吗？',description:'在浏览器里手写一个数字，逐步看模型怎样接收图片、给出答案，再比较权重量化前后的大小和实测效果。',images:[],records:['pocket'],scripts:['mnist','field']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
@@ -33,7 +38,7 @@ module.exports=function addReadings(pages,chapter,read){
   const data=Object.fromEntries(records.map(key=>[key,JSON.parse(read('media/'+key+'.json'))]))
   pages[slug+'.html']=chapter('reading',images,['reading',...(item.scripts||[]),slug],'lesson.css')
    .replace(/{{(\w+)}}/g,(_,k)=>fields[k])
-   .replace('/*readingStyles*/',()=>read('src/reading.css')+read('src/'+slug+'.css'))
+   .replace('/*readingStyles*/',()=>read('src/reading.css')+(item.scripts?.includes('field')?read('src/field.css'):'')+read('src/'+slug+'.css'))
    .replace('/*records*/{}',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
  }
  pages['ocr.html']=require('./src/ocr/build.cjs')()

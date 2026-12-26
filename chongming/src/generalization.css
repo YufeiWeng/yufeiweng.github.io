@@ -1,0 +1,13 @@
+#chart{display:flex;align-items:stretch;gap:3px;height:176px;margin:12px auto 0;background:linear-gradient(to bottom,transparent 71px,var(--muted) 71px 72px,transparent 72px)}
+#chart button{flex:1;min-width:0;position:relative;padding:0 0 32px;display:flex;align-items:end;justify-content:center;border:none;color:var(--ink);font:13px var(--sans);background:none}
+#chart i{width:72%;border-radius:4px 4px 0 0;background:var(--jade)}
+#chart span{position:absolute;bottom:6px;left:0;right:0}
+#chart [aria-pressed=true] i{background:var(--red)}
+#chart [aria-pressed=true] span{font-weight:bold;color:var(--red)}
+#forms{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#forms i{height:13px;border-radius:3px;background:var(--jade)}
+#forms .right{background:var(--red)}
+#mix-rows>div{background:var(--sea);padding:8px;color:var(--jade);border-radius:6px}
+#mix-rows>div+div{background:var(--redpale);color:var(--red)}
+#mix-rows strong{color:inherit}
+#batch-view .result{font-size:21px}

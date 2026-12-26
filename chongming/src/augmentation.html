@@ -1,0 +1,82 @@
+<section id="first" data-label="同一个字练五轮" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第二十章</span>数据增强</b><small>改变训练图片，让模型多见几种情况。</small></div>
+  <h1>同一个 7，<br>能换着位置练吗？</h1>
+  <p>上一章，我们把那个 7 向右移了 4 格，模型把它读成了 5。要是训练时就把字放在不同位置呢？</p>
+  <p class="guide">点「演示五轮」，看看同一张图每轮摆在哪儿。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="pair"><div><small>甲 · 总放中间</small><canvas class="digit" id="still" width="280" height="280" role="img" aria-label="手写数字"></canvas></div><div><small>乙 · 随机平移</small><canvas class="digit" id="jittered" width="280" height="280" role="img" aria-label="手写数字"></canvas></div></div>
+  <div class="slider"><label for="epoch">第几轮</label><input id="epoch" type="range" min="1" max="5" value="1"><output id="epoch-val" for="epoch"></output></div>
+  <div class="actions"><button id="play-rounds" class="solid">演示五轮</button><button id="rewind">重来</button></div>
+  <figcaption class="caption" id="round-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">教学示意 · 用测试样图演示摆法，未拿它训练</a></p>
+ </figure>
+ <p class="take">这 5 轮里，乙看到的 7 换了几次位置，笔迹却始终一样。</p>
+</section>
+<section id="label" data-label="答案还能照用吗" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>标签</b><small>训练时告诉模型的正确答案。</small></div>
+  <h2>转半圈，<br>还能叫它 6 吗？</h2>
+  <p>有些变化会把答案也改掉。例如电子钟上的 6，转半圈会怎样？</p>
+  <p class="guide">选一种操作，再决定要不要沿用原来的标签。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="pair"><div class="clock"><i></i><small>原来的 6</small></div><div class="clock" id="altered"><i></i><small id="transform"></small></div></div>
+  <div class="actions"><button data-transform="shift">向右平移</button><button data-transform="spin">旋转半圈</button></div>
+  <div class="actions"><button data-accept="keep">保留标签 6</button><button data-accept="skip">不沿用 6</button></div>
+  <figcaption class="caption" id="answer-note" role="status"></figcaption>
+ </figure>
+ <p class="take">增强时要核对答案。裁掉了关键笔画、把数字转成了另一个数字，都不能照搬原标签。</p>
+</section>
+<section id="train" data-label="只改变训练位置" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>对照实验</b><small>固定其他条件，比较一种改动。</small></div>
+  <h2>这次，我们分别训练两个模型。</h2>
+  <p>甲和乙从相同的初始参数出发，用同样的 12,000 张训练图，顺序相同，各练 5 轮。唯一的区别是乙每次随机把字左右挪动 0 到 4 格。</p>
+  <p class="guide">拿上一章右移 4 格的 7 来考它们。你觉得谁能读对？</p>
+ </div>
+ <figure class="lab panel">
+  <canvas class="digit" id="challenge" width="280" height="280" role="img" aria-label="手写数字"></canvas>
+  <div class="actions"><button data-bet="a">只有甲</button><button data-bet="b">只有乙</button><button data-bet="both">两边都行</button></div>
+  <div id="two-guesses" class="pair sheet" hidden></div>
+  <figcaption class="caption" id="bet-note" role="status">先选一个答案，再看模型的输出。</figcaption>
+  <p class="credit"><a href="#sources">两套卷积网络 · 本机实时识别</a></p>
+ </figure>
+</section>
+<section id="test" data-label="整批成绩怎么变" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>独立测试</b><small>用没参加训练的图检查效果。</small></div>
+  <h2>换一万张图，<br>乙总能赢吗？</h2>
+  <p>还是上一章的 10,000 张测试图。每次测试，甲和乙看到的都是同一批图，图里的数字也摆在相同的位置。</p>
+  <p class="guide">把滑块从「右移 4 格」拖到「居中」，看看谁认对的图更多。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="strip" id="batch-strip"></div>
+  <div class="slider"><label for="distance">整批平移</label><input id="distance" type="range" min="-4" max="4" value="4"><output id="distance-val" for="distance"></output></div>
+  <div id="performance" class="bars"></div>
+  <figcaption class="caption" id="difference" role="status"></figcaption>
+  <p class="credit"><a href="#sources">缩略图展示位置 · 成绩来自整批实测</a></p>
+ </figure>
+ <p class="take">这次训练中，乙更能应付写偏的数字，居中成绩却略低。选哪种方法，得看现场最常遇到哪些情况。</p>
+</section>
+<section id="miss" data-label="找一个反例" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>局限</b><small>平均成绩高，仍可能认错某一张。</small></div>
+  <h2>你能难住乙吗？</h2>
+  <p>试试这个 3。上面的一万张图里也有它。就算练过不同位置，乙也会在某些位置改口。</p>
+  <p class="guide">移动数字，找一个乙读错的位置。</p>
+ </div>
+ <figure class="lab panel">
+  <canvas class="digit" id="tricky" width="280" height="280" role="img" aria-label="手写数字"></canvas>
+  <div class="slider"><label for="offset">位置</label><input id="offset" type="range" min="-4" max="4" value="-2"><output id="offset-val" for="offset"></output></div>
+  <div class="result" id="prediction"></div>
+  <figcaption class="caption" id="challenge-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">特选的 MNIST 测试样例 · 实时识别</a></p>
+ </figure>
+ <p class="take">平移能变出新的位置，变不出别人的笔迹。如果手里的新样本很少，还能借用模型以前学过的本领吗？</p>
+</section>
+<!--sources-->
+<p>图像来自 <a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">Keras · MNIST</a>，源自 NIST，由 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 等整理。© Yann LeCun、Corinna Cortes。取测试集第 0、1、2、18 张（从 0 开始编号），将 28 × 28 灰度图缩到 20 × 20，再放进 28 × 28 的格子，按需要平移、旋转或着色。样图及其变体按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 提供。</p>
+<p>甲乙用同一批训练图和同一批测试图，训练图与测试图互不重叠。两套模型的网络结构、图片缩放方式、优化器、初始参数和每轮训练顺序都相同。乙训练时，对每张图独立地从 −4 到 4 这九个整数中等概率选一个水平偏移量，训练集没有扩大。推理时不随机平移。只比较本次训练，复现脚本为 tools/shift.py。电子钟为本站绘制。</p>
+<p>参考 <a href="https://zh.d2l.ai/chapter_computer-vision/image-augmentation.html" target="_blank" rel="noreferrer">《动手学深度学习》· 图像增广</a> 和 <a href="https://www.tensorflow.org/tutorials/images/data_augmentation?hl=zh-cn" target="_blank" rel="noreferrer">TensorFlow · 数据增强</a>。</p>

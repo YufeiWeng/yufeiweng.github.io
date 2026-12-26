@@ -1,0 +1,8 @@
+#batch-strip{grid-template-columns:repeat(4,1fr)}
+.clock i{display:grid;place-items:center;aspect-ratio:1.04;background:#14383d;border-radius:10px;overflow:hidden}
+.clock i:before{content:"";height:76%;aspect-ratio:3/5;background:#ffd796;clip-path:polygon(0 0,100% 0,100% 10%,16% 10%,16% 45%,100% 45%,100% 100%,0 100%,0 0,16% 55%,16% 90%,84% 90%,84% 55%,16% 55%,0 0)}
+#altered i:before{transform:translateX(40%)}
+#altered.rotated i:before{transform:rotate(180deg)}
+#two-guesses strong.correct{color:var(--jade)}
+#two-guesses strong.incorrect{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){#altered i:before{transition:transform .35s ease-in-out}}

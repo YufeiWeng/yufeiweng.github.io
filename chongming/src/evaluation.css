@@ -1,0 +1,27 @@
+.night{display:flex;justify-content:space-around;align-items:center;background:radial-gradient(circle at 79% 22%,#ffe8b1 0 4%,transparent 4.3%),radial-gradient(circle at 48% 16%,#faeabb 0 1px,transparent 2px),radial-gradient(circle at 16% 25%,#faeabb 0 1.5px,transparent 2px),linear-gradient(170deg,#183346,#356c72 81%,#263d46 81%);border-radius:10px;color:#fffbef;font:600 clamp(17px,2vw,22px)/1.6 var(--serif);overflow:hidden}
+.night small{display:block;color:#ffebc5;font:14px/1.6 var(--sans)}
+#visitor{width:42%;max-width:178px}
+.night svg{display:block;width:100%;margin-bottom:-2px}
+.totals{margin:12px 0;text-align:center;color:var(--muted);font-size:14px}
+.totals>div{background:var(--bg);border-radius:8px;padding:8px 0}
+.totals b{display:block;color:var(--ink);font:500 32px Georgia,serif}
+.evaluation .caption{margin-top:12px}
+#hundred{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:340px;margin:12px auto}
+#hundred i{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font:600 clamp(11px,3vw,14px)/1 var(--sans)}
+#key span{padding:3px 4px;text-align:center;border-radius:5px;font-size:14px}
+#key{gap:5px}
+.c0{background:var(--shade);color:var(--body)}
+.c1{background:#17665d;color:white}
+.c2{background:#a64432;color:white}
+.c3{background:#ffdfa9;color:#623700}
+#questions .actions{display:block}
+.photos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.photos div{padding:2px 0 5px;text-align:center;border:1.5px solid var(--border);border-radius:8px;font-size:13px;line-height:1.35}
+.photos svg{display:block;width:90%;margin:auto}
+.photos .lit{background:var(--sea);border-color:var(--jade);color:var(--jade)}
+.photos .dim svg{opacity:.42;filter:grayscale(1)}
+#ranked .lit b:before,#picked .lit b:before{content:"✓ ";font-size:11px}
+#summary{padding:8px 2px;margin:5px 0;color:var(--ink);font-size:14px}
+#metric-bars .meter{grid-template-columns:4em 1fr 4em}
+#fraction{text-align:center}
+@media(max-width:415px){.photos{gap:4px}.photos div{font-size:12px}#ranked .lit b:before,#picked .lit b:before{content:""}}
