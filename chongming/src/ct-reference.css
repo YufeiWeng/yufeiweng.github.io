@@ -1,0 +1,26 @@
+#lung-map{width:100%;border-radius:11px 11px 0 0}
+#markers text{font:600 21px var(--sans);fill:white;paint-order:stroke;stroke:#122d35;stroke-width:4}
+#markers circle{transform-box:fill-box;transform-origin:center}
+.map-key{display:flex;justify-content:space-evenly;padding:0 6px 12px;color:#ffdc76;background:#122d35;border-radius:0 0 11px 11px;font-size:14px}
+.map-key span+span{color:#7dedd6}
+.cases{border-collapse:collapse;width:100%;text-align:center;font-size:15px}
+.cases td,.cases th{height:46px;border-block:1px solid var(--border);padding:3px}
+.cases thead th{font-weight:400;color:var(--muted);font-size:14px}
+.cases .hit{color:var(--jade)}
+.cases .miss{color:var(--red);background:var(--redpale)}
+.cases .out{color:var(--muted)}
+.cases i{display:inline-block;width:10px;height:10px;border:1px solid var(--muted);border-radius:50%;margin-right:4px}
+.cases i.yes{background:var(--jade);border-color:var(--jade)}
+#published .meter{grid-template-columns:5em 1fr 4.7em;margin:4px 0;gap:6px}
+#published .meter:not(.hot) i{opacity:.55}
+#published .meter.hot{background:var(--redpale);box-shadow:0 0 0 4px var(--redpale);border-radius:3px}
+#published .meter.hot b{font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ #markers .ring{animation:mark-in .3s ease-out}
+ @keyframes mark-in{from{transform:scale(1.35);opacity:0}}
+}
+@media(max-width:460px){
+ .cases,.cases thead th,#first .observer button{font-size:13px}
+ .cases i{width:8px;height:8px;margin-right:2px}
+ .cases td,.cases th,#first .observer button{padding-inline:1px}
+}

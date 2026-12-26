@@ -1,0 +1,15 @@
+/* The CT electives share a report header, a numeric readout and a replay control. */
+.study-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:16px}
+.study-heading strong{font:600 19px/1.5 var(--serif);color:var(--ink)}
+.calculation{text-align:center;font-size:17px;font-weight:600;color:var(--ink);margin:14px 0 6px}
+.calculation b{color:var(--jade)}
+.lab .bare{display:block;margin:auto;color:var(--red)}
+.reading .lab .caption{margin-bottom:0}
+.reading .lab .actions button{line-height:1.45}
+.reading .related-lab{max-width:100%}
+.reading .lead .guide{max-width:25em}
+@media(max-width:500px){
+ .study-heading,.reading .chapter-end a{font-size:13px}
+ .study-heading strong{font-size:17px}
+ .calculation{font-size:16px}
+}

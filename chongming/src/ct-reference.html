@@ -1,0 +1,83 @@
+<section id="first" data-label="四位医生的标记" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>选读一</span>参考标准</b><small>评测时，用哪些结节来核对 AI 的结果。</small></div>
+  <h1>框没变，<br>检出率会变吗？</h1>
+  <p>假设四位医生分别看过同一组胸部 CT。把他们标为结节的位置合在一起，共有甲、乙、丙三处。AI 只框出了甲和乙。</p>
+  <p class="guide">逐个看医生的标记。几位医生标了丙？点「合计」核对。</p>
+ </div>
+ <figure class="lab">
+  <svg id="lung-map" viewBox="0 0 480 262" role="img" aria-label="肺部位置示意，AI 固定框出甲和乙，圆圈随所选医生变化">
+   <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#7abbbc" opacity=".11"/></pattern>
+    <linearGradient id="tint" x2="0" y2="1"><stop stop-color="#395f65"/><stop offset="1" stop-color="#21414b"/></linearGradient>
+   </defs>
+   <rect width="480" height="262" fill="#122d35"/><rect width="480" height="262" fill="url(#grid)"/>
+   <g fill="url(#tint)" stroke="#82b3ad" stroke-width="1.7">
+    <path d="M191 26C138 7 70 107 67 198Q64 247 113 232C147 220 194 227 208 191C220 156 203 136 208 104Q219 40 191 26Z"/>
+    <path d="M285 26C336 6 413 112 413 201Q416 243 376 234C333 220 284 231 277 204C269 181 298 168 284 143Q259 116 266 71Q270 33 285 26Z"/>
+   </g>
+   <g fill="none" stroke="#9fc6bc" stroke-linecap="round" stroke-linejoin="round" opacity=".58">
+    <path d="M240 20V87L188 123M240 87L296 119" stroke-width="10"/>
+    <path d="M191 120L147 148L109 163M181 126L164 91M152 145L146 190M294 118L336 145L348 189M310 128L326 96M336 145L384 163" stroke-width="5"/>
+    <path d="M149 147L116 132M164 90L170 63M172 108L146 102M147 178L170 198M147 184L121 201M323 101L316 76M321 110L349 103M347 184L329 201M339 156L367 187M363 155L368 137" stroke-width="2.5"/>
+   </g>
+   <g id="markers"></g>
+  </svg>
+  <div class="map-key"><span>金框 · AI 提示</span><span>青圈 · 医生标记</span></div>
+  <div class="actions observer" role="group" aria-label="查看各位医生的标记">
+   <button data-observer="1">医生 1</button><button data-observer="2">医生 2</button><button data-observer="3">医生 3</button><button data-observer="4">医生 4</button><button data-observer="all">合计</button>
+  </div>
+  <figcaption class="caption" id="marks-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">教学模拟 · 位置、标记与 AI 框均为虚构</a></p>
+ </figure>
+ <a class="related-lab" href="training-data.html#learn"><small>第 16 章</small><span>回看训练图片里的标签</span></a>
+</section>
+<section id="rule" data-label="哪些位置要计分" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>病灶级检出率</b><small>AI 检出的参考结节占多大比例。</small></div>
+  <h2>把丙也算进去，<br>会多一次漏检吗？</h2>
+  <p>先约定至少 3 位医生标出的才算参考结节。甲、乙各匹配一个 AI 框。丙只有 2 位医生标过，暂不计分。</p>
+  <p class="guide">如果改成至少 2 人，检出率会怎样？先猜一次，再切换规则。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="study-heading"><strong>模拟评测</strong><span id="rule-label"></span></div>
+  <table class="cases">
+   <thead><tr><th>位置</th><th>医生标记</th><th>AI 提示</th><th>评测</th></tr></thead>
+   <tbody id="vote-table"></tbody>
+  </table>
+  <div class="calculation" id="detection-rate"></div>
+  <div class="actions" id="predict"><button data-guess="same">我猜不变</button><button data-guess="lower">我猜会降低</button></div>
+  <div class="actions" id="rules" role="group" aria-label="设定参考标准" hidden>
+   <button data-min="2">至少 2 人</button><button data-min="3">至少 3 人</button><button data-min="4">4 人都标</button>
+  </div>
+  <figcaption class="caption" role="status" id="score-note"></figcaption>
+  <button class="bare" id="retry" hidden>重新猜一次</button>
+ </figure>
+ <p class="take" id="rule-take" hidden>AI 的框没动。换了参考标准，哪些结节算进分母、哪些框算作检出，都可能跟着变。</p>
+ <a class="related-lab" href="evaluation.html#rates"><small>第 18 章</small><span>用找猫实验分清两个分母</span></a>
+</section>
+<section id="luna" data-label="核对 LUNA16 的标准" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>公开研究</b><small>核对论文里检出率的分母。</small></div>
+  <h2>在 888 次扫描里，<br>多少处算进分母？</h2>
+  <p>LUNA16 研究把不同医生在同一处的标记合并。四位医生中，至少三位把同一处标为「直径不小于 3 毫米的结节」，这处才纳入参考。</p>
+  <p class="guide">拖动滑块，看人数要求改变时，有多少处符合条件。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="study-heading"><strong>LUNA16</strong><span>888 次胸部 CT 扫描</span></div>
+  <div id="published"></div>
+  <div class="slider"><label for="quorum">至少几人</label><input id="quorum" type="range" min="1" max="4" value="3"><output id="quorum-val" for="quorum"></output></div>
+  <figcaption class="caption" id="paper-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">论文汇总数 · 原评测要求至少 3 人标出</a></p>
+ </figure>
+ <details class="deeper"><summary>没纳入参考，AI 框了就算误报吗？</summary>
+  <p>按 LUNA16 的规则，先匹配参考结节。未匹配的提示中，落在指定忽略区域的会跳过，其余才计为假阳性。仅凭某处没被纳入参考，不能判断临床上有没有结节。</p>
+  <p>上面只有标注总数。换了参考标准，要重新计算检出率，还得把模型的预测和每处标记重新匹配。</p>
+ </details>
+ <p class="take">读到一个检出率，先看哪些结节算进了分母。再问一句，同一位患者的影像，会不会既用于训练，又用于测试？</p>
+ <a class="related-lab" href="ct-doctor.html#first"><small>回到胸部 CT</small><span>对照公开标注，核对模型的三处提示</span></a>
+</section>
+<!--sources-->
+<p>前两节是原创教学模拟，图中三处互相独立。甲、乙各有一个位置匹配的框，丙没有框。只改变纳入参考的最低人数，未纳入的位置不计分。示意图没有使用患者影像，不能用于诊断或评价产品。</p>
+<p><a href="https://www.cancerimagingarchive.net/collection/lidc-idri/" target="_blank" rel="noreferrer">TCIA · LIDC-IDRI</a> 的标注分两轮。四位读片者先独立标注，再参考其他人的匿名标记各自复核，不强制达成一致。</p>
+<p>第 3 节的汇总数、标注合并和计分规则见 <a href="https://arxiv.org/pdf/1612.08012" target="_blank" rel="noreferrer">Setio 等，LUNA16 论文第 2、3.3 节</a>。各档是累计数，同一处可以满足多档要求，不能相加。本页没有用新标准重跑评测。</p>

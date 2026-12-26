@@ -4,6 +4,10 @@ const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','
 const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const ocr={slug:'ocr',name:'OCR 文字识别'}
+const doctor={slug:'ct-doctor',name:'AI 怎么找肺结节'}
+const studies=[
+ {slug:'ct-reference',name:'结节的参考标准',title:'框没变，检出率会变吗？',description:'对照四位医生的模拟标记，亲手改变参考标准，再看 LUNA16 的公开汇总数据。'},
+].map(item=>({...item,series:'医学影像',images:[],records:[]}))
 const lessons=[
  {slug:'language',name:'语言模型',series:'语言入门',title:'小猫喜欢吃什么？',description:'让语言模型接半句话。看同一句怎么拆成词元，看模型接着写，也试试替它选一个不同的开头。',images:['courtyard'],records:['language']},
  {slug:'embedding',name:'词嵌入',series:'语言入门',title:'跟猫更像的是鸟还是狗？',description:'翻开模型的嵌入表，读出猫的 896 个数。只换一个词元，看看句末的「它」怎样改变。',images:[],records:['embedding']},
@@ -24,22 +28,24 @@ const lessons=[
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
- const number=item=>item===bonus||item===ocr?'选读':'第'+nums[all.indexOf(item)]+'章'
+ const number=item=>!all.includes(item)?'选读':'第'+nums[all.indexOf(item)]+'章'
  const join=items=>items.join('\n    ')
- for(const item of [...lessons,bonus]){
+ for(const item of [...lessons,bonus,...studies]){
   const {slug,images,records}=item,i=all.indexOf(item)
-  const extra=item===bonus,prev=extra?lessons.find(c=>c.slug==='multimodal'):all[i-1],next=extra?lessons.find(c=>c.slug==='grounding'):all[i+1]
+  const study=studies.indexOf(item),extra=item===bonus
+  const prev=study>=0?(studies[study-1]||doctor):extra?lessons.find(c=>c.slug==='multimodal'):all[i-1]
+  const next=study>=0?studies[study+1]:extra?lessons.find(c=>c.slug==='grounding'):all[i+1]
   const [sections,sources]=read('src/'+slug+'.html').split('<!--sources-->')
   const toc=Array.from(sections.matchAll(/<section id="([\w-]+)" data-label="([^"]+)"/g),m=>'<a href="#'+m[1]+'">'+m[2]+'</a>')
   if(!sources||!toc.length||toc.length!==sections.match(/<section /g).length)throw Error('Missing section or source for '+slug)
   const links=join(toc)
-  const navigation='<a href="'+prev.slug+'.html" class="read-more">← '+(extra?'回到':'上一章')+'《'+prev.name+'》</a>'+
+  const navigation='<a href="'+prev.slug+'.html" class="read-more">← '+(study>=0?'':extra?'回到':'上一章')+'《'+prev.name+'》</a>'+
    (next?'<a class="read-more" href="'+next.slug+'.html">'+next.name+' <span>→</span></a>':'<a class="read-more" href="#first">回到开头 ↑</a>')
   const fields={...item,number:number(item),links,navigation,sections,sources}
   const data=Object.fromEntries(records.map(key=>[key,JSON.parse(read('media/'+key+'.json'))]))
   pages[slug+'.html']=chapter('reading',images,['reading',...(item.scripts||[]),slug],'lesson.css')
    .replace(/{{(\w+)}}/g,(_,k)=>fields[k])
-   .replace('/*readingStyles*/',()=>read('src/reading.css')+(item.scripts?.includes('field')?read('src/field.css'):'')+read('src/'+slug+'.css'))
+   .replace('/*readingStyles*/',()=>read('src/reading.css')+(study>=0?read('src/ct-study.css'):'')+(item.scripts?.includes('field')?read('src/field.css'):'')+read('src/'+slug+'.css'))
    .replace('/*records*/{}',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
  }
  pages['ocr.html']=require('./src/ocr/build.cjs')()
@@ -48,7 +54,7 @@ module.exports=function addReadings(pages,chapter,read){
  const groups=[
   ['视觉入门',all.slice(0,7)],['语言入门',all.slice(7,12)],
   ['图文入门',all.slice(12,15)],['视觉实验',all.slice(15)],
-  ['专题选读',[ocr,bonus,{slug:'ct',name:'看懂胸部 CT'},{slug:'ct-doctor',name:'AI 怎么找肺结节'}]]
+  ['专题选读',[ocr,bonus]],['医学影像',[{slug:'ct',name:'看懂胸部 CT'},doctor,...studies]]
  ]
  const title='全书 '+all.length+' 章'
  // Resolve a saved address against the current edition, even while offline.
