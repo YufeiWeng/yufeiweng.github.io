@@ -33,6 +33,21 @@ const chapters={
   await p.click('#back-stroke')
   assert(await p.isVisible('#pen-help'))
   assert.match(await text('step-text'),/示例 7/)
+  if(await p.evaluate(()=>navigator.maxTouchPoints>0)){
+   const pad=p.locator('#local-pad')
+   await pad.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+   const r=await pad.boundingBox(),cdp=await p.context().newCDPSession(p)
+   const send=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:y==null?[]:[{x:r.x+r.width/2,y:r.y+r.height*y}]})
+   // A quick stroke followed immediately by Undo must not swallow the tap.
+   await send('touchStart',.18)
+   for(const y of [.34,.50,.66,.82])await send('touchMove',y)
+   await send('touchEnd')
+   assert.match(await text('device-guess'),/读成 1/)
+   await p.tap('#back-stroke')
+   await p.waitForSelector('#pen-help',{state:'visible'})
+   assert.equal(await text('device-guess'),'等待落笔')
+   await cdp.detach()
+  }
   for(const div of [10,127]){
    await p.click('[data-divisions="'+div+'"]')
    for(const v of [-1000,-778,-250,0,63,370,373,1000]){

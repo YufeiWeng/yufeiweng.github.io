@@ -62,6 +62,8 @@ function lesson(){
   const r=pad.getBoundingClientRect()
   return [clamp((e.clientX-r.left)*224/r.width,0,224),clamp((e.clientY-r.top)*224/r.height,0,224)]
  }
+ // Keep a fast stroke from triggering the browser's post-fling tap suppression.
+ pad.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
  pad.onpointerdown=e=>{
   if(pointer!==null||e.button!==0)return
   pointer=e.pointerId
