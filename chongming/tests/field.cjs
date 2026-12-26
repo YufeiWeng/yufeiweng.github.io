@@ -3,6 +3,38 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const path=require('node:path')
 const chapters={
+ async transfer(p){
+  const data=require('../media/transfer.json')
+  assert.equal(data.count,1983)
+  for(const s of ['yes','no']){
+   await p.click('[data-prior='+s+']')
+   assert.match(await p.textContent('#gap'),/你猜/)
+  }
+  for(const [i,s] of data.samples.entries()){
+   await p.click('[data-glyph="'+i+'"]')
+   assert((await p.getAttribute('#input-digit','aria-label')).includes(s.label))
+   await p.fill('#channel','1')
+   assert.match(await p.textContent('#feature-note'),/都是 0/)
+   await p.fill('#channel','16')
+   assert.match(await p.textContent('#feature-note'),/亮格/)
+  }
+  for(const k of [0,1,2]){
+   await p.click('[data-method="'+k+'"]')
+   assert.equal((await p.textContent('#trunk')).includes('冻结'),!!k)
+  }
+  for(let i=0;i<4;i++){
+   await p.click('[data-size="'+i+'"]')
+   const mean=k=>data.trials.reduce((sum,t)=>sum+t[i].results[k].correct,0)/5
+   assert.deepEqual(await p.locator('#means .meter b').allTextContents(),[0,2,1].map(k=>(100*mean(k)/1983).toFixed(2)+'%'))
+   assert.match(await p.textContent('#new-count'),new RegExp('共 '+[2,10,40,200][i]+' 张'))
+  }
+  for(const [i,t] of data.trials.entries()){
+   await p.click('[data-trial="'+i+'"]')
+   const r=t[0].results
+   assert.equal((await p.textContent('#surprise')).includes('丙赢了'),r[2].correct<r[1].correct)
+   assert.deepEqual(await p.locator('#cases b').allTextContents(),r[2].answers.map((a,j)=>(a===data.samples[j].label?'✓ ':'× ')+a))
+  }
+ },
  async augmentation(p){
   assert.equal(await p.textContent('#prediction'),'乙读成 3')
   assert(await p.locator('#performance .meter span').evaluateAll(nodes=>nodes.every(el=>el.clientHeight<30)))

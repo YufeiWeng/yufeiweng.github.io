@@ -1,0 +1,83 @@
+<section id="first" data-label="新任务只有十张图" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第二十一章</span>迁移学习</b><small>把一个任务里学到的本领用到新任务。</small></div>
+  <h1>各给五张图，<br>能分清 8 和 9 吗？</h1>
+  <p>分拣机只需要区分手写的 8 和 9。你手里各有 5 张带答案的练习图。这次换两个模型。甲从头学，乙以前只学过认 0 到 7。</p>
+  <p class="guide">两边都没学过 8 和 9。你猜旧经验能帮上忙吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="history"><small>乙学过的数字</small><div class="stamps">0 1 2 3 4 5 6 7</div></div>
+  <div class="task"><small>现在两边都要学</small><div class="stamps">8　9</div><small>各 5 张练习图</small></div>
+  <div class="actions"><button data-prior="yes">能帮忙</button><button data-prior="no">没什么用</button></div>
+  <figcaption class="caption" id="thought" role="status">选一个想法，先看看旧模型留下了什么。</figcaption>
+  <p class="credit"><a href="#sources">MNIST · 本章单独训练的网络</a></p>
+ </figure>
+</section>
+<section id="features" data-label="看看旧网络的反应" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>特征提取</b><small>把一张图片变成一组能用来判断的数字。</small></div>
+  <h2>没学过 8，<br>也会对它有反应？</h2>
+  <p>旧网络的前半段是一组卷积层。即使拿一张没学过的 8 给它，笔画经过这些层，也会点亮一些小格。</p>
+  <p class="guide">先选一张手写数字，再拖动滑块切换特征图。输入图片不变时，格子越亮，表示对应的数值越大。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-glyph="0">8 ①</button><button data-glyph="1">8 ②</button><button data-glyph="2">9 ①</button><button data-glyph="3">9 ②</button></div>
+  <div class="feature-pair"><div><canvas class="digit" id="input-digit" width="280" height="280" role="img" aria-label="手写数字"></canvas><small>输入图片</small></div><b>→</b><div><canvas class="digit" id="map-digit" width="280" height="280" role="img" aria-label="手写数字"></canvas><small id="map-caption"></small></div></div>
+  <div class="slider"><label for="channel">特征图</label><input id="channel" type="range" min="1" max="16" value="6"><output id="channel-val" for="channel"></output></div>
+  <figcaption class="caption" id="feature-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">模型实测 · 第二次池化后的特征图</a></p>
+ </figure>
+ <p class="take">这里有 16 张特征图，每张 7 × 7，一共 784 个数。它们能用来区分 8 和 9 吗？还得让模型学会怎样用这些数做选择。</p>
+</section>
+<section id="head" data-label="哪些部分接着学" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>冻结</b><small>训练新任务时，让一部分参数保持不变。</small></div>
+  <h2>留下哪一段，<br>换掉哪一段？</h2>
+  <p>把根据特征选答案的最后一层叫作分类头。旧分类头只有 0 到 7 这八个选项。我们换上一个新分类头，只让它在 8 和 9 里选。</p>
+  <p class="guide">再加一组丙作对照。切换三种练法，看看哪一段会更新。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-method="0">甲 · 从头学</button><button data-method="2">乙 · 迁移</button><button data-method="1">丙 · 对照</button></div>
+  <div id="network"><div><small>前半段 · 提取特征</small><b id="trunk"></b></div><span>↓　784 个数</span><div><small>新分类头 · 选 8 或 9</small><b>随机起步，参与训练</b></div></div>
+  <figcaption class="caption" id="recipe" role="status"></figcaption>
+ </figure>
+ <details class="deeper"><summary>微调又是什么意思？</summary><p>乙保留旧网络的前半段，训练时只更新新分类头。也可以解冻一部分旧层，让它们跟着新任务一起调整。这种做法叫微调。本次实验没有做微调。</p></details>
+</section>
+<section id="results" data-label="比较五次实验" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>小样本学习</b><small>只用少量有标签的例子学习新任务。</small></div>
+  <h2>带着经验来，<br>到底差多少？</h2>
+  <p>每次给三种方法相同的练习图，再考同一批 1,983 张没参加训练的 8 和 9。每次换一批练习图，重新随机设置新参数的初值，共做 5 次。</p>
+  <p class="guide">先看各 5 张的结果，再增加练习图。比较甲和乙，也看看乙和丙。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="mini">每种数字各用多少张练习图？</div>
+  <div class="actions"><button data-size="0">1 张</button><button data-size="1">5 张</button><button data-size="2">20 张</button><button data-size="3">100 张</button></div>
+  <div id="new-count" class="result"></div>
+  <div class="bars" id="means"></div>
+  <figcaption class="caption" id="gap" role="status"></figcaption>
+  <p class="credit"><a href="#sources">5 次实测的平均准确率 · 差值按四舍五入前的数值计算</a></p>
+ </figure>
+ <p class="take">乙和丙都只训练新分类头。乙用学过的特征，丙用随机特征。比较这两组，能看出旧经验在这里帮了多少忙。</p>
+</section>
+<section id="runs" data-label="平均数背后的波动" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>重复实验</b><small>换一批练习图，看看结果有多稳定。</small></div>
+  <h2>只看一次，<br>会得出同样的结论吗？</h2>
+  <p>这一节只看 8 和 9 各用一张练习图的五次实验。乙的平均成绩比丙高。找一找，有没有哪一次是丙更高？</p>
+  <p class="guide">逐次切换，观察同一批考题的成绩。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-trial="0">1</button><button data-trial="1">2</button><button data-trial="2">3</button><button data-trial="3">4</button><button data-trial="4">5</button></div>
+  <div class="bars" id="runs-bars"></div>
+  <div class="strip" id="cases"></div>
+  <p class="credit">四张测试图 · 每张图下先列乙的答案，再列正确答案</p>
+  <figcaption class="caption" id="surprise" role="status"></figcaption>
+ </figure>
+ <p class="take">旧经验能帮忙，但不能保证每次都赢。乙这次用的新图虽少，但之前已用 20,000 张图学过辨认 0 到 7。要把训练好的模型交给分拣机，还要做什么？</p>
+</section>
+<!--sources-->
+<p>图像来自 <a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">Keras · MNIST</a>，源自 NIST，由 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 等整理。© Yann LeCun、Corinna Cortes。四幅样例是测试集中最先遇到的两张 8 和两张 9（索引 61、84、7、9），灰度值不变，显示时着色。样图及其变体按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 提供。</p>
+<p>本章不用第五章的现成权重。先只用训练集里前 20,000 张 0 至 7 的图片训练 4 轮。两层卷积、两次池化后得到 16 × 7 × 7 个数。显示时每个样本按自身 16 张图的最大值缩放亮度，只比较同一样本内的数值。</p>
+<p>每次从训练集分别抽取 8 和 9 各 100 张，前 1、5、20、100 张分别构成四种练习量。每轮对比的新分类头初值相同，各更新 40 步。甲与丙的前半段初值相同。五次实验改变抽样和新参数的随机初值，使用同一份预训练权重。成绩和输出均预先计算，未按测试结果挑选轮次。复现脚本为 tools/transfer.py。</p>
+<p>参考 <a href="https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html" target="_blank" rel="noreferrer">PyTorch · 计算机视觉迁移学习</a> 和 <a href="https://zh.d2l.ai/chapter_computer-vision/fine-tuning.html" target="_blank" rel="noreferrer">《动手学深度学习》· 微调</a>。</p>
