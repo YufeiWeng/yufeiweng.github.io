@@ -567,6 +567,30 @@ footer p{margin:10px 0;max-width:68em}
 .neural #epoch-num{min-width:3.2em}
 .field-lab{grid-column:1/-1;border-top:1px solid var(--border);padding-top:38px;margin-top:26px}
 .field-lab h3{font-size:clamp(22px,2vw,26px)}
+#receptive .lab .guide{margin:0 0 12px;line-height:1.75;color:var(--body)}
+.field-steps{max-width:380px;margin:18px auto 0;text-align:center}
+.field-pair{display:grid;grid-template-columns:1fr clamp(16px,100% - 276px,40px) 1fr;align-items:center;color:var(--muted)}
+.field-pair>span{padding-bottom:29px;font-size:clamp(14px,5cqw,19px)}
+.field-pair small{display:block;margin-top:5px}
+#field-picks,#field-map{margin:auto;max-width:150px;aspect-ratio:1}
+#field-picks button{min-height:0;padding:0;border-radius:4px;font-size:17px}
+#field-picks .seen,#field-map .seen,.field-key i{background:var(--mint);color:var(--jade)}
+#field-picks [aria-pressed=true]{background:var(--jade);border-color:var(--jade);font-weight:700}
+#field-map{display:grid;position:relative;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
+#field-map span{display:grid;place-items:center;line-height:1;border:1px solid var(--bg);background:var(--shade);border-radius:3px;font-weight:700}
+#field-map .added,.field-key span:last-child i{background:#ffda76;color:#513513}
+#field-map::after{content:'';position:absolute;left:calc(var(--col)*20%);top:calc(var(--row)*20%);width:60%;height:60%;box-sizing:border-box;border:2px solid var(--jade);border-radius:4px}
+@media(prefers-reduced-motion:no-preference){
+ #field-map::after{transition:left .2s,top .2s}
+}
+.field-key,.field-key span,.field-key i{display:flex;align-items:center;justify-content:center;gap:5px}
+.field-key{gap:5%;font-size:13px;margin-top:8px;color:var(--muted)}
+.field-key i{width:16px;height:16px;border-radius:3px;font:700 14px/1 var(--sans)}
+.field-key span:first-child i{border:2px solid var(--jade);background:transparent}
+#field-count{min-width:3em}
+.field-steps figcaption{margin-top:5px;min-height:calc(1.72em + 72px);text-wrap:pretty}
+#field-total{color:var(--jade);display:block;font-size:16px}
+#field-jump{display:block;margin:auto}
 #field-extent{min-width:8.1em}
 #field-play{min-width:82px}
 #breakdown>div{grid-template-columns:6em minmax(20px,1fr) 5.1em}
@@ -980,16 +1004,29 @@ footer p{margin:10px 0;max-width:68em}
    <div class="actions" role="group" aria-label="更改窗框"><button data-window="joined">拼在一起</button><button data-window="gap">断开竖边</button><button data-window="lower">整窗下移</button></div>
    <figcaption class="caption">教学示意 · 第一层用刚才学的小表。黄框标出要检查的格子。第二层按我们定的规则，两格合计超过 150 分，才判定这里有窗角。</figcaption>
   </figure>
-  <div class="field-lab spread">
+  <div class="field-lab spread" id="receptive">
    <div class="lead">
     <h3>一次只看九格，<br>怎么能看得更远？</h3>
-    <p>现在换一种叠法，每层都用 3 × 3 的小表。第一层的一格能看到原图的 3 × 3 格。第二层再看第一层相邻的九格。它们看到的范围有重叠，合起来正好是 5 × 5 格。</p>
-    <p class="guide">金框圈出中心一点可能用到的范围，也叫「感受野」。从第二层起，白色虚线圈出上一层的范围。</p>
+    <p>这次每层都用 3 × 3 的小表。第二层的一格要看第一层的九格，每格又对应原图里的一块 3 × 3 区域。从 1 数到 9，重叠处只算一次。九块合起来有多少格？</p>
+    <figure class="field-steps">
+     <div class="field-pair">
+      <div><div class="nine" id="field-picks" role="group" aria-label="按编号依次看第一层的九格"></div><small>第一层 · 点编号</small></div>
+      <span aria-hidden="true">→</span>
+      <div><div id="field-map" role="img"></div><small>对应的原图范围</small></div>
+     </div>
+     <div class="field-key"><span><i></i>当前这块</span><span><i>•</i>已数过</span><span><i>＋</i>本次新增</span></div>
+     <div class="slider"><button class="solid" id="field-trace">逐格看</button><input id="field-step" type="range" min="0" max="8" value="0" aria-label="第一层的格子编号"><output id="field-count" for="field-step"></output></div>
+     <figcaption aria-live="polite" aria-atomic="true">
+      <strong id="field-total"></strong><span id="field-detail"></span>
+      <button id="field-jump" class="bare" hidden>在照片上看这 25 格 →</button>
+     </figcaption>
+    </figure>
    </div>
    <figure class="lab">
+    <p class="guide">算这一层中间那一格时，可能用到原图的哪些格子？金框圈出的范围就叫「感受野」。把滑块向右移一格，金框往四周各扩了几格？</p>
     <canvas id="field-grid" width="696" height="456" role="img" aria-label="示意网格，金框标出中心一格能用到的原图范围"></canvas>
-    <div class="slider"><button class="solid" id="field-play">叠几层</button><input id="field-depth" type="range" value="1" min="0" max="8" aria-label="连续叠加的卷积层数"><output id="field-extent" for="field-depth"></output></div>
-    <figcaption class="credit">简化示意 · 把照片分成 29 × 19 格。每层用 3 × 3 小表，每次移动一格。</figcaption>
+    <div class="slider"><button class="solid" id="field-play">逐层看</button><input id="field-depth" type="range" value="1" min="0" max="8" aria-label="连续叠加的卷积层数"><output id="field-extent" for="field-depth"></output></div>
+    <figcaption class="credit">简化示意 · 照片分成 29 × 19 格，小表每次移一格。<br>从第 2 层起，白色虚线圈出上一层同一位置的范围。</figcaption>
    </figure>
   </div>
  </section>
@@ -1566,7 +1603,56 @@ function windowDemo(){
  }
  connect('window',paint);paint('joined')
 }
+function fieldSteps(){
+ const picks=$('field-picks'),map=$('field-map'),slider=$('field-step')
+ // Each position in the first layer uses a 3 × 3 patch in the original.
+ const offsets=[0,1,2,5,6,7,10,11,12]
+ const patches=offsets.map(start=>offsets.map(i=>start+i))
+ for(let i=0;i<25;i++)map.append(document.createElement('span'))
+ for(let i=0;i<9;i++){
+  const b=document.createElement('button')
+  write(b,i+1);aria(b,'label',i?'从第 1 格数到第 '+(i+1)+' 格':'从第 1 格开始')
+  b.onclick=()=>timeline.seek(i)
+  picks.append(b)
+ }
+ function paint(step){
+  const before=new Set(patches.slice(0,step).flat()),current=patches[step]
+  const added=current.filter(i=>!before.has(i)).length,total=before.size+added
+  const count=step+1
+  setRange(slider,step,'第 '+count+' 格，共 9 格')
+  write($('field-count'),count+' / 9')
+  Array.from(picks.children).forEach((b,i)=>{
+   b.classList.toggle('seen',i<step)
+   aria(b,'pressed',i===step)
+  })
+  map.style.setProperty('--col',step%3)
+  map.style.setProperty('--row',Math.floor(step/3))
+  Array.from(map.children).forEach((cell,i)=>{
+   const here=current.includes(i),seen=before.has(i)
+   cell.className=seen?'seen':here?'added':''
+   write(cell,here?(seen?'•':'＋'):'')
+  })
+  const detail=[
+   '从 1 到 2，小表往右移一格。会多出几格？',
+   '两块重叠了 6 格，只有绿框最右边一列是新加的。',
+   '第一排的三块连起来，横着有 5 格，竖着有 3 格。',
+   '数到 4，换到第二排，下方多了 3 格。',
+   '绿框里有 8 格已经数过了，只多出框内右下角那一格。',
+   '第二排也看完了，合起来有 5 列、4 行。',
+   '数到 7，换到第三排，下方又多了 3 格。',
+   '原图网格里，只剩右下角那一格没数了。',
+   '第二层的一格能看到原图的 5 × 5 格。'
+  ][step]
+  write($('field-total'),step===0?'第 1 块 · 3 × 3 ＝ 9 格':'原有 '+before.size+' 格 ＋ 新增 '+added+' 格 ＝ '+total+' 格')
+  write($('field-detail'),detail)
+  $('field-jump').hidden=step!==8
+  aria(map,'label','第 '+count+' 块与之前的范围重叠 '+(9-added)+' 格，新增 '+added+' 格，共覆盖原图的 '+total+' 格。')
+ }
+ const timeline=player({button:$('field-trace'),slider,render:paint,ms:1700,
+  idleLabel:(end,reduce)=>reduce?(end?'回起点':'看合计'):end?'重播':'逐格看'})
+}
 function fieldDemo(){
+ fieldSteps()
  const c=ctx('field-grid'),slider=$('field-depth')
  const cell=24,cx=348,cy=228
  function paint(n){
@@ -1589,7 +1675,13 @@ function fieldDemo(){
   c.fillStyle='#ffda63';c.beginPath();c.arc(cx,cy,6,0,2*Math.PI);c.fill()
   frame(c,cx,cy,size)
  }
- player({button:$('field-play'),slider,render:paint,ms:650,startText:reduced.matches?'到末层':'逐层看',replay:reduced.matches?'回起点':'重播'})
+ const layers=player({button:$('field-play'),slider,render:paint,ms:1100,
+  idleLabel:(end,reduce)=>reduce?(end?'回起点':'到末层'):end?'重播':'逐层看'})
+ $('field-jump').onclick=()=>{
+  layers.seek(2)
+  c.canvas.parentElement.scrollIntoView({block:'nearest'})
+  slider.focus({preventScroll:true})
+ }
 }
 
 // Scores and feature maps from the pinned SqueezeNet run in tools/cnn.py.

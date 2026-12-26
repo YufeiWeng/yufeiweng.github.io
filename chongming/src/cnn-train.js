@@ -179,7 +179,56 @@ function windowDemo(){
  }
  connect('window',paint);paint('joined')
 }
+function fieldSteps(){
+ const picks=$('field-picks'),map=$('field-map'),slider=$('field-step')
+ // Each position in the first layer uses a 3 × 3 patch in the original.
+ const offsets=[0,1,2,5,6,7,10,11,12]
+ const patches=offsets.map(start=>offsets.map(i=>start+i))
+ for(let i=0;i<25;i++)map.append(document.createElement('span'))
+ for(let i=0;i<9;i++){
+  const b=document.createElement('button')
+  write(b,i+1);aria(b,'label',i?'从第 1 格数到第 '+(i+1)+' 格':'从第 1 格开始')
+  b.onclick=()=>timeline.seek(i)
+  picks.append(b)
+ }
+ function paint(step){
+  const before=new Set(patches.slice(0,step).flat()),current=patches[step]
+  const added=current.filter(i=>!before.has(i)).length,total=before.size+added
+  const count=step+1
+  setRange(slider,step,'第 '+count+' 格，共 9 格')
+  write($('field-count'),count+' / 9')
+  Array.from(picks.children).forEach((b,i)=>{
+   b.classList.toggle('seen',i<step)
+   aria(b,'pressed',i===step)
+  })
+  map.style.setProperty('--col',step%3)
+  map.style.setProperty('--row',Math.floor(step/3))
+  Array.from(map.children).forEach((cell,i)=>{
+   const here=current.includes(i),seen=before.has(i)
+   cell.className=seen?'seen':here?'added':''
+   write(cell,here?(seen?'•':'＋'):'')
+  })
+  const detail=[
+   '从 1 到 2，小表往右移一格。会多出几格？',
+   '两块重叠了 6 格，只有绿框最右边一列是新加的。',
+   '第一排的三块连起来，横着有 5 格，竖着有 3 格。',
+   '数到 4，换到第二排，下方多了 3 格。',
+   '绿框里有 8 格已经数过了，只多出框内右下角那一格。',
+   '第二排也看完了，合起来有 5 列、4 行。',
+   '数到 7，换到第三排，下方又多了 3 格。',
+   '原图网格里，只剩右下角那一格没数了。',
+   '第二层的一格能看到原图的 5 × 5 格。'
+  ][step]
+  write($('field-total'),step===0?'第 1 块 · 3 × 3 ＝ 9 格':'原有 '+before.size+' 格 ＋ 新增 '+added+' 格 ＝ '+total+' 格')
+  write($('field-detail'),detail)
+  $('field-jump').hidden=step!==8
+  aria(map,'label','第 '+count+' 块与之前的范围重叠 '+(9-added)+' 格，新增 '+added+' 格，共覆盖原图的 '+total+' 格。')
+ }
+ const timeline=player({button:$('field-trace'),slider,render:paint,ms:1700,
+  idleLabel:(end,reduce)=>reduce?(end?'回起点':'看合计'):end?'重播':'逐格看'})
+}
 function fieldDemo(){
+ fieldSteps()
  const c=ctx('field-grid'),slider=$('field-depth')
  const cell=24,cx=348,cy=228
  function paint(n){
@@ -202,5 +251,11 @@ function fieldDemo(){
   c.fillStyle='#ffda63';c.beginPath();c.arc(cx,cy,6,0,2*Math.PI);c.fill()
   frame(c,cx,cy,size)
  }
- player({button:$('field-play'),slider,render:paint,ms:650,startText:reduced.matches?'到末层':'逐层看',replay:reduced.matches?'回起点':'重播'})
+ const layers=player({button:$('field-play'),slider,render:paint,ms:1100,
+  idleLabel:(end,reduce)=>reduce?(end?'回起点':'到末层'):end?'重播':'逐层看'})
+ $('field-jump').onclick=()=>{
+  layers.seek(2)
+  c.canvas.parentElement.scrollIntoView({block:'nearest'})
+  slider.focus({preventScroll:true})
+ }
 }

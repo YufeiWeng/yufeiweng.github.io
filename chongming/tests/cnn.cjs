@@ -208,6 +208,34 @@ async function digitExercise({p,press,same},width){
  assert.equal(await p.inputValue('#path-step'),'0')
  await layout(p)
 }
+async function fieldSteps({p,press,same}){
+ const expected=[9,12,15,18,19,20,23,24,25]
+ const lab=p.locator('#receptive'),height=(await lab.boundingBox()).height
+ await same('field-count','1 / 9')
+ for(const [i,total] of expected.entries()){
+  await press('#field-picks button:nth-child('+(i+1)+')')
+  await same('field-count',(i+1)+' / 9')
+  assert.equal(await p.textContent('#field-picks [aria-pressed=true]'),String(i+1))
+  const prev=expected[i-1]||0
+  assert.equal(await p.locator('#field-map .seen').count(),prev)
+  assert.equal(await p.locator('#field-map .added').count(),total-prev)
+  const marked=await p.locator('#field-map span').evaluateAll(cells=>cells.flatMap((e,j)=>e.textContent?[j%5,Math.floor(j/5)]:[]))
+  const square=[]
+  for(let y=0;y<3;y++)for(let x=0;x<3;x++)square.push(i%3+x,Math.floor(i/3)+y)
+  assert.deepEqual(marked,square)
+  assert((await p.textContent('#field-total')).endsWith('＝ '+total+' 格'))
+  assert.equal(await p.isVisible('#field-jump'),i===8)
+  assert(Math.abs((await lab.boundingBox()).height-height)<1,'field layout shifted at step '+(i+1))
+ }
+ await layout(p)
+ await press('#field-jump');await same('field-extent','第 2 层 · 5 × 5')
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'field-depth')
+ await p.press('#field-step','Home');await p.press('#field-step','ArrowRight')
+ await same('field-total','原有 9 格 ＋ 新增 3 格 ＝ 12 格')
+ assert.equal(await p.locator('#field-map .seen').filter({hasText:'•'}).count(),6)
+ await press('#field-trace');await same('field-count','9 / 9')
+ await press('#field-trace');await same('field-count','1 / 9')
+}
 async function exercise(browser,width){
  const {p,press,same,close}=await open(browser,width)
  try{
@@ -254,6 +282,7 @@ async function exercise(browser,width){
   await same('field-extent','第 1 层 · 3 × 3')
   await press('#field-play');await same('field-extent','第 8 层 · 17 × 17')
   await p.press('#field-depth','Home');await same('field-extent','原图 · 1 × 1')
+  await fieldSteps({p,press,same})
   await press('#walk');await same('stage-title','分类前 · 13 × 13')
   await same('channels','共 1,000 张')
   const captures=new Set()
@@ -295,6 +324,10 @@ async function play(browser){
   const was=await p.inputValue('#epoch')
   await p.waitForTimeout(520);assert.equal(await p.inputValue('#epoch'),was)
   await press('#learn');await p.press('#epoch','End');await same('guess-h','99')
+  await press('#field-trace');await p.waitForFunction(()=>+$('field-step').value===1)
+  await press('#field-trace');await p.waitForTimeout(1800);await same('field-count','2 / 9')
+  await press('#field-trace');await press('#field-picks button:last-child');await same('field-trace','重播')
+  await press('#field-trace');await same('field-count','1 / 9')
   await press('#field-play');await p.waitForFunction(()=>+$('field-depth').value>1)
   await press('#walk');await p.waitForFunction(()=>+$('depth').value===1)
   await press('[data-channel="2"]')
@@ -314,7 +347,7 @@ async function routes(browser){
   })
   await p.goto(root+'features.html#context');await ready(p)
   await press('.chapter-end [href="cnn.html"]');await p.waitForURL(root+'cnn.html');await ready(p)
-  for(const anchor of ['mnist','train','apply','combine','path','layers','scores','cover']){
+  for(const anchor of ['mnist','train','apply','combine','receptive','path','layers','scores','cover']){
    const url=root+'cnn.html?from=wx#'+anchor
    await p.goto(url);await ready(p)
    assert.equal(p.url(),url)
