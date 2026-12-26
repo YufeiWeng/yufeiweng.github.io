@@ -38,7 +38,56 @@ async function reference({p,tap,txt,set,layout}){
  await tap('#luna summary')
  assert(await p.locator('#luna details[open]').isVisible())
 }
-const labs={reference}
+async function split({p,tap,txt,layout}){
+ assert(await p.isHidden('#origins'))
+ assert(await p.isHidden('#leak-take'))
+ await tap('[data-answer=yes]')
+ assert.match(await txt('pair-note'),/不够/)
+ await tap('#again')
+ assert(await p.isHidden('#origins'))
+ await tap('[data-answer=no]')
+ assert.match(await txt('pair-note'),/正确/)
+ const training=await p.innerHTML('#train-film'),seen=new Set([training])
+ for(const source of ['near','later','other']){
+  await tap('[data-source='+source+']')
+  assert((await txt('test-tag')).startsWith(source==='other'?'乙':'甲'))
+  assert.equal(await p.innerHTML('#train-film'),training)
+  seen.add(await p.innerHTML('#test-film'))
+ }
+ assert.equal(seen.size,4)
+ for(const [unit,n,names] of [['slice',6,'甲乙丙丁戊己'],['scan',3,'乙丁'],['person',2,''],['slice',6,'甲乙丙丁戊己']]){
+  await tap('[data-unit='+unit+']')
+  const rows=await p.locator('#assignments tr').evaluateAll(rs=>rs.map(r=>Array.from(r.cells,x=>x.textContent)))
+  assert.equal(rows.length,6)
+  const data=rows.map(r=>r.slice(1))
+  assert.equal(data.filter(r=>r.includes('测试')).length,n)
+  assert.deepEqual(['训练','调参','测试'].map(g=>data.flat().filter(x=>x===g).length),[8,8,8])
+  const overlap=data.flatMap((r,i)=>r.includes('测试')&&new Set(r).size>1?[rows[i][0]]:[]).join('')
+  assert.equal(overlap,names)
+  assert.equal((await p.locator('.shared th').allTextContents()).join(''),names)
+  assert.deepEqual((await txt('overlap-count')).match(/\d+/g).map(Number),[n,names.length])
+  if(unit!=='slice')assert(data.every(([a,b,c,d])=>a===b&&c===d))
+  if(unit==='person')assert(data.every(r=>new Set(r).size===1))
+  await layout()
+ }
+ for(const [i,dest] of [2,0,1].entries()){
+  for(const g of [0,1,2].filter(j=>j!==dest)){
+   await tap('[data-bin="'+g+'"]')
+   assert((await txt('sort-progress')).includes(i+' / 3'))
+   assert.match(await txt('sort-note'),/跨组/)
+  }
+  await tap('[data-bin="'+dest+'"]')
+  assert.equal(await p.locator('.bucket.done').count(),i+1)
+  await layout()
+ }
+ assert(await p.isVisible('#sorted'))
+ assert(await p.isHidden('#choices'))
+ await tap('#restart')
+ assert(await p.isHidden('#sorted'))
+ assert.equal(await p.locator('.bucket.done').count(),0)
+ assert((await txt('sort-progress')).includes('0 / 3'))
+}
+const labs={reference,split}
 async function run(b,width){
  const mobile=width<=780,errors=[]
  const p=await b.newPage({viewport:{width,height:width===320?568:844},isMobile:mobile,hasTouch:mobile,locale:'zh-CN',

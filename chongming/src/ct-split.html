@@ -1,0 +1,73 @@
+<section id="first" data-label="两张相似的切片" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>选读二</span>数据泄漏</b><small>测试用的信息提前进入了模型开发过程。</small></div>
+  <h1>考试前，AI 见过<br>这位患者吗？</h1>
+  <p>我们想知道，AI 在新患者的 CT 上找肺结节，表现怎么样。左图用于训练，右图留作测试。两个文件不同，画面也有差别。</p>
+  <p class="guide">只凭这些，能确定测试图来自另一位患者吗？选一个答案，揭开患者代号。</p>
+ </div>
+ <figure class="lab">
+  <div class="pair" id="films">
+   <div><span>训练图</span><div id="train-film"></div><b id="train-tag">患者 ？</b></div>
+   <div><span>测试图</span><div id="test-film"></div><b id="test-tag">患者 ？</b></div>
+  </div>
+  <div class="actions" id="answers"><button data-answer="yes">能确定</button><button data-answer="no">还不能确定</button></div>
+  <div class="actions" id="origins" role="group" aria-label="换一张测试图" hidden>
+   <button data-source="near">相邻层</button><button data-source="later">复查</button><button data-source="other">另一人</button>
+  </div>
+  <figcaption class="caption" id="pair-note" role="status">留意白点和周围的分支。两张图有多像？</figcaption>
+  <p class="credit"><a href="#sources">教学模拟 · 图案及患者代号均为虚构</a></p>
+  <button class="bare" id="again" hidden>重新猜一次</button>
+ </figure>
+ <p class="take" id="leak-take" hidden>相邻切片可能保留了同一人的解剖细节。把它们分给训练和测试，可能会高估模型在新患者上的表现。</p>
+ <a class="related-lab" href="ct.html#slices"><small>回到胸部 CT</small><span>翻看相邻两层，比较同一处白影</span></a>
+</section>
+<section id="partition" data-label="按切片、检查或患者分组" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>患者分组</b><small>检查同一个人有没有跨组。</small></div>
+  <h2>每次检查只进一组，<br>就够了吗？</h2>
+  <p>要检验模型在新患者上的表现，先把 6 位患者的影像分成三组。每人做两次 CT，每次取相邻两层，共 24 张。训练组用来学习，调参组用来选方法，测试组留到最后。</p>
+  <p class="guide">每行是一位患者。试试三种分法，找出哪些患者既在测试组，又在训练或调参组。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="study-heading"><strong>模拟分组</strong><span>每组 8 张</span></div>
+  <div class="actions" role="group" aria-label="选择分组单位">
+   <button data-unit="slice">按切片</button><button data-unit="scan">按检查</button><button data-unit="person">按患者</button>
+  </div>
+  <table class="allocation">
+   <thead><tr><th rowspan="2">患者</th><th colspan="2">初查</th><th colspan="2">复查</th></tr>
+    <tr><th>第 11 层</th><th>第 12 层</th><th>第 11 层</th><th>第 12 层</th></tr></thead>
+   <tbody id="assignments"></tbody>
+  </table>
+  <div class="calculation" id="overlap-count"></div>
+  <figcaption class="caption" id="unit-note" role="status"></figcaption>
+  <p class="credit">下划线标出测试组与训练或调参组重复的患者</p>
+ </figure>
+ <details class="deeper"><summary>发现患者跨组，重新分图就够了吗？</summary>
+  <p>如果患者的信息已经影响训练或选模型，挪动几张测试图不能消除这种影响。可以按患者重新划分，从头训练、调参，重新做内部评估。也可以锁定现有模型，用完全没参与开发的患者做独立测试。</p>
+  <p>研究报告还应说明患者来源、每组人数和划分方法。上面只演示患者重叠，没有重新训练模型，也不能由此推算检出率会怎样变化。</p>
+ </details>
+ <a class="related-lab" href="overfitting.html#test"><small>第 17 章</small><span>为什么要单独留出九张新图？</span></a>
+</section>
+<section id="sort" data-label="把三份新资料放回去" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>独立测试</b><small>用未参与开发的患者数据检验模型。</small></div>
+  <h2>又收到三份资料，<br>应该放进哪一组？</h2>
+  <p>这次固定按患者分组。六位患者的初查已经分好，现在又收到了新资料。</p>
+  <p class="guide">先看资料属于谁，再点下方对应的按钮。每放好一份，就能继续下一份。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="study-heading"><strong>初查去向</strong><span id="sort-progress"></span></div>
+  <div id="destinations"></div>
+  <div id="incoming" class="calculation"></div>
+  <div class="actions" id="choices" role="group" aria-label="资料归组">
+   <button data-bin="0">训练</button><button data-bin="1">调参</button><button data-bin="2">测试</button>
+  </div>
+  <figcaption class="caption" id="sort-note" role="status"></figcaption>
+  <button class="bare" id="restart">重新分配</button>
+ </figure>
+ <p class="take" id="sorted" hidden>同一位患者的影像都留在同一组。即使测试用的都是新患者的影像，换一家医院，模型的成绩还会一样吗？</p>
+</section>
+<!--sources-->
+<p>全页为原创教学模拟，图案不对应真实扫描。6 个代号各代表一人，每次检查只用两张示意切片。层号相同不保证不同检查的解剖位置相同。三种分法各展示一种可能的结果，三等分仅为便于比较。资料归组不代表一定符合研究的纳入条件。</p>
+<p>这里要估计模型在新患者上的表现。划分时要把同一患者的检查、不同重建和衍生图片放在一起。按患者分组仍须检查其他泄漏途径，例如测试数据是否参与了预处理参数的估计。</p>
+<p>参见 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11304031/" target="_blank" rel="noreferrer">CLAIM 2024 第 19、20 项</a>和 <a href="https://arxiv.org/pdf/1612.08012" target="_blank" rel="noreferrer">LUNA16 论文第 3.2 节</a>。另有一项<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8604922/" target="_blank" rel="noreferrer">脑 MRI 分类研究</a>比较了按切片与按受试者划分的影响，不能将其成绩直接套用到胸部 CT 检测。</p>
