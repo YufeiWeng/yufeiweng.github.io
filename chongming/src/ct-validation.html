@@ -1,0 +1,78 @@
+<section id="first" data-label="两家医院的成绩" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>选读三</span>本地验证</b><small>用本科室的独立数据检验模型。</small></div>
+  <h1>换一家医院，<br>还能检出多少？</h1>
+  <p>两家医院各用 200 次胸部 CT 扫描测试同一套 AI。提示门槛和评测规则都一样。在用来核对结果的参考结节中，AI 在甲院检出了 84%，在乙院检出了 66%。</p>
+  <p class="guide">两院都有 1 毫米和 3 毫米两种重建层厚。分开看，甲院的检出率一定都更高吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="study-heading"><strong>模拟评测</strong><span>病灶级检出率</span></div>
+  <div id="hospitals"></div>
+  <div class="actions" id="bets"><button data-guess="yes">一定更高</button><button data-guess="no">不一定</button></div>
+  <div class="actions" id="strata" role="group" aria-label="比较相同层厚的扫描" hidden>
+   <button data-layer="all">合在一起</button><button data-layer="thin">只看 1 毫米</button><button data-layer="thick">只看 3 毫米</button>
+  </div>
+  <figcaption class="caption" id="compare-note" role="status">每条横线代表这一组的全部参考结节。绿色部分表示 AI 检出的比例。</figcaption>
+  <p class="credit"><a href="#sources">两家医院与所有成绩均为教学模拟</a></p>
+  <button class="bare" id="compare-again" hidden>重新猜一次</button>
+ </figure>
+ <p class="take" id="strata-take" hidden>这组模拟数据里，同一层厚下两院检出率相同。合起来比较时，两种层厚各占多少就很重要了。</p>
+</section>
+<section id="counts" data-label="检出率与每次扫描的误报数" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>误报负担</b><small>每次扫描平均有多少处提示被判为误报。</small></div>
+  <h2>平均每次扫描，<br>有几处误报？</h2>
+  <p>检出率按参考结节的个数算。平均每次扫描的误报数，要用误报总数除以扫描总次数。没有参考结节的扫描也算在内。</p>
+  <p class="guide">先选「1 毫米」，再点「假如少检出一个」。来回切换甲院和乙院，哪家的检出率降得更多？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="study-heading"><strong>核对分母</strong><span>教学模拟</span></div>
+  <div class="actions" role="group" aria-label="选择医院"><button data-hospital="a">甲院</button><button data-hospital="b">乙院</button></div>
+  <div class="actions" role="group" aria-label="选择重建层厚"><button data-filter="all">全部</button><button data-filter="thin">1 毫米</button><button data-filter="thick">3 毫米</button></div>
+  <p class="scan-base" id="cohort"></p>
+  <div class="calculations">
+   <div><small>检出数 ÷ 参考结节数</small><strong id="rate"></strong></div>
+   <div><small>误报数 ÷ 全部扫描次数</small><strong id="fp"></strong></div>
+  </div>
+  <div class="actions"><button id="miss" aria-pressed="false">假如少检出一个</button></div>
+  <figcaption class="caption" role="status" id="count-note"></figcaption>
+  <p class="credit">少检出一个只改变这里的检出数，误报数保持不变。</p>
+ </figure>
+ <details class="deeper"><summary>1 毫米组的 18 / 20 和 72 / 80 一样有把握吗？</summary>
+  <p>两院在这一组都检出了 90%。如果少检出一个，乙院会下降 5 个百分点，甲院会下降 1.25 个百分点。小样本的比例更容易随个别结果波动。这只是直观对照，不能当作置信区间。</p>
+  <p>真实评估要报告样本量和统计不确定性，比如给出置信区间。同一患者有多处结节或多次检查时，估计不确定性还要考虑这些结果之间的关联。</p>
+ </details>
+ <a class="related-lab" href="ct-doctor.html#review"><small>回到胸部 CT</small><span>改变提示门槛，看看哪些框会消失</span></a>
+</section>
+<section id="case-mix" data-label="只改变两种层厚的占比" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>检查构成</b><small>各类扫描在整批检查里占多少。</small></div>
+  <h2>换成我们科的比例呢？</h2>
+  <p>把 200 次胸部 CT 扫描按重建层厚分组。假设两组每 20 次扫描都含 10 个参考结节。同一套 AI 每读 20 次扫描，在 1 毫米组检出 9 个、误报 5 处，在 3 毫米组检出 6 个、误报 15 处。</p>
+  <p class="guide">只改 1 毫米组在全部扫描中的占比。先选甲院的 80%，再选乙院的 20%，看两个指标怎么变。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="study-heading"><strong>拼出 200 次扫描</strong><span>一格代表 20 次</span></div>
+  <div id="blocks" aria-hidden="true"></div>
+  <div class="mix-key"><span id="thin-count"></span><span id="thick-count"></span></div>
+  <div class="slider"><label for="mix-rate">1 毫米占比</label><input id="mix-rate" type="range" min="0" max="100" step="10" value="50"><output id="mix-val" for="mix-rate"></output></div>
+  <div class="actions"><button data-share="80">甲院 80%</button><button data-share="50">各一半</button><button data-share="20">乙院 20%</button></div>
+  <div class="calculations">
+   <div><small>总检出率</small><strong id="mix-hit"></strong></div>
+   <div><small>平均每次扫描误报</small><strong id="mix-error"></strong></div>
+  </div>
+  <figcaption class="caption" role="status" id="mix-note"></figcaption>
+  <p class="credit"><a href="#sources">按模拟数据推算 · 未预测任何真实医院的表现</a></p>
+ </figure>
+ <p class="take">两组各自的成绩没变，合起来的检出率和平均误报数却会变。真实医院之间的差异可能有多个原因，单凭分组结果不能认定是层厚造成的。</p>
+ <details class="deeper"><summary>拿到本科室的测试报告，还要核对什么？</summary>
+  <p><b>谁参加了测试？</b> 核对适用人群、扫描设备、重建方式和病例来源。确认测试患者的数据未用于训练或调参，检查有无选择性排除。</p>
+  <p><b>按什么规则核对？</b> 事先固定模型版本和提示门槛，说明参考结节如何确定、AI 提示怎样与参考结节匹配，以及哪些位置不计分。</p>
+  <p><b>哪些情况容易漏？</b> 同时看检出率和每次扫描的平均误报数。按事先选定的条件分组，列出患者数、扫描数、参考结节数和不确定性，再回到原图复核漏检和误报。</p>
+ </details>
+ <a class="related-lab" href="generalization.html#position-share"><small>第 19 章</small><span>换一批快递单，看看写偏的比例怎样影响成绩</span></a>
+</section>
+<!--sources-->
+<p>全页为原创教学模拟，未使用患者影像或医院记录，未运行任何产品。每家医院假设有 200 位新患者，每人扫描一次，每次只选一套重建。层厚指重建层厚。每 20 次中，10 次各有一个参考结节，另 10 次没有参考结节。误报按预先约定的匹配和忽略规则统计，一次扫描可以有多处误报。</p>
+<p>这里两组的参考结节数都等于扫描次数的一半，因此 1 毫米组在全部扫描中的占比，恰好等于它在全部参考结节中的占比。真实数据中应分别汇总检出数与参考结节数、误报数与全部扫描次数，再计算两个指标。不能直接把分组百分比作简单平均，也不能用本例推断某种扫描方案更好。</p>
+<p>指标定义参考 <a href="https://arxiv.org/pdf/1612.08012" target="_blank" rel="noreferrer">LUNA16 论文第 3.3 节</a>。关于外部测试、样本特征和统计不确定性，见 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11304031/" target="_blank" rel="noreferrer">CLAIM 2024 第 33、36、37 项</a>。本地评估与监测可查阅<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10800328/" target="_blank" rel="noreferrer">多家放射学学会的联合声明</a>。</p>

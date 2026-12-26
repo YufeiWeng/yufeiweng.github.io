@@ -1,0 +1,43 @@
+.hospital .line{display:flex;align-items:baseline;gap:12px}
+.hospital .line b{font-weight:600}
+.hospital small{font-size:14px;color:var(--muted)}
+.hospital strong{font:600 36px/1.35 var(--serif);margin-left:auto;color:var(--jade)}
+.hospital+.hospital{margin-top:17px}
+#hospitals .track{height:20px;margin-top:4px;background:var(--border);overflow:hidden}
+#hospitals .track i{display:block;height:100%;background:var(--jade)}
+#hospitals{margin:20px 0 25px}
+.ct-validation .lab .actions button{font-size:14px}
+.scan-base{font-size:14px;text-align:center;padding:15px 0 0}
+.calculations{background:var(--bg);border-radius:8px;line-height:1.55;padding:6px 14px;margin:12px 0}
+.calculations div{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:9px 0}
+.calculations div+div{border-top:1px solid var(--border)}
+.calculations small{font-size:14px;color:var(--muted)}
+.calculations strong{display:block;font-size:17px;font-weight:600;color:var(--jade)}
+.calculations div+div strong{color:var(--red)}
+#blocks{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#blocks i{display:block;height:clamp(50px,7vw,80px);border-radius:4px}
+#blocks .thin{background:var(--jade)}
+#blocks .thick{background:repeating-linear-gradient(135deg,#ad6639 0 5px,#da9a62 5px 8px)}
+.mix-key{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-top:7px}
+.mix-key span{display:inline-flex;align-items:center;gap:5px}
+.mix-key span:before{content:'';display:block;width:11px;height:11px;border-radius:2px;background:var(--jade)}
+.mix-key span+span:before{background:repeating-linear-gradient(135deg,#ad6639 0 4px,#da9a62 4px 6px)}
+@media(prefers-reduced-motion:no-preference){
+ .hospital .track i{transition:width .36s ease}
+ #blocks .thin{animation:appear .24s ease-out}
+ @keyframes appear{from{transform:scaleY(.75)}}
+}
+@media(max-width:500px){
+ .hospital .line{gap:7px}
+ .hospital strong{font-size:26px}
+ .hospital small,.mix-key,.ct-validation .lab .actions button{font-size:13px}
+ .calculations div{display:block}
+ .calculations small,.scan-base{font-size:13px}
+ .calculations strong{font-size:16px}
+}
+@media(max-width:374px){
+ .hospital .line{display:grid;grid-template-columns:1fr auto;gap:0}
+ .hospital small{grid-row:2}
+ .hospital strong{grid-row:1/3;grid-column:2}
+ #blocks{gap:2px}
+}

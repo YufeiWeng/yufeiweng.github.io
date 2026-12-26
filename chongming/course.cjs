@@ -8,6 +8,7 @@ const doctor={slug:'ct-doctor',name:'AI 怎么找肺结节'}
 const studies=[
  {slug:'ct-reference',name:'结节的参考标准',title:'框没变，检出率会变吗？',description:'对照四位医生的模拟标记，亲手改变参考标准，再看 LUNA16 的公开汇总数据。'},
  {slug:'ct-split',name:'按患者划分数据',title:'考试前，AI 见过这位患者吗？',description:'给 24 张模拟切片分组，找出哪些患者同时出现在开发与测试数据里。'},
+ {slug:'ct-validation',name:'在本科室验证 AI',title:'换一家医院，还能检出多少？',description:'用两家模拟医院的测试记录，核对病灶级检出率和每次扫描的平均误报数，比较不同层厚的结果。'},
 ].map(item=>({...item,series:'医学影像',images:[],records:[]}))
 const lessons=[
  {slug:'language',name:'语言模型',series:'语言入门',title:'小猫喜欢吃什么？',description:'让语言模型接半句话。看同一句怎么拆成词元，看模型接着写，也试试替它选一个不同的开头。',images:['courtyard'],records:['language']},
