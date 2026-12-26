@@ -1,0 +1,85 @@
+<section id="first" data-label="断网也能认字" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第二十二章</span>模型部署</b><small>让训练好的模型在实际设备上运行。</small></div>
+  <h1>断了网，<br>手机还能认字吗？</h1>
+  <p>这次，分拣机要认全 0 到 9。我们换回第五章的模型，把它和运行它的程序一起装进了这页。</p>
+  <p class="guide">页面加载完就能断网。用手指或鼠标写一个数字，松手看结果。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="paper-box"><canvas id="local-pad" width="448" height="448" role="img" aria-label="写一个数字，也可用下方示例"></canvas><span id="pen-help">在这里写</span></div>
+  <div class="actions"><button id="back-stroke">撤一笔</button><button id="clear-pad">清空</button><button id="try-seven">换成示例 7</button></div>
+  <div class="result" id="device-guess" role="status"></div>
+  <p class="credit"><a href="#sources">笔迹只留在本页内存 · 本机实时识别</a></p>
+ </figure>
+ <p class="take">模型在这台设备上算出了答案，这叫端侧推理。页面关闭后，笔迹不会存进阅读进度。</p>
+</section>
+<section id="steps" data-label="从笔迹到答案" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>推理</b><small>把新输入交给已经训练好的模型，算出结果。</small></div>
+  <h2>它看见的字，<br>和你写的一样吗？</h2>
+  <p>纸面上有边框、底色和笔迹。程序只取笔迹，把它缩放、居中，放进 28 × 28 的像素格。模型再给 0 到 9 各打一个分。</p>
+  <p class="guide">切换步骤，看看刚才的笔迹怎样变成答案。没写字时用示例 7。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-step="0">原笔迹</button><button data-step="1">输入图</button><button data-step="2">模型打分</button></div>
+  <div id="pipeline"><canvas id="pixels-in" class="digit" width="280" height="280" role="img" aria-label="模型的输入"></canvas><div id="ranking" hidden></div></div>
+  <figcaption class="caption" id="step-text" role="status"></figcaption>
+ </figure>
+ <p class="take">同一个模型，输入的大小、位置或明暗弄错了，答案都可能变。部署时也要把整理输入的步骤一起带上。</p>
+</section>
+<section id="scale" data-label="数字少记几位" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>量化</b><small>用有限的刻度，近似表示原来的数。</small></div>
+  <h2>模型也能少占空间吗？</h2>
+  <p>模型里存了很多数字。比如有个权重是 0.373，如果只允许记到十分位，最接近的刻度就是 0.4。</p>
+  <p class="guide">拖动滑块改变原数。看红点更靠近哪一端，再换一把更细的尺子试试。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="slider"><label for="weight">原来的数</label><input id="weight" type="range" min="-1000" max="1000" value="373"><output id="weight-val" for="weight"></output></div>
+  <div class="actions"><button data-divisions="10">每单位 10 格</button><button data-divisions="127">每单位 127 格</button></div>
+  <div class="mini">放大看相邻的两个刻度，红点表示原数。</div>
+  <div class="scale-demo" aria-hidden="true"><div id="needle"></div><span id="low-tick"></span><span id="high-tick"></span></div>
+  <div class="pair"><div>记下的整数<strong id="code-int"></strong></div><div>还原出的近似值<strong id="recovered"></strong></div></div>
+  <figcaption class="caption" id="rounding" role="status"></figcaption>
+  <p class="credit"><a href="#sources">刻度教学示意 · 实际模型分组设置刻度</a></p>
+ </figure>
+ <p class="take">这个模型原来用 32 位存一个数。现在每组保留一个刻度大小，每个数只用 8 位记下格数。装进页面后，再把它换回近似值来算。</p>
+</section>
+<section id="trade" data-label="省下多少，错了几张" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>部署前复测</b><small>用同一批测试图比较两个版本。</small></div>
+  <h2>存得更小，<br>答案还一样吗？</h2>
+  <p>把第五章的模型做成两个版本，用同一批 10,000 张测试图来考。先看存参数用了多少字节，再看看两版有没有分歧。</p>
+  <p class="guide">选一张图，用两版模型各认一次。</p>
+ </div>
+ <figure class="lab panel">
+  <div id="bytes"></div>
+  <div class="mini">只计参数和刻度，不含网页、图片和运行程序。</div>
+  <div class="actions"><button data-case="0">图一</button><button data-case="1">图二</button><button data-case="2">图三</button><button data-case="3">图四</button></div>
+  <canvas class="digit" id="case-digit" width="280" height="280" role="img" aria-label="测试图"></canvas>
+  <div class="pair sheet"><div>原版<strong id="full-digit"></strong></div><div>量化版<strong id="small-digit"></strong></div></div>
+  <figcaption class="caption" id="case-note" role="status"></figcaption>
+  <div class="actions"><button id="totals" class="solid">查看一万张图的成绩</button></div>
+  <p class="reply" id="outcome" hidden></p>
+  <p class="credit"><a href="#sources">单图本机推理 · 整批成绩已事先测好</a></p>
+ </figure>
+</section>
+<section id="speed" data-label="在你的设备上测一测" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>推理耗时</b><small>模型对一张输入图做一次计算所花的时间。</small></div>
+  <h2>存得少，<br>跑得就快吗？</h2>
+  <p>这页只压缩了参数的存储。两版模型加载后，都用同一套浮点运算来认字。要知道实际速度，还得在设备上测。</p>
+  <p class="guide">点一下，测测本机跑这两版模型各要多久。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button id="time-it" class="solid">在本机测速</button></div>
+  <div id="timing" class="bars"></div>
+  <figcaption class="caption" id="timing-note" role="status">每版先预热，再轮流跑 5 组，每组 20 次。只计模型计算时间。</figcaption>
+  <p class="credit">测速用的是上一节的图一。浏览器计时精度、设备负载都会影响读数。</p>
+ </figure>
+ <p class="take">能装下、认得准、跑得动，三件事要分开验证。再回想第十八章门口的那台相机，漏掉猫、频繁误报、提醒来得太晚，分别要查哪一步？</p><details class="deeper"><summary>回到门口的相机</summary><p>漏报多，先查召回率，再看夜间画面和训练图差在哪儿。误报多，核对精确率和提醒门槛。提醒来得晚，分开测拍照、整理图片、模型计算和发送提醒各用了多久。</p><p><a href="evaluation.html#threshold">回到第十八章，调一调提醒门槛 →</a></p></details>
+</section>
+<!--sources-->
+<p>图像来自 <a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">Keras · MNIST</a>，源自 NIST，由 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 等整理。© Yann LeCun、Corinna Cortes。测试样例索引为 0、2、359、774（从 0 开始），显示时着色，后两张是两版模型输出不同的前两个例子。样图及其变体按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 提供。</p>
+<p>使用第五章卷积网络的最终权重。两层卷积和一个分类头，各自的权重与偏置分开，共 6 组。每组用参数的最大绝对值除以 127，得到一格的大小。再把每个参数除以一格的大小，取最接近的整数，范围是 −127 到 127。每组另存一个 32 位浮点刻度。字节数按二进制统计，不含文本编码开销。本页同时内嵌两个版本供比较，不代表只分发量化模型的下载大小。</p>
+<p>一万张图的成绩由 tools/pocket.py 离线计算。单图推理和计时均在浏览器内进行，取每组单次平均耗时的中位数，不计解码、界面绘制和网络时间。结果不能代表其他设备或使用专用整数指令的推理引擎。参考 <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html" target="_blank" rel="noreferrer">ONNX Runtime 量化说明</a> 和 <a href="https://ai.google.dev/edge/litert/models/post_training_quantization" target="_blank" rel="noreferrer">Google AI Edge 训练后量化</a>。</p>

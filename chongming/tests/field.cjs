@@ -3,6 +3,58 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const path=require('node:path')
 const chapters={
+ async deployment(p){
+  const data=require('../media/pocket.json'),text=id=>p.textContent('#'+id)
+  assert.equal(Buffer.from(data.weights,'base64').length,36392)
+  assert.equal(Buffer.from(data.packed,'base64').length,9122)
+  assert.deepEqual(data.score,[9891,9890]);assert.equal(data.changed,9)
+  assert.equal(data.weights,require('../media/mnist.json').snapshots.at(-1).weights)
+  await p.context().setOffline(true)
+  assert(await p.isDisabled('#back-stroke'))
+  await p.click('#try-seven')
+  assert.match(await text('device-guess'),/读成 7/)
+  assert.match(await text('step-text'),/写字框里的笔迹/)
+  await p.click('#clear-pad')
+  assert(await p.isVisible('#pen-help'))
+  await p.locator('#local-pad').scrollIntoViewIfNeeded()
+  const {x,y,width,height}=await p.locator('#local-pad').boundingBox()
+  await p.mouse.move(x+width/2,y+height*.18);await p.mouse.down()
+  await p.mouse.move(x+width/2,y+height*.82,{steps:10});await p.mouse.up()
+  assert.match(await text('device-guess'),/读成 1/)
+  for(const n of [1,2,0]){
+   await p.click('[data-step="'+n+'"]')
+   assert.equal(await p.isVisible('#ranking'),n===2)
+   if(n===2)assert.equal(await p.textContent('#ranking .meter span'),'数字 1')
+  }
+  await p.click('#back-stroke')
+  assert(await p.isVisible('#pen-help'))
+  assert.match(await text('step-text'),/示例 7/)
+  for(const div of [10,127]){
+   await p.click('[data-divisions="'+div+'"]')
+   for(const v of [-1000,-778,-250,0,63,370,373,1000]){
+    await p.fill('#weight',String(v))
+    assert.equal(Number(await text('code-int')),Math.round(v/1000*div))
+    const value=Math.round(v/1000*div)/div,gap=Math.abs(value-v/1000)
+    assert.equal(await text('recovered'),value.toFixed(gap>0&&gap<.00005?5:4))
+    assert.equal(await p.textContent('.scale-demo .nearest'),await text('recovered'))
+    if(gap){
+     assert.notEqual(+await text('recovered'),v/1000)
+     assert((await text('rounding')).includes(gap.toFixed(gap<.00005?5:4)))
+    }else assert.match(await text('rounding'),/和原数一样/)
+   }
+  }
+  for(const [i,s] of data.samples.entries()){
+   await p.click('[data-case="'+i+'"]')
+   for(const k of [0,1])assert.equal(await text(k?'small-digit':'full-digit'),'读成 '+s.predictions[k]+(s.predictions[k]===s.label?' ✓':' ×'))
+  }
+  await p.click('#totals')
+  assert.match(await text('outcome'),/9891.*9890.*9 张/)
+  await p.click('#time-it')
+  await p.waitForSelector('#time-it:enabled')
+  assert.equal(await p.locator('#timing .meter').count(),2)
+  assert.doesNotMatch(await text('timing'),/NaN|Infinity/)
+  assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k!=='chongming:reading').length),0)
+ },
  async transfer(p){
   const data=require('../media/transfer.json')
   assert.equal(data.count,1983)
