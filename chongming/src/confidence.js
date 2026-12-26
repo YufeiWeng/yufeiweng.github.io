@@ -128,7 +128,7 @@ function lesson(){
   const nearer=Math.abs(rate(a)-rate(b))<Math.abs(b.mean-rate(b))
   write($('check-note'),[
    '模型对第二批这档答案的平均信心是 '+percent(b.mean)+'。',
-   '按第一批的记录，估计第二批这一档能读对 '+percent(rate(a))+'。现在揭晓实际结果。',
+   '按第一批的记录，估计第二批这一档能读对 '+percent(rate(a))+'。点「核对第二批」，看看实际答对率。',
    '第二批读对 '+b.correct+' 张，'+fraction(b)+'。'+(nearer?'按第一批估得更准。':'模型原来的估计更接近。')+'换一档看看。'
   ][stage])
  }
@@ -150,7 +150,7 @@ function lesson(){
   write($('shift-all-val'),offsetLabel(dx))
   write($('selected'),'5,000 张中有 '+b.n+' 张入选，读对 '+b.correct+' 张。')
   here(rate(b))
-  const reason=dx===offset?'和校准时一样，旧估计很接近。':dx>offset?'多偏一格，旧估计高了。':'字更靠近正中，旧估计低了。'
+  const reason=dx===offset?'数字仍右移 3 格，旧估计与实际答对率很接近。':dx>offset?'多偏一格，旧估计高了。':'字更靠近正中，旧估计低了。'
   write($('station-note'),reason+'这一档的实际答对率为 '+fraction(b)+'。')
  })
 }

@@ -934,7 +934,7 @@ footer p{margin:10px 0;max-width:68em}
   <div id="calibration"></div>
   <div class="actions"><button class="solid" id="reveal">用第一批校准</button></div>
   <figcaption class="caption" id="check-note" role="status"></figcaption>
-  <p class="credit">两批图没有重复。每张图只按原始分数分档一次。</p>
+  <p class="credit">两批图没有重复。这一步按校准前的信心分档，校准后不换档。</p>
  </figure>
  <p class="take">这次校准只改了报出的把握。模型选的数字一个也没变，读错的那些字也还没改对。</p>
 </section>
@@ -943,7 +943,7 @@ footer p{margin:10px 0;max-width:68em}
   <div class="kicker"><b><span>05</span>换个环境</b><small>输入变了，过去的经验还管用吗？</small></div>
   <h2>相机再偏一格呢？</h2>
   <p>回到「至少 99%」这一档。第一批里，这一档读对了约七成。换个分拣站，这个估计还准吗？</p>
-  <p class="guide">仍用第二批图。从右移 3 格调到 4 格，再移回正中。每次都按模型原来的信心重新挑选这一档。</p>
+  <p class="guide">把第二批图里的数字从右移 3 格调到 4 格，再移回正中。每换一个位置，模型就重新打分。只看这次信心至少有 99% 的答案。</p>
  </div>
  <figure class="lab panel">
   <div id="strip" aria-hidden="true"></div>
@@ -1524,7 +1524,7 @@ function lesson(){
   const nearer=Math.abs(rate(a)-rate(b))<Math.abs(b.mean-rate(b))
   write($('check-note'),[
    '模型对第二批这档答案的平均信心是 '+percent(b.mean)+'。',
-   '按第一批的记录，估计第二批这一档能读对 '+percent(rate(a))+'。现在揭晓实际结果。',
+   '按第一批的记录，估计第二批这一档能读对 '+percent(rate(a))+'。点「核对第二批」，看看实际答对率。',
    '第二批读对 '+b.correct+' 张，'+fraction(b)+'。'+(nearer?'按第一批估得更准。':'模型原来的估计更接近。')+'换一档看看。'
   ][stage])
  }
@@ -1546,7 +1546,7 @@ function lesson(){
   write($('shift-all-val'),offsetLabel(dx))
   write($('selected'),'5,000 张中有 '+b.n+' 张入选，读对 '+b.correct+' 张。')
   here(rate(b))
-  const reason=dx===offset?'和校准时一样，旧估计很接近。':dx>offset?'多偏一格，旧估计高了。':'字更靠近正中，旧估计低了。'
+  const reason=dx===offset?'数字仍右移 3 格，旧估计与实际答对率很接近。':dx>offset?'多偏一格，旧估计高了。':'字更靠近正中，旧估计低了。'
   write($('station-note'),reason+'这一档的实际答对率为 '+fraction(b)+'。')
  })
 }
