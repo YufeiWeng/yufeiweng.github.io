@@ -3,6 +3,35 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const path=require('node:path')
 const chapters={
+ async augmentation(p){
+  assert.equal(await p.textContent('#prediction'),'乙读成 3')
+  assert(await p.locator('#performance .meter span').evaluateAll(nodes=>nodes.every(el=>el.clientHeight<30)))
+  await p.click('#play-rounds')
+  await p.waitForFunction(()=>+document.getElementById('epoch').value>1)
+  await p.click('#play-rounds')
+  const n=await p.inputValue('#epoch')
+  await p.waitForTimeout(1040)
+  assert.equal(await p.inputValue('#epoch'),n)
+  await p.click('#play-rounds')
+  await p.waitForFunction(()=>document.getElementById('epoch').value==='5')
+  await p.click('#rewind')
+  assert.equal(await p.inputValue('#epoch'),'1')
+  for(const tf of ['spin','shift']){
+   await p.click('[data-transform='+tf+']')
+   await p.click('[data-accept='+(tf==='spin'?'skip':'keep')+']')
+   assert.match(await p.textContent('#answer-note'),/判断正确/)
+  }
+  assert(await p.isHidden('#two-guesses'))
+  await p.click('[data-bet=b]')
+  assert.match(await p.textContent('#two-guesses'),/甲读成 5.*乙读成 7/)
+  for(let dx=-4;dx<=4;dx++){
+   await p.fill('#distance',String(dx))
+   const scores=await p.locator('#performance .meter b').allTextContents()
+   assert.deepEqual(scores,['shift','jitter'].map(s=>(require('../media/'+s+'.json').correct[dx]/100).toFixed(2)+'%'))
+   await p.fill('#offset',String(dx))
+   assert.equal(await p.textContent('#prediction'),'乙读成 '+'333353338'[dx+4])
+  }
+ },
  async generalization(p){
   const data=require('../media/shift.json')
   for(const [i,s] of data.samples.entries()){
