@@ -1,0 +1,83 @@
+<section id="first" data-label="两份一样的成绩" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十八章</span>模型评估</b><small>用一批答案已知的题，检查模型的表现。</small></div>
+  <h1>答对了 95 张，<br>怎么还没找到猫？</h1>
+  <p>昨晚，门口的相机拍了 100 张照片。你翻过原图，只有 5 张拍到了猫。两套提醒系统都判断对了 95 张。</p>
+  <p class="guide">只看这个成绩，你觉得两套系统找到的猫图一样多吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="night"><div id="visitor"></div><div>门口相机<small>昨夜 · 100 张</small></div></div>
+  <div class="pair totals"><div>甲 · 准确率<b>95%</b></div><div>乙 · 准确率<b>95%</b></div></div>
+  <div class="actions"><button data-guess="same">一样多</button><button data-guess="unknown">还说不准</button></div>
+  <figcaption class="caption" id="reveal" role="status">选一个答案，看看两份提醒记录。</figcaption>
+  <p class="credit"><a href="#sources">教学模拟 · 照片数量和分数均为示例</a></p>
+ </figure>
+</section>
+<section id="errors" data-label="五次错误在哪里" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>准确率</b><small>所有照片里，判断正确的占多少。</small></div>
+  <h2>同样错了 5 次，<br>错在哪儿？</h2>
+  <p>一格代表一张照片。有猫却没提醒，叫漏报。没猫却提醒了，叫误报。</p>
+  <p class="guide">在甲和乙之间切换，找找那 5 个错格。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-system="a">看甲的记录</button><button data-system="b">看乙的记录</button></div>
+  <div id="hundred" aria-hidden="true"></div>
+  <div id="key" class="pair"></div>
+  <figcaption class="caption" id="counts" role="status"></figcaption>
+ </figure>
+ <p class="take">甲和乙都答对了 95 张。想知道提醒好不好用，还得看哪些照片被漏掉，哪些提醒让人白跑一趟。</p>
+</section>
+<section id="rates" data-label="两种不同的分母" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>精确率和召回率</b><small>一个看发出的提醒，一个看所有猫图。</small></div>
+  <h2>一半是真的，<br>怎么又一张没漏？</h2>
+  <p>乙一共发了 10 次提醒，里面有 5 张猫图。那晚拍到的 5 张猫图，恰好都在这里。</p>
+  <p class="guide">切换问题。亮着的照片算进分母。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="quiz" id="questions"><div class="actions"><button data-metric="p">提醒里有多少是真的？</button><button data-metric="r">猫图里有多少被找到了？</button></div></div>
+  <div class="photos" id="alerts"></div>
+  <div class="readout" id="fraction"></div>
+  <figcaption class="caption" id="meaning" role="status"></figcaption>
+ </figure>
+ <p class="take">精确率问「提醒有多准」，召回率问「该找的找全了吗」。两次都用找到的 5 张猫图作分子，分母分别是全部 10 次提醒和全部 5 张猫图。</p>
+</section>
+<section id="threshold" data-label="调一调提醒门槛" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>分数门槛</b><small>分数达到这个值，系统才会提醒。</small></div>
+  <h2>把门槛调高，<br>会安静多少？</h2>
+  <p>乙给每张照片都打了分，越高越像有猫。下面按分数排出了最高的 10 张，其余 90 张都没有猫，分数也都低于 40。</p>
+  <p class="guide">从 50 分往上调。系统最先漏掉哪张猫图？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="photos" id="ranked"></div>
+  <p class="credit">亮着的会提醒 · 数字是模型分数</p>
+  <div class="slider"><label for="gate">门槛</label><input id="gate" type="range" min="40" max="100" value="50"><output id="gate-val" for="gate"></output></div>
+  <div id="summary" class="apart"></div>
+  <div id="metric-bars"></div>
+  <figcaption class="caption" id="effect" role="status"></figcaption>
+ </figure>
+ <details class="deeper"><summary>想把两项合成一个数？看看 F1</summary>
+ <p>把找到的猫图张数乘以 2，作为分子。再把误报和漏报的张数加到分子上，得到分母。拖动上面的门槛，看看结果。</p>
+ <p id="f-one" class="equation"></p>
+ <p>F1 同时考虑找得准和找得全。如果漏掉一次比误报一次更麻烦，选门槛时还要考虑这种差别。</p></details>
+</section>
+<section id="budget" data-label="最多看六次提醒" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>选择标准</b><small>先想清楚自己能接受哪种错误。</small></div>
+  <h2>只看 6 次提醒，<br>能找到几张猫图？</h2>
+  <p>还是刚才的 10 张照片。把提醒控制在 6 次以内，尽量多找出几张猫图。</p>
+  <p class="guide">选一个门槛，先猜再核对。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-try="50">50 分</button><button data-try="63">63 分</button><button data-try="85">85 分</button></div>
+  <div class="photos" id="picked"></div>
+  <figcaption class="caption" id="plan" role="status">还没有选择门槛。</figcaption>
+  <div class="actions"><button id="check" class="solid">核对提醒</button></div>
+ </figure>
+ <p class="take">这批照片能帮你选门槛。换个晚上，猫可能来得更少，光线也可能更暗。要知道效果能不能保持，还得拿新的照片试。</p>
+</section>
+<!--sources-->
+<p>门口相机、两套系统和分数都是本站设计的教学示例。只判断一张照片里有没有猫，不统计猫的只数。页面按当前门槛计算结果，分数不代表概率。</p>
+<p>参考 <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=zh-cn" target="_blank" rel="noreferrer">Google 机器学习速成课 · 分类指标</a> 和 <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html" target="_blank" rel="noreferrer">scikit-learn · F1 计算公式</a>。</p>
