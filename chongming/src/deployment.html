@@ -18,7 +18,7 @@
   <div class="kicker"><b><span>02</span>推理</b><small>把新输入交给已经训练好的模型，算出结果。</small></div>
   <h2>它看见的字，<br>和你写的一样吗？</h2>
   <p>纸面上有边框、底色和笔迹。程序只取笔迹，把它缩放、居中，放进 28 × 28 的像素格。模型再给 0 到 9 各打一个分。</p>
-  <p class="guide">切换步骤，看看刚才的笔迹怎样变成答案。没写字时用示例 7。</p>
+  <p class="guide">切换步骤，看看刚才的笔迹怎样变成答案。没写字或笔画太短时，这里用示例 7 演示。</p>
  </div>
  <figure class="lab panel">
   <div class="actions"><button data-step="0">原笔迹</button><button data-step="1">输入图</button><button data-step="2">模型打分</button></div>
@@ -43,14 +43,14 @@
   <figcaption class="caption" id="rounding" role="status"></figcaption>
   <p class="credit"><a href="#sources">刻度教学示意 · 实际模型分组设置刻度</a></p>
  </figure>
- <p class="take">这个模型原来用 32 位存一个数。现在每组保留一个刻度大小，每个数只用 8 位记下格数。装进页面后，再把它换回近似值来算。</p>
+ <p class="take">这个模型原来用 32 位存一个参数。量化时，先把参数分组，每组记下一格有多大。每个参数只用 8 位记下格数。计算时，再用格数乘以一格的大小，得到近似值。</p>
 </section>
 <section id="trade" data-label="省下多少，错了几张" class="spread">
  <div class="lead">
   <div class="kicker"><b><span>04</span>部署前复测</b><small>用同一批测试图比较两个版本。</small></div>
   <h2>存得更小，<br>答案还一样吗？</h2>
   <p>把第五章的模型做成两个版本，用同一批 10,000 张测试图来考。先看存参数用了多少字节，再看看两版有没有分歧。</p>
-  <p class="guide">选一张图，用两版模型各认一次。</p>
+  <p class="guide">选一张图，看看两版模型各把它认成了几。</p>
  </div>
  <figure class="lab panel">
   <div id="bytes"></div>
