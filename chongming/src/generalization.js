@@ -45,7 +45,7 @@ function lesson(){
   paper($('after'),img,offsetLabel(4-n)+'的 7')
   write($('fix-val'),n+' 格')
   write($('after-guess'),'读成 '+guess)
-  write($('aligned'),!n?'两边现在是同一张图。':n===4?'字回到了中心。调整的是输入图，模型没有重新训练。':guess===7?'还没完全回到中心，模型已经读对了。':'再往左挪一格试试。')
+  write($('aligned'),!n?'两边现在是同一张图。':n===4?'字回到了中心。调整的是输入图，模型没有重新训练。':guess===7?'还没完全回到中心，模型已经读对了。':'把滑块再往右拖一格，让 7 继续往左移。')
  })
  connect('exam',v=>{
   press('exam',v)

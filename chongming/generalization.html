@@ -851,7 +851,7 @@ footer p{margin:10px 0;max-width:68em}
  <figure class="lab panel">
   <div class="actions"><button data-predict="yes">至少一半</button><button data-predict="no">不到一半</button></div>
   <div id="batch-view" hidden><div id="chart" aria-label="九种位置的准确率"></div><div class="result" id="batch-score"></div>
-  <p class="credit">每根柱子代表同一万张图的一次测试。负数表示左移，正数表示右移，0 表示居中。横线表示 50%。点柱子看成绩。</p></div>
+  <p class="credit">这 1 万张图摆在不同位置，测了 9 次。每根柱子表示一个位置的准确率。负数表示左移，正数表示右移，0 表示居中。横线表示 50%。点柱子看成绩。</p></div>
   <figcaption class="caption" id="batch-note" role="status">选一个答案，再查看九种位置的实测记录。</figcaption>
   <p class="credit"><a href="#sources">同一模型、同一批手写数字 · 离线实测</a></p>
  </figure>
@@ -1381,7 +1381,7 @@ function lesson(){
   paper($('after'),img,offsetLabel(4-n)+'的 7')
   write($('fix-val'),n+' 格')
   write($('after-guess'),'读成 '+guess)
-  write($('aligned'),!n?'两边现在是同一张图。':n===4?'字回到了中心。调整的是输入图，模型没有重新训练。':guess===7?'还没完全回到中心，模型已经读对了。':'再往左挪一格试试。')
+  write($('aligned'),!n?'两边现在是同一张图。':n===4?'字回到了中心。调整的是输入图，模型没有重新训练。':guess===7?'还没完全回到中心，模型已经读对了。':'把滑块再往右拖一格，让 7 继续往左移。')
  })
  connect('exam',v=>{
   press('exam',v)
