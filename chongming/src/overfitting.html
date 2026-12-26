@@ -48,11 +48,11 @@
   <div class="kicker"><b><span>04</span>验证集</b><small>用来比较方法、做选择的一批新题。</small></div>
   <h2>练习少答对两题，<br>值得吗？</h2>
   <p>训练图还是那 9 张。把刚才的橘猫和另外 8 张没参加训练的图放在一起，做一套验证题。</p>
-  <p class="guide">只看 1 张时，练习题全对，验证题答对了 5 道。改成看 3 张，练习题会少答对 2 道。验证题呢？</p>
+  <p class="guide" id="compare-guide">只看 1 张时，练习题全对，验证题答对了 5 道。改成看 3 张，练习题会少答对 2 道。验证题呢？</p>
  </div>
  <figure class="lab board">
   <div class="prediction">
-   <p id="forecast">猜一猜，改成看 3 张，验证题能答对几道？</p>
+   <p id="forecast" role="status">猜一猜，改成看 3 张，验证成绩会怎么变？</p>
    <div class="actions" id="predictions" role="group" aria-labelledby="forecast">
     <button data-forecast="less" aria-pressed="false">少于 5 道</button>
     <button data-forecast="same" aria-pressed="false">还是 5 道</button>
@@ -71,7 +71,7 @@
    <div id="validation-detail" class="focus-note" role="status"></div>
   </details>
  </figure>
- <p class="take" id="comparison-result" hidden>在这组题上，从看 1 张改成看 3 张，值得。模型少答对了 2 道练习题，答对的验证题却从 5 道增加到 8 道。只看 1 张时，模型可能太依赖个别训练图，出现了过拟合。</p>
+ <p class="take" id="comparison-result" hidden></p>
 </section>
 <section id="test" data-label="最后留九张新图" class="spread">
  <div class="lead">

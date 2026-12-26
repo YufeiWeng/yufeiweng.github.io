@@ -44,8 +44,14 @@ header{position:sticky;top:0;z-index:25;background:var(--bg);border-bottom:1px s
 #toc a[href^="#"]:before{counter-increment:listing;content:counter(listing,decimal-leading-zero);font:italic 17px Georgia,serif;color:var(--red);margin-right:15px}
 #toc a[aria-current],#toc .chapter-link.current-chapter{color:var(--red);background:var(--redpale);font-weight:600}
 .toc-sections{padding-bottom:16px;border-bottom:1px solid var(--border)}
-.book-heading{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 4px 6px 12px;font:600 18px/1.5 var(--serif)}
+.book-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 4px 6px 12px;font:600 18px/1.5 var(--serif)}
 #to-section{font:13px/1.5 var(--sans);color:var(--red);padding:0 8px;min-height:44px}
+#toc #resume{display:block;flex:1 0 100%;margin:3px -4px 3px -12px;padding:9px 12px;background:var(--pale);font:14px/1.6 var(--sans)}
+#resume span{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+#resume b{font-weight:500;color:var(--red)}
+#resume strong{display:block;color:var(--ink);font-weight:600}
+#resume small{display:block;font-size:13px}
+#toc #resume:hover{background:var(--redpale)}
 .group-caption{display:flex;align-items:center;gap:12px;color:var(--red);font:600 14px/1.5 var(--serif);padding:10px 12px 5px;letter-spacing:.08em}
 .group-caption:after{content:"";height:1px;flex:1;background:var(--border)}
 .book-group+.book-group{margin-top:8px}
