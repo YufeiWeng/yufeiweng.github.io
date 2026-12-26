@@ -1,0 +1,104 @@
+<section id="first" data-label="你会送到几号口" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第二十三章</span>置信度</b><small>模型对自己选的答案有多大把握。</small></div>
+  <h1>AI 的信心<br>可靠吗？</h1>
+  <p>分拣机要按包裹上的手写数字选出口。这张单子拍偏了一点，机器却给出了超过 99% 的信心。</p>
+  <p class="guide">先替它分一次包裹，再看你俩选的是不是同一个出口。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="parcel">
+   <div class="ticket">
+    <div class="stamp">分拣单<span>出口编号</span></div>
+    <canvas id="slip" width="280" height="280" role="img" aria-label="待识别的手写数字，长横的右端向左下方斜伸"></canvas>
+    <div class="barcode" aria-hidden="true"></div>
+   </div>
+  </div>
+  <div class="actions"><button data-chute="5">5 号口</button><button data-chute="7">7 号口</button><button data-chute="unsure">看不清</button></div>
+  <figcaption class="caption" id="answer" role="status">选一项，揭晓机器的答案和原图标注。</figcaption>
+  <p class="credit"><a href="#sources">分拣情境为示意 · 手写数字识别实测</a></p>
+ </figure>
+</section>
+<section id="scores" data-label="信心从哪儿来" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>模型打分</b><small>每个数字都有一个百分比，合起来是 100%。</small></div>
+  <h2>同一个字，<br>挪几格会改判？</h2>
+  <p><a href="generalization.html#first">第十九章的模型</a>只练过居中的数字。它给 0 到 9 分别打分，再把分数换算成百分比。谁的占比最大，它就选谁。</p>
+  <p class="guide">先看居中的数字，再一格格向右挪。刚才那张分拣单上的字向右偏了 3 格。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="score-demo">
+   <canvas id="moving" class="digit" width="280" height="280" role="img" aria-label="手写数字的位置"></canvas>
+   <div><div class="readout" id="chosen"></div><div id="parts"></div></div>
+  </div>
+  <div class="slider"><label for="distance">数字位置</label><input id="distance" type="range" min="0" max="4" value="0"><output id="distance-val" for="distance"></output></div>
+  <div class="actions"><button id="center">移回正中</button><button id="next-pixel">右移一格 →</button></div>
+  <figcaption class="caption" id="position-note" role="status"></figcaption>
+  <p class="credit">本机实时计算 · 其余八个数字合并显示</p>
+ </figure>
+ <p class="take">这里说的「信心」是模型给第一名的百分比。数字换了位置，第一名变了，模型却依然很有把握。</p>
+</section>
+<section id="audit" data-label="核对一批高分答案" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>核对答案</b><small>把信心相近的答案放在一起，看有多少答对了。</small></div>
+  <h2>它这么有把握，<br>能读对几成？</h2>
+  <p>一次读错，可能只是碰巧。把第一批 5,000 张图里的数字都向右移 3 格，只挑出模型有至少 99% 把握的答案。</p>
+  <p class="guide">每个点代表一张入选的图。猜猜能读对几成，再逐张核对。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="batch-head"><span>第一批 · 信心至少 99%</span><b id="group-size"></b></div>
+  <canvas id="matrix" width="1140" height="420" role="img" aria-label="等待核对的高分答案"></canvas>
+  <div id="counts" class="counts" hidden><span>读对 <b id="hits"></b></span><span>读错 <b id="errors"></b></span><span>答对率 <b id="fraction"></b></span></div>
+  <div class="actions"><button data-bet="low">约三成</button><button data-bet="mid">约七成</button><button data-bet="high">几乎全对</button></div>
+  <div class="actions" id="playback" hidden><button id="toggle-count">暂停</button><button id="finish-count">直接看完</button></div>
+  <figcaption class="caption" id="tally-note" role="status">选一个估计，开始核对。</figcaption>
+  <p class="credit"><a href="#sources">真实模型输出 · 按打乱后的顺序回放</a></p>
+ </figure>
+ <p class="take" id="audit-take" hidden></p>
+</section>
+<section id="calibrate" data-label="用第一批校准第二批" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>校准</b><small>让报出的把握更接近实际答对的比例。</small></div>
+  <h2>下一批，<br>该信它几成？</h2>
+  <p>另取 5,000 张图，也把数字向右移 3 格。按模型报出的信心，把两批答案各分成四档。第一批里某一档读对了几成，第二批同一档就先估几成。</p>
+  <p class="guide">先看「至少 99%」这一档。用第一批校准，再核对第二批。哪种估计更接近实际结果？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="bands" aria-label="按模型原来的信心分档">
+   <button data-band="0">不到 70%</button><button data-band="1">70% 至不足 90%</button>
+   <button data-band="2">90% 至不足 99%</button><button data-band="3">至少 99%</button>
+  </div>
+  <p class="history" id="past"></p>
+  <div class="batch-head"><span>第二批 · 同一档</span><b id="fresh-count"></b></div>
+  <div id="calibration"></div>
+  <div class="actions"><button class="solid" id="reveal">用第一批校准</button></div>
+  <figcaption class="caption" id="check-note" role="status"></figcaption>
+  <p class="credit">两批图没有重复。每张图只按原始分数分档一次。</p>
+ </figure>
+ <p class="take">这次校准只改了报出的把握。模型选的数字一个也没变，读错的那些字也还没改对。</p>
+</section>
+<section id="station" data-label="换个站点再检验" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>换个环境</b><small>输入变了，过去的经验还管用吗？</small></div>
+  <h2>相机再偏一格呢？</h2>
+  <p>回到「至少 99%」这一档。第一批里，这一档读对了约七成。换个分拣站，这个估计还准吗？</p>
+  <p class="guide">仍用第二批图。从右移 3 格调到 4 格，再移回正中。每次都按模型原来的信心重新挑选这一档。</p>
+ </div>
+ <figure class="lab panel">
+  <div id="strip" aria-hidden="true"></div>
+  <div class="slider"><label for="shift-all">整批位置</label><input id="shift-all" type="range" min="0" max="4" value="3"><output id="shift-all-val" for="shift-all"></output></div>
+  <div class="mini" id="selected"></div>
+  <div id="compare-rates"></div>
+  <figcaption class="caption" id="station-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">上方四张图只示意位置 · 下方按整批重新统计</a></p>
+ </figure>
+ <p class="take">数字的位置一变，旧估计就可能失准。下次听到 AI 说「我有九成把握」，不妨问问，过去遇到类似的问题，它这么说时，十次里真能答对九次吗？</p>
+ <details class="deeper"><summary>聊天里的「我有九成把握」也能这样查吗？</summary>
+  <p>可以。找一批同类问题，让它逐题回答并报出把握，再用可靠的答案核对。把声称有九成把握的回答放在一起，看实际答对了多少。</p>
+  <p>聊天模型写出的「九成」是回答的一部分。<a href="language.html#first">第八章</a>里看到的下一个词元的概率，描述的是它可能接着写什么。整句话说得对不对，还要另外验证。</p>
+ </details>
+</section>
+<!--sources-->
+<p>手写数字来自 <a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">Keras · MNIST</a>，源自 NIST，由 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 等整理。© Yann LeCun、Corinna Cortes。使用测试集索引 0、1、2、18（从 0 开始），缩小、平移并着色。样图及其变体按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 提供。包裹和站点是教学情境。</p>
+<p>使用第十九章只练过居中数字的卷积网络。单张图在本机推理。模型把十个原始分数用 <a href="https://zh.d2l.ai/chapter_linear-classification/softmax-regression.html" target="_blank" rel="noreferrer">softmax</a> 换成总和为 100% 的十个数，取最大值作为这次预测的信心。显示时有四舍五入。</p>
+<p>整批结果由 tools/confidence.py 预先计算。将 MNIST 测试集的 10,000 张图按固定随机顺序分成两半。先分组，再平移。第一批用于估计每档答对率，第二批独立检验。分档用未经舍入的原始信心。第五节在不同位置重复使用第二批图。开场特意选了一个高分却出错的例子。结果只适用于这里的模型和实验条件。</p>
+<p>参考 Guo 等的<a href="https://proceedings.mlr.press/v70/guo17a.html" target="_blank" rel="noreferrer">置信度校准与分档方法</a>、Ovadia 等的<a href="https://arxiv.org/abs/1906.02530" target="_blank" rel="noreferrer">数据分布变化实验</a>，以及 Tian 等的<a href="https://aclanthology.org/2023.emnlp-main.330/" target="_blank" rel="noreferrer">语言模型口头报告信心的研究</a>。</p>

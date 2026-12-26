@@ -1,7 +1,7 @@
 // New chapters share the existing reader layout. Only built lessons appear in navigation.
 const first=['index','edges','convolution','features','cnn','detection','segmentation']
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
-const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const ocr={slug:'ocr',name:'OCR 文字识别'}
 const lessons=[
@@ -20,6 +20,7 @@ const lessons=[
  {slug:'augmentation',name:'数据增强',series:'视觉实验',title:'同一个 7，能换着位置练吗？',description:'把数字移到纸格的不同位置，对照两次真实训练，看看哪些变化有用，哪些会把答案也改掉。',images:[],records:['shift','jitter'],scripts:['mnist','field']},
  {slug:'transfer',name:'迁移学习',series:'视觉实验',title:'各给五张图，能分清 8 和 9 吗？',description:'让一个只学过 0 到 7 的网络改认 8 和 9。拆开特征提取和分类，比较使用已有经验与从零开始的结果。',images:[],records:['transfer'],scripts:['field']},
  {slug:'deployment',name:'模型部署',series:'视觉实验',title:'断了网，手机还能认字吗？',description:'在浏览器里手写一个数字，逐步看模型怎样接收图片、给出答案，再比较权重量化前后的大小和实测效果。',images:[],records:['pocket'],scripts:['mnist','field']},
+ {slug:'confidence',name:'AI 的信心可靠吗？',series:'视觉实验',title:'有九成九的把握，也会读错吗？',description:'用真实手写数字检验 AI 的置信度。先试着分拣一个包裹，再用两批图校准模型报出的把握，看看相机挪动后会发生什么。',images:[],records:['shift','confidence'],scripts:['mnist','field']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]

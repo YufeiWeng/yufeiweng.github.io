@@ -3,6 +3,102 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const path=require('node:path')
 const chapters={
+ async confidence(p){
+  const data=require('../media/confidence.json')
+  const text=id=>p.textContent('#'+id)
+  const bars=id=>p.locator('#'+id+' .meter b').allTextContents()
+  const pct=n=>n.toFixed(1)+'%',rate=g=>pct(100*g.correct/g.n)
+  assert.deepEqual(data.cuts,[0,70,90,99])
+  assert.equal(data.offset,3)
+  assert.deepEqual(data.first.map(g=>[g.correct,g.n]),[[450,1352],[487,1169],[711,1282],[837,1197]])
+  assert.deepEqual(data.second[3].map(g=>[g.correct,g.n]),[[440,1345],[494,1090],[682,1271],[889,1294]])
+  assert.deepEqual(data.second.map(groups=>groups[3].correct),[3407,2633,1676,889,354])
+  for(const groups of [data.first,...data.second]){
+   assert.equal(groups.reduce((sum,g)=>sum+g.n,0),5000)
+   groups.forEach((g,i)=>assert(g.n>=g.correct&&g.mean>=data.cuts[i]&&g.mean<(data.cuts[i+1]??101)))
+  }
+  assert.equal(data.marks.length,1197)
+  assert.equal(data.marks.split('1').length-1,837)
+  assert(!/[^01]/.test(data.marks))
+  assert.doesNotMatch(await text('answer'),/99\.1%/)
+  for(const key of [5,7,'unsure']){
+   await p.click('[data-chute="'+key+'"]')
+   assert.match(await text('answer'),/7.*5.*99\.1%/)
+   assert.equal(await p.getAttribute('[data-chute="'+key+'"]','aria-pressed'),'true')
+  }
+  assert(await p.isDisabled('#center'))
+  const fmt=v=>v<.05?'＜0.1%':pct(v)
+  for(const [dx,s] of data.sample.entries()){
+   if(dx)await p.click('#next-pixel')
+   assert.equal(await p.inputValue('#distance'),String(dx))
+   assert.equal(await text('chosen'),'模型读成 '+(dx<3?7:5))
+   assert.deepEqual(await bars('parts'),[s[7],s[5],100-s[5]-s[7]].map(fmt))
+   assert((await text('position-note')).includes(pct(Math.max(...s))))
+  }
+  assert(await p.isDisabled('#next-pixel'))
+  await p.locator('#distance').press('ArrowLeft')
+  assert.equal(await p.inputValue('#distance'),'3')
+  await p.click('#center')
+  assert.equal(await p.inputValue('#distance'),'0')
+  assert(await p.isHidden('#audit-take'))
+  assert(await p.isHidden('#counts'))
+  assert.doesNotMatch(await text('tally-note'),/69\.9|837/)
+  const animated=await p.evaluate(()=>!reduced.matches)
+  await p.click('[data-bet="low"]')
+  if(animated){
+   await p.waitForFunction(()=>Number(document.getElementById('hits').textContent)>0)
+   await p.click('#toggle-count')
+   const n=Number(await text('hits'))+Number(await text('errors'))
+   assert(n>0&&n<data.marks.length)
+   assert.match(await text('tally-note'),/灰点.*绿点.*红叉/)
+   assert.equal(Number(await text('hits')),data.marks.slice(0,n).split('1').length-1)
+   await p.waitForTimeout(100)
+   assert.equal(Number(await text('hits'))+Number(await text('errors')),n)
+   await p.click('#toggle-count')
+   await p.click('#finish-count')
+  }
+  await p.waitForSelector('#audit-take')
+  assert.equal(await text('fraction'),'69.9%')
+  assert.equal(await text('hits'),'837');assert.equal(await text('errors'),'360')
+  assert.match(await text('audit-take'),/99\.7%.*69\.9%/)
+  await p.click('#toggle-count')
+  if(animated)assert(await p.isHidden('#audit-take'))
+  for(const v of ['high','mid']){
+   await p.click('[data-bet="'+v+'"]')
+   if(animated)await p.click('#finish-count')
+   assert((await text('tally-note')).includes('69.9%'))
+  }
+  assert.deepEqual(await bars('calibration'),['99.7%','？','？'])
+  assert.doesNotMatch(await text('past'),/69\.9%|837/)
+  await p.click('#reveal')
+  assert.deepEqual(await bars('calibration'),['99.7%','69.9%','？'])
+  assert.doesNotMatch(await text('check-note'),/68\.7%|889/)
+  await p.click('#reveal')
+  for(const i of [3,0,1,2,3]){
+   await p.click('[data-band="'+i+'"]')
+   const a=data.first[i],b=data.second[3][i]
+   assert.deepEqual(await bars('calibration'),[pct(b.mean),rate(a),rate(b)])
+   assert((await text('past')).includes(rate(a)))
+   assert((await text('check-note')).includes(rate(b)))
+  }
+  await p.click('#reveal')
+  assert.deepEqual(await bars('calibration'),['99.7%','？','？'])
+  await p.click('[data-band="0"]')
+  await p.click('#reveal')
+  assert.equal((await bars('calibration'))[1],'33.3%')
+  assert.match(await p.textContent('#station .lead p'),/至少 99%.*七成/)
+  for(const dx of [3,4,0,1,2]){
+   await p.fill('#shift-all',String(dx))
+   const b=data.second[dx][3]
+   assert.deepEqual(await bars('compare-rates'),['69.9%',rate(b)])
+   assert((await text('selected')).includes(String(b.n)))
+   assert((await text('station-note')).includes(rate(b)))
+  }
+  await p.click('#station summary')
+  assert.equal(await p.getAttribute('#station details a','href'),'language.html#first')
+  await p.click('#audit .credit a')
+  assert(await p.isVisible('#sources p'))
+ },
  async deployment(p){
   const data=require('../media/pocket.json'),text=id=>p.textContent('#'+id)
   assert.equal(Buffer.from(data.weights,'base64').length,36392)
