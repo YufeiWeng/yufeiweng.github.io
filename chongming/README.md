@@ -4,13 +4,13 @@
 
 ## 从哪一章开始
 
-用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html`、下表中的页面或 `ct.html`。十七章、选读及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
+用浏览器打开本目录的 `index.html`、`edges.html`、`convolution.html`、`features.html`、`cnn.html`、`detection.html`、`segmentation.html`、下表中的页面或 `ct.html`。二十二章、选读及医学影像专题都能独立离线阅读。要通过目录和章末链接切换章节，请保留文件名并放在同一目录。
 
 正式入口为 `/chongming/`。直接访问 `/chongming` 时，脚本会补上末尾的斜线，使相对链接指向正确的章节。
 
 [AI 科普](https://yweng.dev/ai/) 汇集《重明》和《神机》。点页眉图标或书名即可换书，点当前书名可回到本章开头。切换菜单的模板、样式和脚本位于 `../ai/switcher.*`，构建时内嵌到每个页面。跨书导航测试可在仓库根目录运行 `node ai/tests.cjs`。
 
-### 第八至十七章 · 语言、图文与模型训练
+### 第八至二十二章 · 语言、图文与视觉实验
 
 | 章节 | 可做的实验 | 本地重现脚本 |
 | --- | --- | --- |
@@ -24,6 +24,11 @@
 | [第十五章 · 视觉定位](grounding.html) | 点猫、按坐标画框、切换文字与模型、放大核对位置关系 | `tools/grounding.py` |
 | [第十六章 · 训练数据](training-data.html) | 给同一只猫换背景，再改变八张训练图的搭配，观察两组考题和窗台上的新例子 | 浏览器内实时计算 |
 | [第十七章 · 过拟合](overfitting.html) | 改变近邻投票数，比较练习和验证成绩，选好方法再揭晓测试结果 | 浏览器内实时计算 |
+| [第十八章 · 模型评估](evaluation.html) | 比较两组正确率均为 95% 的找猫记录，调节提醒门槛，核对漏报、误报和 F1 | 浏览器内模拟 |
+| [第十九章 · 泛化与数据分布](generalization.html) | 平移手写数字，比较九个位置的成绩，估算写偏的数字占比变化对结果的影响 | `tools/shift.py` |
+| [第二十章 · 数据增强](augmentation.html) | 对照居中和随机平移两种训练方法，找出增强后依然认错的例子 | `tools/shift.py --jitter` |
+| [第二十一章 · 迁移学习](transfer.html) | 用学过 0 到 7 的网络区分 8 和 9，比较三种训练方案的五次结果 | `tools/transfer.py` |
+| [第二十二章 · 模型部署](deployment.html) | 在本机识别笔迹，比较量化前后的参数大小、预测和推理耗时 | `tools/pocket.py` |
 | [选读 · 看图问答](vlm.html) | 给三只猫的合影换问法，核对观察、推断与创作 | `tools/vlm.py` |
 | [选读 · OCR 文字识别](ocr.html) | 从咖啡小票定位文字行，演示连续字符的识别，再用本机图片提取文字 | `node src/ocr/measure.cjs` |
 
@@ -42,6 +47,23 @@ OCR 选读在 `src/ocr/` 中独立构建，只有 `ocr.html` 内嵌 Tesseract、
 第十六章使用本站绘制的猫和兔子。插画由 `src/animals.js` 生成，`src/training-data.js` 将每张图缩到 72 × 48 像素，计算每类的 RGB 平均图，再按均方根差比较。两组题用相同的四只动物，只替换背景。改变训练图时固定动物、标签、数量、训练方法和考题。结果只适用于这套教学插画。
 
 第十七章用 27 张原创插画做 K 近邻分类实验。训练、验证、测试各 9 张，模型只比较耳高差，相同差值时按耳高从小到大取图。计算训练成绩时包含原图。用 1、3、9 张训练图投票，验证题分别答对 5、8、4 道。首次揭晓后再换方法只能用于比较。运行 `node tests/overfitting.cjs` 独立核对 81 次预测和投票。
+
+#### 复现第十九至二十二章的数字实验
+
+使用第五章所列的 [MNIST 归档及训练环境](#复现手写数字实验)。在 `chongming/` 下执行以下命令会重建 `media/shift.json`、`jitter.json`、`transfer.json` 和 `pocket.json`。最后一项还需第五章的 `media/mnist.json`。日常构建直接读取已提交的文件。
+
+```sh
+python3 -B tools/shift.py /path/to/mnist.npz
+python3 -B tools/shift.py /path/to/mnist.npz --jitter
+python3 -B tools/transfer.py /path/to/mnist.npz
+python3 -B tools/pocket.py /path/to/mnist.npz
+node build.cjs
+node tests/field.cjs
+```
+
+- 两个位置实验都将原图缩到 20 × 20，再放进 28 × 28 的格子，用相同的 12,000 张训练图各练五轮。固定初值和顺序，仅改变训练位置。用同一万张测试图逐个位置评分。第十九章的混合成绩按居中和右移四格的比例估算。
+- 迁移实验只用 0 至 7 的训练图预训练。新任务分别给 8 和 9 各 1、5、20、100 张练习图，三种方法各做五次，共 60 组。每组均用测试集里的 1,983 张 8 和 9 评分。
+- 第五章模型的 9,098 个参数分成六组。原版共 36,392 字节，量化后加六个浮点刻度共 9,122 字节。两版各答对 9,891 和 9,890 张，有 9 张预测不同。浏览器将参数还原到浮点数后测速，结果只适用于当前设备和本页实现。手写笔迹仅在页面内存中处理。
 
 ### 第七章《图像分割》
 
@@ -226,6 +248,8 @@ node tests/detection-ct.cjs
 node tests/segmentation.cjs
 node tests/reading.cjs
 node tests/training-data.cjs
+node tests/overfitting.cjs
+node tests/field.cjs
 ```
 
 默认测试直接载入打包后的 HTML 并关闭网络。前四章用 14 种模拟屏宽，第五章加测 476 像素，一共覆盖 320 至 1440 CSS 像素。320、390、768、820、1280 和 1440 逐项测试。第一章核对放大镜、定位、颜色读取、添加光、灰度、尺寸对照、合并、压缩、条纹和发图选择。第二章核对两章切换、原图与灰度值、门槛临界值、方向、等灰度色、阴影、本机处理、清除及 PNG 文件。第三章对照原图逐像素核算四种滤镜，验证平均、滑窗、权重、锐化、私人照片的本地处理与清除，检查小节链接及三章跳转。第四章复算所有像素的连续长度，测试方向切换、触屏绘制、撤销、插画初始画面和四章跳转。第五章检查 MNIST 的手写与撤销、三阶段模型打分、测试图与标注、特征图和笔迹重置，还检查训练更新、照片上的真实数值、窗角组合、感受野、12 个通道、触控遮挡、分类结果和五章跳转。另测触控滑动、动画中断和减少动态效果。尚未完成微信及 iOS 真机验证。
