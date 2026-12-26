@@ -53,7 +53,7 @@ function lesson(){
   }
   meter('精确率',total);meter('召回率',cats.size)
   write($('effect'),!total?'没有发出提醒，精确率无法计算。5 张猫图都漏掉了。':
-   lost?'52 分的猫图已被漏掉。现在 '+total+' 次提醒中，有 '+hit+' 次真的有猫。':'5 张猫图都找到了。最低的那张只有 52 分。')
+   lost?'最先漏掉的是 52 分的那张猫图。现在 '+total+' 次提醒中，有 '+hit+' 次真的有猫。':'5 张猫图都找到了。继续调高门槛，看看哪张猫图先暗下来。')
   write($('f-one'),'F1 = '+(2*hit)+' ÷ '+(2*hit+wrong+lost)+' ≈ '+(2*hit/(2*hit+wrong+lost)).toFixed(2))
  })
  const check=$('check')
@@ -63,7 +63,7 @@ function lesson(){
  connect('try',v=>{
   choice=+v;press('try',v)
   tiles('picked',null,s=>s+' 分')
-  write($('plan'),'这里是全部 10 张。猜猜几张能达到 '+v+' 分，再点「核对提醒」。')
+  write($('plan'),'门槛是 '+v+' 分。猜猜会收到几次提醒，能找到几张猫图，再点「核对提醒」。')
   check.disabled=false
  })
  check.onclick=()=>{
