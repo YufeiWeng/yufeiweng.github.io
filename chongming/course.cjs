@@ -1,7 +1,7 @@
 // New chapters share the existing reader layout. Only built lessons appear in navigation.
 const first=['index','edges','convolution','features','cnn','detection','segmentation']
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
-const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const ocr={slug:'ocr',name:'OCR 文字识别'}
 const lessons=[
@@ -16,6 +16,7 @@ const lessons=[
  {slug:'training-data',name:'训练数据',series:'视觉实验',title:'AI 认出的是猫，还是沙发？',description:'给同一只猫换个背景，再动手改八张训练图，看一个小模型怎样学会走捷径。',images:[],records:[],scripts:['animals']},
  {slug:'overfitting',name:'过拟合',series:'视觉实验',title:'练习全对，换张图呢？',description:'用耳高区分猫和兔子。让最接近的 1 张、3 张或全部 9 张训练图投票，看看练习全对的模型，换一套题还能答对几道。',images:[],records:[],scripts:['overfitting-art','overfitting-model']},
  {slug:'evaluation',name:'模型评估',series:'视觉实验',title:'答对了 95 张，怎么还没找到猫？',description:'两种找猫方法都答对了 95 张。亲手调提醒门槛，看误报、漏报、精确率和召回率怎样变化。',images:[],records:[],scripts:['overfitting-art']},
+ {slug:'generalization',name:'泛化与数据分布',series:'视觉实验',title:'数字没变，挪一下还认得吗？',description:'把同一个手写数字向右挪几格，看卷积网络的答案和整批测试成绩，再改变写偏的数字所占的比例。',images:[],records:['shift'],scripts:['mnist','field']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
@@ -34,7 +35,7 @@ module.exports=function addReadings(pages,chapter,read){
   const data=Object.fromEntries(records.map(key=>[key,JSON.parse(read('media/'+key+'.json'))]))
   pages[slug+'.html']=chapter('reading',images,['reading',...(item.scripts||[]),slug],'lesson.css')
    .replace(/{{(\w+)}}/g,(_,k)=>fields[k])
-   .replace('/*readingStyles*/',()=>read('src/reading.css')+read('src/'+slug+'.css'))
+   .replace('/*readingStyles*/',()=>read('src/reading.css')+(item.scripts?.includes('field')?read('src/field.css'):'')+read('src/'+slug+'.css'))
    .replace('/*records*/{}',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
  }
  pages['ocr.html']=require('./src/ocr/build.cjs')()

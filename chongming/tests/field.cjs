@@ -3,6 +3,34 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const path=require('node:path')
 const chapters={
+ async generalization(p){
+  const data=require('../media/shift.json')
+  for(const [i,s] of data.samples.entries()){
+   await p.click('[data-digit="'+i+'"]')
+   const pred=await p.evaluate(()=>Array.from({length:9},(_,i)=>{
+    const el=document.querySelector('#move')
+    el.value=i-4;el.dispatchEvent(new Event('input'))
+    return Number(document.querySelector('#guess').textContent.split(' ').pop())
+   }))
+   assert.deepEqual(pred,s.predictions)
+  }
+  assert(await p.isHidden('#batch-view'))
+  await p.click('[data-predict=yes]')
+  for(let i=-4;i<=4;i++){
+   await p.click('[data-position="'+i+'"]')
+   assert((await p.textContent('#batch-score')).includes((data.correct[i]/100).toFixed(2)+'%'))
+  }
+  for(const n of [0,20,50,100]){
+   await p.fill('#mix-rate',String(n))
+   assert.equal(await p.locator('#forms .right').count(),n)
+   assert((await p.textContent('#expected')).includes(((9614*(100-n)+2953*n)/10000).toFixed(2)))
+  }
+  await p.fill('#fix','4')
+  assert.equal(await p.textContent('#before-guess'),'读成 5')
+  assert.equal(await p.textContent('#after-guess'),'读成 7')
+  for(const v of ['center','repeat','new'])await p.click('[data-exam='+v+']')
+  assert.match(await p.textContent('#exam-note'),/现场/)
+ },
  async evaluation(p){
   const text=id=>p.textContent('#'+id)
   for(const v of ['same','unknown']){
@@ -56,6 +84,7 @@ async function run(){
     const links=await p.locator('.toc-sections a').evaluateAll(nodes=>nodes.map(a=>a.hash))
     assert.equal(links.length,5)
     assert.equal(await p.locator('main section').count(),5)
+    assert.deepEqual(await p.locator('main section').evaluateAll(nodes=>nodes.filter(el=>getComputedStyle(el).backgroundColor==='rgb(255, 0, 0)').map(el=>el.id)),[])
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+slug+'-'+width+'.png',fullPage:true})
     await chapters[slug](p)
     for(const hash of links){

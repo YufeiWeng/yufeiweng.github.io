@@ -1,0 +1,80 @@
+<section id="first" data-label="把 7 向右挪" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第十九章</span>泛化</b><small>把学到的本领用在没见过的样本上。</small></div>
+  <h1>数字没变，<br>挪一下还认得吗？</h1>
+  <p>快递员在格子里写了个 7。要是写得靠右，机器还认得吗？我们用第五章那种卷积网络做个实验。</p>
+  <p class="guide">把 7 向右挪，一次一小格。模型从哪一格开始改口？</p>
+ </div>
+ <figure class="lab panel">
+  <canvas class="digit" id="sample" width="280" height="280" role="img" aria-label="手写数字"></canvas>
+  <div class="result" id="guess" role="status"></div>
+  <div class="slider"><label for="move">位置</label><input id="move" type="range" min="-4" max="4" value="0"><output id="move-val" for="move"></output></div>
+  <div class="actions"><button data-digit="0">数字 7</button><button data-digit="1">数字 2</button><button data-digit="2">数字 1</button><button data-digit="3">数字 3</button></div>
+  <figcaption class="caption" id="moved" role="status"></figcaption>
+  <p class="credit"><a href="#sources">MNIST 特选样例 · 浏览器实时识别</a></p>
+ </figure>
+ <p class="take">每个数字都完整地留在格子里。平移改变了笔画在图中的位置，卷积网络最后读到的特征也可能随之改变。</p>
+</section>
+<section id="batch" data-label="换成一万张新图" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>测试条件</b><small>一次只改变一个因素，才能看清它的影响。</small></div>
+  <h2>是这一个字难认，<br>还是一批都受影响？</h2>
+  <p>训练时，每个数字都放在正中间。现在拿 10,000 张没参加训练的图，先居中测试，再把每张图都向右移 4 格。</p>
+  <p class="guide">居中时，模型认对了 9,614 张。猜一猜，右移 4 格后，这一万张图里还能认对至少一半吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-predict="yes">至少一半</button><button data-predict="no">不到一半</button></div>
+  <div id="batch-view" hidden><div id="chart" aria-label="九种位置的准确率"></div><div class="result" id="batch-score"></div>
+  <p class="credit">每根柱子代表同一万张图的一次测试。负数表示左移，正数表示右移，0 表示居中。横线表示 50%。点柱子看成绩。</p></div>
+  <figcaption class="caption" id="batch-note" role="status">选一个答案，再查看九种位置的实测记录。</figcaption>
+  <p class="credit"><a href="#sources">同一模型、同一批手写数字 · 离线实测</a></p>
+ </figure>
+</section>
+<section id="position-share" data-label="写偏的数字有多少" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>数据分布</b><small>不同情况各占多大比例。</small></div>
+  <h2>换一批快递单，<br>成绩怎么变了？</h2>
+  <p>甲站点要求居中写，乙站点常有人写得靠右。假设只有居中和右移 4 格两种情况，模型在每种情况下的表现都和刚才一样。</p>
+  <p class="guide">调高写偏的比例。模型没换，预计的总成绩会变吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div id="forms" aria-hidden="true"></div>
+  <div class="slider"><label for="mix-rate">写偏的比例</label><input id="mix-rate" type="range" min="0" max="100" value="20"><output id="mix-rate-val" for="mix-rate"></output></div>
+  <div class="pair" id="mix-rows"><div>居中<strong id="center-part"></strong></div><div>右移 4 格<strong id="right-part"></strong></div></div>
+  <div class="result" id="expected"></div>
+  <figcaption class="caption" id="sum" role="status"></figcaption>
+  <p class="credit"><a href="#sources">按两组实测成绩推算 · 每小格代表 1%</a></p>
+ </figure>
+ <p class="take">从测试到实际使用，居中和写偏的数字所占的比例变了。这就是一种分布偏移。测试时常见的情况，到了现场可能只占一小部分。报告准确率时，也要说清楚拿什么数据测的。</p>
+</section>
+<section id="align" data-label="让位置对齐" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>预处理</b><small>先把图片整理成模型熟悉的样子。</small></div>
+  <h2>能把字挪回去吗？</h2>
+  <p>这次我们知道，图里的 7 向右偏了 4 格。试着把它移回来，看看同一个模型会怎么读。</p>
+  <p class="guide">左图不动。把滑块往右拖，让右图里的 7 向左移。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="pair"><div><canvas class="digit" id="before" width="280" height="280" role="img" aria-label="手写数字"></canvas><small>写偏的 7</small><strong id="before-guess"></strong></div><div><canvas class="digit" id="after" width="280" height="280" role="img" aria-label="手写数字"></canvas><small>调整后</small><strong id="after-guess"></strong></div></div>
+  <div class="slider"><label for="fix">向左移</label><input id="fix" type="range" min="0" max="4" value="0"><output id="fix-val" for="fix"></output></div>
+  <figcaption class="caption" id="aligned" role="status"></figcaption>
+ </figure>
+ <p class="take">实际拍照时，偏了几格往往没人告诉你。程序可以先找到笔画集中的地方，再把它移到中间。遇到污点或缺笔，这一步也可能出错。</p>
+</section>
+<section id="check" data-label="怎么考才贴近现场" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>05</span>代表性</b><small>测试题要覆盖实际使用中常见的情况。</small></div>
+  <h2>该拿哪批单子验收？</h2>
+  <p>新站点的单子有时写偏，有时还会拍歪。你想知道明天上线后的识别效果。</p>
+  <p class="guide">挑一套测试题，看看它漏掉了什么。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="quiz"><div class="actions"><button data-exam="center">一万张从没见过的居中数字</button><button data-exam="repeat">把训练时用过的图向右移</button><button data-exam="new">从新站点近期收到的快递单里随机抽样，人工核对答案</button></div></div>
+  <figcaption class="caption" id="exam-note" role="status">选一套题，看看它能检验哪些情况。</figcaption>
+ </figure>
+ <p class="take">如果总有人写偏，除了把字移回来，能不能让模型在练习时就见见这些情况？</p>
+</section>
+<!--sources-->
+<p>图像来自 <a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">Keras · MNIST</a>，源自 NIST，由 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 等整理。© Yann LeCun、Corinna Cortes。取测试集第 0、1、2、18 张（从 0 开始编号），将 28 × 28 灰度图缩到 20 × 20，再放进 28 × 28 的格子，按需要平移、旋转或着色。样图及其变体按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 提供。</p>
+<p>使用第五章的网络结构重新训练。取 MNIST 训练集前 12,000 张图，居中训练 5 轮。本页单图在本机推理，整批结果由 tools/shift.py 预先计算。九组测试都用同一万张测试图，仅改变水平位置。站点和写偏比例为教学假设。</p>
+<p>参考 <a href="https://arxiv.org/abs/1904.11486" target="_blank" rel="noreferrer">Zhang，Making Convolutional Networks Shift-Invariant Again，ICML 2019</a> 和 <a href="https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring?hl=zh-cn" target="_blank" rel="noreferrer">Google 机器学习速成课 · 监控流水线</a>。</p>

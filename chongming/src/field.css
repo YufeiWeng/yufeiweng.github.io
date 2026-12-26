@@ -1,0 +1,28 @@
+.reading .lab .digit{max-width:280px;margin:auto}
+.reading .lab .pair .digit{max-width:168px}
+.lab .caption{margin-top:11px}
+.lab .pair{text-align:center}
+.lab .pair small{display:block;font-size:13px;margin:6px auto}
+.lab .pair strong{display:block;font-size:17px;color:var(--ink)}
+.lab .result{font:600 clamp(21px,3vw,26px)/1.5 var(--serif);text-align:center;color:var(--ink);margin:10px auto}
+.lab .result em,.lab .correct{font-style:normal;color:var(--jade)}
+.lab .incorrect{color:var(--red)}
+.lab .meter{grid-template-columns:5em minmax(0,1fr) 4.7em}
+.lab .meter b{text-align:right}
+.lab .bars{margin:12px auto 0}
+.lab .bars .meter:nth-child(2) i{background:var(--red)}
+.lab .slider label{flex-shrink:0}
+.lab .slider input{min-width:0}
+.lab .slider output{min-width:4.7em}
+.lab .actions button{min-height:44px}
+.lab .actions:first-child{margin-top:0}
+.lab .actions+.digit{margin-top:14px}
+.lab .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;text-align:center;font-size:13px}
+.lab .strip canvas{border-radius:5px}
+.lab .strip div{min-width:0}
+.lab .strip b{font-weight:500;display:block;margin-top:3px}
+.lab .sheet{background:var(--bg);padding:12px;border-radius:8px;margin-top:12px}
+.lab .actions [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab .actions button:not([aria-pressed=true]):not(.solid){background:var(--bg)}
+.lab .quiz .actions{display:block}
+@media(max-width:390px){.lab .slider{gap:7px}.lab .slider output{font-size:14px}.lab .strip{font-size:12px}}
