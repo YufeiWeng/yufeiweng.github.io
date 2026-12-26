@@ -607,6 +607,16 @@ footer p{margin:10px 0;max-width:68em}
  #bits button[data-error]{box-shadow:inset 0 0 0 2px #ffbc21}
  .segmentation .pair-tally{font-size:12px}
 }
+/* Paired experiments use ordinary fragment links in the standalone lessons. */
+.related-lab{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:12px;min-height:44px;max-width:100%;padding:6px 0;color:var(--red);font-size:15px;line-height:1.55;text-decoration:none}
+.related-lab small{flex:none;font-size:13px;border-right:1px solid var(--border);padding-right:12px;line-height:1.2}
+.related-lab span{text-wrap:pretty}
+.related-lab::after{content:'→';font:20px/1 Georgia,serif}
+.related-lab:hover span,.related-lab:focus-visible span{text-decoration:underline}
+@media(max-width:780px){
+ .related-lab{justify-self:start;gap:8px;font-size:14px}
+ .related-lab small{font-size:12px;padding-right:8px}
+}
 </style>
 <style>
 .reader-picker {
@@ -831,6 +841,7 @@ footer p{margin:10px 0;max-width:68em}
   <details class="deeper"><summary>这里的色差怎么算？</summary>
    <p id="rgb-note"></p><p>这是方便动手试的一种规则。它没有考虑人的眼睛对不同颜色的敏感程度。</p>
   </details>
+  <a class="related-lab" href="ct-doctor.html#density"><small>医学影像</small><span>只看 CT 值，能排除血管吗？</span></a>
  </section>
  <section class="spread" id="network">
   <div class="lead">

@@ -575,6 +575,16 @@ footer p{margin:10px 0;max-width:68em}
 #no-cut{position:absolute;inset:0;display:grid;place-items:center;color:#f7dda1}
 .section-view svg{position:absolute;left:53%;top:43%;width:6%;color:#efcf89}
 .section-view b{font-weight:500;color:#ffda75}
+/* Paired experiments use ordinary fragment links in the standalone lessons. */
+.related-lab{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:12px;min-height:44px;max-width:100%;padding:6px 0;color:var(--red);font-size:15px;line-height:1.55;text-decoration:none}
+.related-lab small{flex:none;font-size:13px;border-right:1px solid var(--border);padding-right:12px;line-height:1.2}
+.related-lab span{text-wrap:pretty}
+.related-lab::after{content:'→';font:20px/1 Georgia,serif}
+.related-lab:hover span,.related-lab:focus-visible span{text-decoration:underline}
+@media(max-width:780px){
+ .related-lab{justify-self:start;gap:8px;font-size:14px}
+ .related-lab small{font-size:12px;padding-right:8px}
+}
 </style>
 <style>
 .reader-picker {
@@ -799,6 +809,7 @@ footer p{margin:10px 0;max-width:68em}
    <p>纵隔在两肺之间。窄一些的窗可以突出这里软组织之间的差别，但肺里许多较低的 CT 值会一起显示为黑色。图中显示的是教学预设。</p>
    <p>按 DICOM 的 LINEAR 规则，低端等于窗位减去一半窗宽，高端等于窗位加上一半窗宽再减 1。低端及以下显示为 0，高端及以上显示为 255，中间按比例换算并四舍五入。</p>
   </details>
+  <a class="related-lab" href="index.html#gray"><small>第 1 章</small><span>看照片里的颜色怎样变成灰度</span></a>
  </section>
  <section class="spread" id="slices">
   <div class="lead">
@@ -831,12 +842,13 @@ footer p{margin:10px 0;max-width:68em}
    <p>黄框是固定的取景范围，宽约 75 毫米。原始图像横纵方向每格约 0.78 毫米，放大图保留 96 × 96 个原始采样点。全图隔一格取一个点，方便手机浏览。</p>
    <p>圆圈只在最靠近公开标注中心的第 12 层显示，提示位置。这里用的 LUNA16 标注给出了中心坐标和直径，没有逐层勾画结节轮廓。白影的外观不能单独用来判断良恶性。</p>
   </details>
+  <a class="related-lab" href="ct-doctor.html#first"><small>同一次扫描</small><span>看看 AI 标出了哪三处</span></a>
  </section>
  <section class="spread" id="alerts">
   <div class="lead">
    <div class="kicker"><b><span>04</span>检测提示</b><small>用框提醒医生复核可能值得注意的位置。</small></div>
    <h2>把门槛调低，<br>会多看到什么？</h2>
-   <p>换张模拟图。我们画了两个结节和一些血管，给三处可疑位置设了分数。假设 AI 只提示达到门槛的位置。</p>
+   <p>这是一张模拟图。我们画了两个结节和一些血管，给三处可疑位置设了分数。假设 AI 只提示达到门槛的位置。</p>
    <p class="guide">从 80 分慢慢降到 40 分。哪一次多框了血管，哪一次找回了结节？</p>
   </div>
   <figure class="lab">
@@ -851,6 +863,7 @@ footer p{margin:10px 0;max-width:68em}
    <p class="credit">本站绘制 · 分数和框均为模拟，与前面的真实 CT 无关。分数不代表恶性概率。</p>
   </figure>
   <p class="take">多一个提示，可能多找回一处结节，也可能多报一处血管。医生还要回到原片，结合相邻层和临床信息复核。</p>
+  <a class="related-lab" href="detection.html#first"><small>第 6 章</small><span>调低门槛，找回漏掉的猫</span></a>
  </section>
  <aside class="bridge"><small>回到视觉入门 · 第六章</small>
   <h3>为什么一只猫能有十个框？</h3>

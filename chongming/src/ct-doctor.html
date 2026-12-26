@@ -69,18 +69,19 @@
   </figure>
   <p class="take">A、B、C 旁的数字是检测分数。分数越高，模型认为这处越像结节。检测分数不代表恶性概率。</p>
   <details class="deeper"><summary>怎样核对这三处提示？</summary>
-   <p>本页和「看懂胸部 CT」用的是同一次扫描的影像。两页截取的范围不同，各自从第 1 层开始编号。本页的第 41 层对应另一页的第 12 层。</p>
+   <p>本页和「看懂胸部 CT」用的是同一次扫描的影像。两页截取的范围不同，各自从第 1 层开始编号。本页的第 41 层对应另一页的第 12 层。去<a href="ct.html#slices">翻片实验</a>点「看标注」，就能找到这一层。</p>
    <p>我们根据公开标注选取了演示范围。模型只读入影像。运行结束后，我们再将检测框的中心与公开标注对照。</p>
    <p>在 LUNA16 中，同一处病灶须经 4 位读片者中至少 3 位标为直径不小于 3 毫米的结节，才纳入参考标准。本例只有一处符合。按这项评测的位置匹配规则，检测中心落在参考结节的半径内就算匹配。</p>
    <p id="distance"></p>
    <p>按 LUNA16 规则，匹配不到参考结节的提示还要分两种。落在指定忽略区域的提示不计分，其余计为假阳性。这里仅核对阳性参考标注，没有对整套扫描评分。缺少匹配标注也不能直接说明该处在临床上没有结节。</p>
   </details>
+  <a class="related-lab" href="confidence.html#audit"><small>第 23 章</small><span>用手写数字检验高分有多可靠</span></a>
  </section>
  <section class="spread" id="density">
   <div class="lead">
    <div class="kicker"><b><span>02</span>传统视觉方法</b><small>先用规则找出候选区域。</small></div>
    <h2>只按密度筛，<br>能排除血管吗？</h2>
-   <p>回到 A，先试试传统方法。我们只保留 CT 值达到阈值的像素，再把上下左右相连的像素归为一片。</p>
+   <p>以模型提示的 A 处为例，先试试传统方法。我们只保留 CT 值达到阈值的像素，再把上下左右相连的像素归为一片。</p>
    <p class="guide">慢慢调低阈值，看图中央的青色区域什么时候和上方的细枝连在一起。再调高阈值，看哪些细枝消失了。</p>
   </div>
   <figure class="lab">
@@ -97,13 +98,14 @@
   <details class="deeper"><summary>传统计算机视觉（CV）还会看什么？</summary>
    <p>一种做法是先划出肺野，按密度、大小和三维形状找候选区，再用纹理、球形程度等特征训练分类器，减少误报。贴着血管的结节容易与血管连在一起，低密度结节也可能在按密度初筛时被漏掉。</p>
   </details>
+  <a class="related-lab" href="segmentation.html#color-rule"><small>第 7 章</small><span>只看颜色，能分清橘猫和墙吗？</span></a>
  </section>
  <section class="spread" id="learn">
   <div class="lead">
    <div class="kicker"><b><span>03</span>三维卷积</b><small>把相邻层一起纳入计算。</small></div>
    <h2>模型怎样学会画框？</h2>
    <p>如果把相邻层一起交给网络呢？训练时，网络根据预测与标注的差距反复调整参数，逐渐学会为每个初始框打分，并预测框的位置和大小该怎样调整。</p>
-   <p class="guide">这三个初始框都在 A 附近。任选一个，点「看模型怎样调框」，对照横断面和冠状面看它怎样移动。</p>
+   <p class="guide">这三个初始框都在模型标出的位置 A 附近。任选一个，点「看模型怎样调框」，对照横断面和冠状面看它怎样移动。</p>
   </div>
   <figure class="lab">
    <div class="actions choices" role="group" aria-label="选一个初始锚框">
@@ -124,12 +126,13 @@
    <p><b>放初始框。</b>模型使用三种疏密不同的三维特征网格。在每个网格位置，它都预设三个不同形状的立体框，叫作锚框。这次一共放了 <span id="anchors"></span> 个。</p>
    <p><b>打分和调框。</b>网络同时预测每个锚框的检测分数和位置、大小的调整量。训练时，模型会重点学习那些容易被误认成结节的背景。如果给背景打了高分，训练算法就会根据这个误差调整网络参数。本次推理保留了分数高于 0.02 的有效候选框，共 38 个。</p>
   </details>
+  <a class="related-lab" href="cnn.html#receptive"><small>第 5 章</small><span>在猫的照片上看感受野怎样扩大</span></a>
  </section>
  <section class="spread" id="merge">
   <div class="lead">
    <div class="kicker"><b><span>04</span>去重</b><small>减少同一处的重复提示。</small></div>
    <h2>38 个框，<br>怎么只留了 3 个？</h2>
-   <p>这 38 个候选框里，得分最高的 3 个都圈住了 A。只留它们，B 和 C 就没有提示了。</p>
+   <p>图中有 A、B、C 三处位置。38 个候选框里，得分最高的 3 个都圈住了 A。只留它们，B 和 C 就没有提示了。</p>
    <p>试试分轮筛选。每轮先从待处理的框里留下得分最高的一个，再划掉和它重叠过多的框。</p>
    <p class="guide">每格代表一个框。先看 A 下方的 18 格。</p>
   </div>
@@ -142,17 +145,18 @@
   </figure>
   <p class="take">留下的 3 个框标出了 3 处需要复核的位置。仅凭这些框，不能确定有几个结节。</p>
   <details class="deeper"><summary>重叠多少才会被划掉？</summary>
-   <p>这种逐轮去重的方法叫非极大值抑制（NMS）。图上只画出了三维框在横断面上的投影。实际计算时，把两个框相交的体积除以它们合起来的体积，就得到三维交并比（IoU）。算合起来的体积时，重叠部分只算一次。</p>
+   <p>这种逐轮去重的方法叫非极大值抑制（NMS）。图上只画出了三维框在横断面上的投影。实际计算时，把两个框相交的体积除以它们合起来的体积，就得到三维交并比（IoU）。算合起来的体积时，重叠部分只算一次。也可以<a href="detection.html#overlap">用两个平面框试算交并比</a>。</p>
    <p>在这个例子里，每轮都把其余的框与本轮留下的框逐一比较，交并比大于 0.22 的就划掉。</p>
    <p id="iou-example"></p>
    <p>相邻病灶的框如果重叠过多，也可能只剩一个。</p>
   </details>
+  <a class="related-lab" href="detection.html#nms"><small>第 6 章</small><span>给三只猫的 30 个框去重</span></a>
  </section>
  <section class="spread" id="review">
   <div class="lead">
    <div class="kicker"><b><span>05</span>阅片复核</b><small>分数门槛决定哪些提示会显示。</small></div>
    <h2>少显示两个框，<br>就更准了吗？</h2>
-   <p>回到开头的三处提示。现在只显示达到门槛的框。原图始终保留，方便你在提示消失后继续复核。</p>
+   <p>模型在这块局部影像里提示了三处。现在只显示达到门槛的框。原图始终保留，方便你在提示消失后继续复核。</p>
    <p class="guide">把门槛调到 0.80，再推到 1.00。门槛调到多少时，连 A 处的框也消失了？</p>
   </div>
   <figure class="lab">
@@ -167,6 +171,7 @@
    <p>评估检测器要用一批独立的完整检查，预先约定参考标准、匹配规则和哪些发现不计分。每设一个门槛，就得到一对数值。用每次扫描的平均假阳性数作横轴，病灶级敏感度作纵轴，把各点连起来就得到 FROC 曲线。</p>
    <p><b>假设算例。</b>100 次扫描中，80 个参考结节检出 72 个，另有 50 处提示按评测规则计为假阳性。敏感度为 72 ÷ 80 = 90%，平均每次扫描有 50 ÷ 100 = 0.5 个假阳性。这组假设数据只用来演示两个指标的计算方法，不代表本页模型的表现。</p>
   </details>
+  <a class="related-lab" href="evaluation.html#threshold"><small>第 18 章</small><span>调高门槛，看看漏报和误报怎么变</span></a>
  </section>
  <section id="models">
   <div class="lead">

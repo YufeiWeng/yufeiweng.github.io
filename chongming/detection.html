@@ -555,6 +555,16 @@ footer p{margin:10px 0;max-width:68em}
  .kitten p{font-size:12px}
  .score-meter{margin:8px 0}
 }
+/* Paired experiments use ordinary fragment links in the standalone lessons. */
+.related-lab{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:12px;min-height:44px;max-width:100%;padding:6px 0;color:var(--red);font-size:15px;line-height:1.55;text-decoration:none}
+.related-lab small{flex:none;font-size:13px;border-right:1px solid var(--border);padding-right:12px;line-height:1.2}
+.related-lab span{text-wrap:pretty}
+.related-lab::after{content:'→';font:20px/1 Georgia,serif}
+.related-lab:hover span,.related-lab:focus-visible span{text-decoration:underline}
+@media(max-width:780px){
+ .related-lab{justify-self:start;gap:8px;font-size:14px}
+ .related-lab small{font-size:12px;padding-right:8px}
+}
 </style>
 <style>
 .reader-picker {
@@ -742,6 +752,7 @@ footer p{margin:10px 0;max-width:68em}
    <figcaption class="caption" id="found" aria-live="polite"></figcaption>
    <p class="credit">AI 生成院落图 · YOLOX-s 实测 · 得分按满分 100 显示</p>
   </figure>
+  <a class="related-lab" href="ct.html#alerts"><small>医学影像</small><span>在模拟图上调门槛，看漏检和误检</span></a>
  </section>
  <section class="spread" id="box">
   <div class="lead">
@@ -811,6 +822,7 @@ footer p{margin:10px 0;max-width:68em}
   <details class="deeper"><summary>这样会不会把两只猫当成一只？</summary>
    <p>可能。两只猫一前一后挤在一起，框也会高度重叠。这种去重方法叫非极大值抑制（NMS）。它只看类别、分数和框的位置，难以分清前后关系。本例把界线定在 50%，实际使用时可以另选数值。</p>
   </details>
+  <a class="related-lab" href="ct-doctor.html#merge"><small>医学影像</small><span>38 个立体框怎样留下 3 个？</span></a>
  </section>
  <section class="spread" id="hide">
   <div class="lead">

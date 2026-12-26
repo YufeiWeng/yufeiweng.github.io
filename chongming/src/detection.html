@@ -49,6 +49,7 @@
    <figcaption class="caption" id="found" aria-live="polite"></figcaption>
    <p class="credit">AI 生成院落图 · YOLOX-s 实测 · 得分按满分 100 显示</p>
   </figure>
+  <a class="related-lab" href="ct.html#alerts"><small>医学影像</small><span>在模拟图上调门槛，看漏检和误检</span></a>
  </section>
  <section class="spread" id="box">
   <div class="lead">
@@ -118,6 +119,7 @@
   <details class="deeper"><summary>这样会不会把两只猫当成一只？</summary>
    <p>可能。两只猫一前一后挤在一起，框也会高度重叠。这种去重方法叫非极大值抑制（NMS）。它只看类别、分数和框的位置，难以分清前后关系。本例把界线定在 50%，实际使用时可以另选数值。</p>
   </details>
+  <a class="related-lab" href="ct-doctor.html#merge"><small>医学影像</small><span>38 个立体框怎样留下 3 个？</span></a>
  </section>
  <section class="spread" id="hide">
   <div class="lead">

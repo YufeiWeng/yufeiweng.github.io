@@ -680,6 +680,16 @@ footer p{margin:10px 0;max-width:68em}
  #digit-path .stages button{padding-inline:0}
  #crossbar button,#digit-path .slider button{padding:6px 8px;min-width:4.7em}
 }
+/* Paired experiments use ordinary fragment links in the standalone lessons. */
+.related-lab{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:12px;min-height:44px;max-width:100%;padding:6px 0;color:var(--red);font-size:15px;line-height:1.55;text-decoration:none}
+.related-lab small{flex:none;font-size:13px;border-right:1px solid var(--border);padding-right:12px;line-height:1.2}
+.related-lab span{text-wrap:pretty}
+.related-lab::after{content:'→';font:20px/1 Georgia,serif}
+.related-lab:hover span,.related-lab:focus-visible span{text-decoration:underline}
+@media(max-width:780px){
+ .related-lab{justify-self:start;gap:8px;font-size:14px}
+ .related-lab small{font-size:12px;padding-right:8px}
+}
 </style>
 <style>
 .reader-picker {
@@ -1028,6 +1038,7 @@ footer p{margin:10px 0;max-width:68em}
     <div class="slider"><button class="solid" id="field-play">逐层看</button><input id="field-depth" type="range" value="1" min="0" max="8" aria-label="连续叠加的卷积层数"><output id="field-extent" for="field-depth"></output></div>
     <figcaption class="credit">简化示意 · 照片分成 29 × 19 格，小表每次移一格。<br>从第 2 层起，白色虚线圈出上一层同一位置的范围。</figcaption>
    </figure>
+   <a class="related-lab" href="ct-doctor.html#learn"><small>医学影像</small><span>看三维卷积网络怎样调整检测框</span></a>
   </div>
  </section>
  <section id="path" class="spread">

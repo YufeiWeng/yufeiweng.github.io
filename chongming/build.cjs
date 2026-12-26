@@ -56,8 +56,10 @@ const pages={
 require('./course.cjs')(pages,chapter,read)
 // Serve the same OCR code as a dedicated same-origin worker and in the offline file.
 fs.writeFileSync(path.join(__dirname,'ocr-worker.js'),require('./src/ocr/build.cjs').worker)
+const relatedStyle=read('src/related.css')
 for(const [name,html] of Object.entries(pages)){
- pages[name]=readerSwitcher(html,'chongming',svg,ox)
+ const lesson=html.includes('class="related-lab"')?html.replace('</style>',()=>relatedStyle+'</style>'):html
+ pages[name]=readerSwitcher(lesson,'chongming',svg,ox)
  fs.writeFileSync(path.join(__dirname,name),pages[name])
 }
 for(const [file,html] of Object.entries(pages)){
