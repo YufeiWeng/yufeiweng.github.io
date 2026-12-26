@@ -52,7 +52,7 @@ function lesson(){
    rowMeter(box,name,n?Math.round(pct)+'%':'无提醒',pct)
   }
   meter('精确率',total);meter('召回率',cats.size)
-  write($('effect'),!total?'没有发出提醒，精确率无法计算。5 张猫图都漏掉了。':
+  write($('effect'),!total?'最先漏掉的是 52 分的那张猫图。现在 5 张全漏了。系统没有发出提醒，精确率无法计算。':
    lost?'最先漏掉的是 52 分的那张猫图。现在 '+total+' 次提醒中，有 '+hit+' 次真的有猫。':'5 张猫图都找到了。继续调高门槛，看看哪张猫图先暗下来。')
   write($('f-one'),'F1 = '+(2*hit)+' ÷ '+(2*hit+wrong+lost)+' ≈ '+(2*hit/(2*hit+wrong+lost)).toFixed(2))
  })
@@ -70,7 +70,7 @@ function lesson(){
   const {total,hit}=count(choice)
   tiles('picked',s=>s>=choice,s=>s+' 分')
   write($('plan'),'共 '+total+' 次提醒，找到 '+hit+' 张猫图。'+
-   (total>6?'超出了 6 次的上限。试试提高门槛。':hit<4?'还有空余名额。试试降低门槛。':'正好用满 6 次。想再找到 52 分的那张，至少要看 9 次提醒。'))
+   (total>6?'超出了 6 次的上限。试试提高门槛。':hit<4?'还没到 6 次上限。试试降低门槛。':'正好用满 6 次。52 分的猫图排在第 9 位，想找到它，至少得看 9 次提醒。'))
   check.disabled=true
  }
 }

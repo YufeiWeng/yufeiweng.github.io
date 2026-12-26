@@ -28,7 +28,7 @@ const chapters={
      document.querySelectorAll('#ranked .lit').length!==a+b||!document.querySelector('#f-one').textContent.endsWith((2*a/(5+a+b)).toFixed(2)))throw Error('threshold '+t)
    }
   })
-  for(const [t,msg] of [[50,'超出'],[85,'空余'],[63,'正好']]){
+  for(const [t,msg] of [[50,'超出'],[85,'还没到'],[63,'正好']]){
    await p.click('[data-try="'+t+'"]')
    assert(!(await text('plan')).includes(msg))
    await p.click('#check')
