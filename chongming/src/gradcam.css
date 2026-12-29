@@ -1,0 +1,11 @@
+.gradcam .lab>canvas{width:min(100%,376px);margin:auto}
+.gradcam .lab .legend-line{max-width:360px;margin:10px auto 0;gap:12px;color:var(--muted)}
+.ramp{height:9px;border-radius:6px;flex:1;background:linear-gradient(to right,#152046,#19558b,#138880,#f0803d,#ffe773)}
+#units{display:flex;gap:14px;margin:14px auto 0;max-width:310px}
+#units div{flex:1;text-align:center;font-size:13px;color:var(--muted);line-height:1.6}
+#units canvas{margin-bottom:4px}
+#occlude{touch-action:none;cursor:move}
+.gradcam .figures b{font-size:clamp(17px,4.4vw,23px)}
+.gradcam .lab .slider{max-width:400px;margin-inline:auto}
+.gradcam .lab .actions{max-width:400px;margin-inline:auto}
+.gradcam .lab .actions button{font-size:14px}

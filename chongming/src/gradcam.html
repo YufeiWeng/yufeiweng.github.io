@@ -1,0 +1,79 @@
+<section id="first" data-label="猜猜最亮的一格" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第二十六章</span>热力图</b><small>用颜色标出可能支持某个答案的区域。</small></div>
+  <h1>AI 认出猫，<br>靠的是哪里？</h1>
+  <p>把 Chelsea 的照片交给<a href="cnn.html">第五章的模型</a>。在一千个选项里，它给「埃及猫」的分数最高。我们把支持这个答案的线索画成一张热力图。</p>
+  <p class="guide">你猜最亮的一格会落在照片的上、中、下哪一段？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>Chelsea</strong><span>预测标签 · 埃及猫</span></div>
+  <canvas id="guess-map" width="448" height="448" role="img" aria-label="Chelsea 原图"></canvas>
+  <div class="actions" id="spot-ask"><button value="0">上段</button><button value="1">中段</button><button value="2">下段</button></div>
+  <div id="spot-answer" hidden>
+   <div class="legend-line"><span>弱</span><i class="ramp"></i><span>强</span></div>
+   <div class="slider"><label for="mix">叠加浓度</label><input id="mix" type="range" min="0" max="100" value="72"><output id="mix-val" for="mix"></output></div>
+   <figcaption class="caption" id="spot-note" role="status"></figcaption>
+   <button class="bare" id="spot-retry">重新猜一次</button>
+  </div>
+  <p class="credit"><a href="#sources">SqueezeNet 1.1 · Grad-CAM 实测</a></p>
+ </figure>
+</section>
+<section id="grid" data-label="看清热力图的分辨率" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>特征图</b><small>一张小图，记录某种线索在各处的反应。</small></div>
+  <h2>颜色过渡这么平滑，<br>能精确到一根胡须吗？</h2>
+  <p>原图宽、高各有 224 个像素。这次取出的特征图，每边只剩 13 格。最亮的一格究竟有多大？</p>
+  <p class="guide">先看方格，再切到平滑图。两张图用的是同一组数。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>同一张热力图</strong><span>13 × 13 格</span></div>
+  <canvas id="coarse" width="448" height="448" role="img" aria-label="Chelsea 原图"></canvas>
+  <div class="actions"><button data-smooth="off">显示方格</button><button data-smooth="on">平滑过渡</button></div>
+  <figcaption class="caption" id="grid-note" role="status"></figcaption>
+ </figure>
+ <p class="take">平滑只是让颜色之间的过渡更自然。每一格还可能用到周围大片区域的信息，亮区的轮廓不能当作物体的边界。</p>
+</section>
+<section id="target" data-label="同一张照片，换个答案" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>Grad-CAM</b><small>根据一个类别的得分，把许多张特征图加权合起来。</small></div>
+  <h2>换个答案，<br>亮的地方也会变吗？</h2>
+  <p>这个网络在这一层有 512 张小图。对某个答案来说，有些图的反应稍微变强，得分就容易升高，有些则相反。</p>
+  <p class="guide">下方列出三张有帮助的小图。换个类别，看看它们的编号和合成图。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>全部 512 张合成</strong><span>各图单独调亮度</span></div>
+  <canvas id="combined" width="448" height="448" role="img" aria-label="Chelsea 原图"></canvas>
+  <div class="legend-line"><span>弱</span><i class="ramp"></i><span>强</span></div>
+  <div class="actions"><button data-category="0">埃及猫</button><button data-category="1">虎斑猫</button><button data-category="2">斑猫</button></div>
+  <div id="units"></div>
+  <figcaption class="caption" id="target-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">模型给出的三个候选标签 · 未核实猫的品种</a></p>
+ </figure>
+ <details class="deeper"><summary>这些小图各占多大分量？</summary>
+  <p>先选一个答案，比如「埃及猫」。在每张小图上，计算各格的反应增加一点点时，这个答案的原始分数会怎样变。衡量这种变化的量叫梯度。</p>
+  <p>把一张图里各格的梯度取平均，就得到这张图的权重。再把每张图乘上各自的权重，按位置相加。保留大于零的部分，就有了这里的热力图。</p>
+  <p>展示的三张图按加权后的总贡献挑选，各自调亮以便观察。合成时用的是原始数值。</p>
+ </details>
+</section>
+<section id="mask" data-label="遮住一块，重新打分" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>遮挡实验</b><small>盖住一小块图，再把照片交给模型。</small></div>
+  <h2>遮住最亮处，<br>分数就降得最多吗？</h2>
+  <p>模型先给每个选项打分，再把这些分数换算成百分比。这里看的是「埃及猫」换算前的原始分数。</p>
+  <p class="guide">灰块已经盖住热力图最亮的一格。点「鼻子左边」，比较两次分数各降了多少。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>遮挡后重新识别</strong><span>灰块 · 48 × 48 像素</span></div>
+  <canvas id="occlude" width="448" height="448" role="img" aria-label="Chelsea 原图"></canvas>
+  <div class="actions"><button data-patch="47">最亮处</button><button data-patch="37">鼻子左边</button><button data-patch="8">左上方</button></div>
+  <div class="figures" id="impact"></div>
+  <figcaption class="caption" id="mask-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">灰块有 7 × 7 个位置，点按或拖动时就近选取</a></p>
+ </figure>
+ <p id="mask-take" class="take" hidden>遮住最亮处，「埃及猫」的分数下降 1.603。遮住鼻子左边，分数下降 4.729。热力图提示原图中哪些区域可能支持这个答案。遮挡实验测的是换成灰块后，模型的分数变了多少。</p>
+</section>
+<!--sources-->
+<p>《Chelsea the cat》由 Stefan van der Walt 拍摄，来自 <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" target="_blank" rel="noreferrer">scikit-image</a>，采用 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>。沿用第五章 224 × 224 的裁图。标签为 ImageNet 的 Egyptian cat、tiger cat、tabby。这里只解释模型打分。</p>
+<p>使用 <a href="https://github.com/onnx/models/tree/main/validated/vision/classification/squeezenet" target="_blank" rel="noreferrer">SqueezeNet 1.1</a> 的最后一组拼接特征（concat7），对单个类别在 softmax 之前的分数求梯度。三类的合成图分别按自身最大值归一化。同色不代表不同类别得分相等。金框标出原始热力图的峰值格。平滑仅用于显示。</p>
+<p>遮挡时每个颜色通道都填 128，其他像素保持不变。预计算 7 × 7 个位置。分数保留三位小数，差值按显示值计算。灰块本身也可能影响模型。热力图不能单独证明因果关系，遮挡结果也只对应这次干预。</p>
+<p>方法见 <a href="https://arxiv.org/abs/1610.02391" target="_blank" rel="noreferrer">Selvaraju 等的 Grad-CAM 论文</a>、<a href="https://keras.io/examples/vision/grad_cam/" target="_blank" rel="noreferrer">Keras 图解示例</a> 和 <a href="https://arxiv.org/abs/1311.2901" target="_blank" rel="noreferrer">Zeiler 与 Fergus 的遮挡实验</a>。</p>

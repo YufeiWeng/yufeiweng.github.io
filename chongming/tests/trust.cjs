@@ -71,6 +71,52 @@ const tests={
    assert.match(await get('pad-note'),/拦下/)
   }
  },
+ async gradcam({p,click,get,range,layout,width,touch}){
+  const data=require('../media/gradcam.json')
+  assert.deepEqual(data.maps.map(m=>m.peak),[165,166,165])
+  assert.equal(data.scores.length,49)
+  assert.equal(data.original,32.212)
+  for(const opt of [0,1,2]){
+   await click('#spot-ask [value="'+opt+'"]')
+   assert.match(await get('spot-note'),opt===2?/猜中/:/靠下/)
+   for(const v of [0,100]){
+    await range('mix',v);assert.equal(await get('mix-val'),v+'%')
+   }
+   await click('#spot-retry');assert(await p.isHidden('#spot-answer'))
+  }
+  await click('[data-smooth=on]')
+  assert.match(await get('grid-note'),/169/)
+  await click('[data-smooth=off]')
+  const values=new Set()
+  for(const m of [2,0,1]){
+   await click('[data-category="'+m+'"]')
+   assert.deepEqual(await p.locator('#units div').allTextContents(),data.maps[m].channels.map(c=>'第 '+c.number+' 张'))
+   values.add(await p.locator('#combined').evaluate(c=>c.toDataURL()))
+   await layout()
+  }
+  assert.equal(values.size,3)
+  assert(await p.isHidden('#mask-take'))
+  for(const index of [47,37,8]){
+   await click('[data-patch="'+index+'"]')
+   assert.equal(await p.locator('#impact b').nth(1).textContent(),data.scores[index].toFixed(3))
+  }
+  assert(await p.isVisible('#mask-take'))
+  const box=p.locator('#occlude')
+  await box.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+  const r=await box.boundingBox()
+  if(width===1280){
+   for(let i=0;i<49;i++){
+    await p.mouse.click(r.x+(data.starts[i%7]+24)*r.width/224,r.y+(data.starts[Math.floor(i/7)]+24)*r.height/224)
+    assert.equal(await p.locator('#impact b').nth(1).textContent(),data.scores[i].toFixed(3))
+   }
+  }else{
+   const pt={x:r.width*.9,y:r.height*.9}
+   if(touch)await box.tap({position:pt});else await box.click({position:pt})
+  }
+  await box.press('ArrowLeft')
+  assert.match(await get('mask-note'),/第 7 行 · 第 6 列/)
+  assert.equal(await p.locator('#impact b').last().textContent(),'-1.603')
+ },
 }
 const site='https://reader.test/chongming/'
 async function run(b,slug,width){
