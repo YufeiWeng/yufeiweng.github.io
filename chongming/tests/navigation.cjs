@@ -35,10 +35,10 @@ async function bookOrder(p,name){
  const slug=['plate.html','average.html'].includes(name)?'index.html':name
  const expected=['index','edges','convolution','features','cnn','detection','segmentation',
   'language','embedding','attention','pretraining','instruction','clip','multimodal','grounding',
-  'training-data','overfitting','evaluation','generalization','augmentation','transfer','deployment','confidence','ocr','vlm','ct','ct-doctor','ct-reference','ct-split','ct-validation']
+  'training-data','overfitting','evaluation','generalization','augmentation','transfer','deployment','confidence','ocr','vlm','ct','ct-doctor','ct-reference','ct-split']
  assert.equal(await p.textContent('#book'),'全书 23 章')
  assert.deepEqual(await p.locator('.group-caption').allTextContents(),['视觉入门','语言入门','图文入门','视觉实验','专题选读','医学影像'])
- assert.deepEqual(await p.locator('.book-group').evaluateAll(groups=>groups.map(g=>g.querySelectorAll('.chapter-link').length)),[7,5,3,8,2,5])
+ assert.deepEqual(await p.locator('.book-group').evaluateAll(groups=>groups.map(g=>g.querySelectorAll('.chapter-link').length)),[7,5,3,8,2,4])
  assert.deepEqual(await p.locator('.chapter-link').evaluateAll(rows=>rows.map(r=>r.getAttribute('href'))),
   expected.map(s=>s+'.html'===slug?null:s+'.html'),name)
  assert.deepEqual(await p.locator('.chapter-link span').allTextContents(),Array.from({length:23},(_,i)=>String(i+1).padStart(2,'0')))
@@ -61,7 +61,7 @@ async function bookControls(p,mobile){
  const tap=s=>mobile?p.tap(s):p.click(s)
  if(mobile){
   await p.setViewportSize({width:390,height:844})
-  for(const name of ['index','multimodal','overfitting','ct-doctor','ct-reference','ct-split','ct-validation']){
+  for(const name of ['index','multimodal','overfitting','ct-doctor','ct-reference','ct-split']){
    await p.goto(site+name+'.html')
    await ready(p)
    await tap('#book')
@@ -140,7 +140,7 @@ async function readingPosition(p,mobile){
  await p.waitForURL(site+'ct-doctor.html#merge');await ready(p);await frame(p)
  assert.equal(await p.getAttribute('#toc [aria-current]','href'),'#merge')
  await open('index.html')
- for(const invalid of ['attention.html#missing','//outside.test/attention.html#heads','index.html#first#extra','__proto__']){
+ for(const invalid of ['ct-validation.html#counts','attention.html#missing','//outside.test/attention.html#heads','index.html#first#extra','__proto__']){
   await p.evaluate(v=>localStorage.setItem('chongming:reading',v),invalid)
   await tap('#book');await checkPosition(p)
   assert(await p.isHidden('#resume'))
@@ -213,8 +213,8 @@ async function themes(p){
 }
 async function desktop(p){
  const directory=await p.locator('#reading-map').evaluate(e=>JSON.parse(e.textContent))
- assert.equal(Object.keys(directory).length,30)
- assert.equal(Object.values(directory).reduce((n,[,sections])=>n+sections.length,0),162)
+ assert.equal(Object.keys(directory).length,29)
+ assert.equal(Object.values(directory).reduce((n,[,sections])=>n+sections.length,0),159)
  for(const name of pages){
   await p.goto(site+name)
   await ready(p)
@@ -222,6 +222,7 @@ async function desktop(p){
   await p.click('#contents')
   await check(p,true)
   await bookOrder(p,name)
+  assert.equal(await p.locator('a[href*="ct-validation.html"]').count(),0,name)
   const file=['average.html','plate.html'].includes(name)?'index.html':name
   assert.equal(await p.getAttribute('#reading-map','data-page'),file)
   assert.deepEqual(await p.locator('#reading-map').evaluate(e=>JSON.parse(e.textContent)),directory)

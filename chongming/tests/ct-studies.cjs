@@ -81,70 +81,15 @@ async function split({p,tap,txt,layout}){
   await layout()
  }
  assert(await p.isVisible('#sorted'))
+ assert.match(await txt('sorted'),/戊和己的影像只用于测试/)
+ assert.deepEqual(await p.locator('.chapter-end a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['ct-reference.html','#first'])
  assert(await p.isHidden('#choices'))
  await tap('#restart')
  assert(await p.isHidden('#sorted'))
  assert.equal(await p.locator('.bucket.done').count(),0)
  assert((await txt('sort-progress')).includes('0 / 3'))
 }
-async function validation({p,tap,txt,set,layout}){
- const rates=()=>p.locator('#hospitals strong').allTextContents()
- const expected={
-  a:{all:[200,100,84,70],thin:[160,80,72,40],thick:[40,20,12,30]},
-  b:{all:[200,100,66,130],thin:[40,20,18,10],thick:[160,80,48,120]}
- }
- assert.deepEqual(await rates(),['84%','66%'])
- assert(await p.isHidden('#strata-take'))
- for(const guess of ['yes','no']){
-  await tap('[data-guess='+guess+']')
-  assert.deepEqual(await rates(),['90%','90%'])
-  assert(await p.isHidden('#strata-take'))
-  await tap('[data-layer=thick]')
-  assert.deepEqual(await rates(),['60%','60%'])
-  assert(await p.isVisible('#strata-take'))
-  for(const key of ['thin','thick','all']){
-   await tap('[data-layer='+key+']')
-   const numbers=await p.locator('.hospital small').allTextContents()
-   assert.deepEqual(numbers.map(s=>s.match(/\d+/g).map(Number)),Object.values(expected).map(e=>[e[key][0],e[key][2],e[key][1]]))
-   await layout()
-  }
-  await tap('#compare-again')
-  assert.deepEqual(await rates(),['84%','66%'])
-  assert(await p.isHidden('#strata-take'))
- }
- for(const missed of [0,1]){
-  if(missed)await tap('#miss')
-  for(const site of ['a','b']){
-   await tap('[data-hospital='+site+']')
-   for(const g of ['thin','thick','all']){
-    await tap('[data-filter='+g+']')
-    const [scans,ref,original,fp]=expected[site][g],hit=original-missed
-    assert.deepEqual((await txt('cohort')).match(/\d+/g).map(Number),[scans,scans-ref])
-    assert.equal(await txt('rate'),hit+' / '+ref+' ＝ '+(100*hit/ref)+'%')
-    assert.equal(await txt('fp'),fp+' / '+scans+' ＝ '+(fp/scans)+' 处/次')
-    if(missed)assert((await txt('count-note')).includes(100/ref+' 个百分点'))
-   }
-  }
-  await layout()
- }
- await tap('#miss')
- assert.equal(await txt('rate'),'66 / 100 ＝ 66%')
- const verify=async share=>{
-  assert.equal(await p.inputValue('#mix-rate'),String(share))
-  assert.equal(await p.locator('#blocks .thin').count(),share/10)
-  assert.equal(await p.locator('#blocks .thick').count(),10-share/10)
-  assert.equal(await txt('mix-hit'),(60+3*share/10)+' / 100 ＝ '+(60+3*share/10)+'%')
-  assert.equal(await txt('mix-error'),(150-share)+' / 200 ＝ '+((150-share)/200)+' 处')
-  assert.equal(await p.locator('[data-share][aria-pressed=true]').count(),Number([20,50,80].includes(share)))
- }
- for(let share=0;share<=100;share+=10){await set('mix-rate',share);await verify(share)}
- for(const share of [20,80,50]){await tap('[data-share="'+share+'"]');await verify(share)}
- await p.press('#mix-rate','ArrowLeft');await verify(40)
- await tap('#counts details summary')
- await tap('#case-mix details summary')
- assert(await p.locator('#case-mix details[open]').isVisible())
-}
-const labs={reference,split,validation}
+const labs={reference,split}
 async function run(b,width){
  const mobile=width<=780,errors=[]
  const p=await b.newPage({viewport:{width,height:width===320?568:844},isMobile:mobile,hasTouch:mobile,locale:'zh-CN',
