@@ -1,0 +1,66 @@
+<section id="first" data-label="分拣单上有颗星" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第二十五章</span>分布外输入</b><small>跟模型练习时的样本有明显差别的输入。</small></div>
+  <h1>贴纸也会被<br>认成数字？</h1>
+  <p>包裹上的编号被一颗星星盖住了。摄像头只拍到这颗星，分拣机还在等模型报出一个数字。</p>
+  <p class="guide">先不加人工复核规则，只让学过 0 到 9 的模型来答。你猜它会怎么答？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>分拣单</strong><span>编号栏</span></div>
+  <div class="sticker"><canvas id="star" width="280" height="280" role="img" aria-label="编号栏里只有一颗五角星"></canvas><div class="slip-lines"></div></div>
+  <div class="actions" id="guess-ask"><button value="stop">它会说不认识</button><button value="digit">它会选个数字</button></div>
+  <div id="guess-answer" hidden><figcaption class="caption" id="guess-note" role="status"></figcaption><button class="bare" id="guess-retry">重新猜一次</button></div>
+  <p class="credit"><a href="#sources">贴纸为自绘图案 · 浏览器内实时识别</a></p>
+ </figure>
+</section>
+<section id="scores" data-label="模型有哪些选项" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>候选类别</b><small>模型可以从中选择的答案。</small></div>
+  <h2>第十一个选项<br>去哪了？</h2>
+  <p>给人做这道题，我们会加一项「都不是」。这个模型只有十个输出。即使看到贴纸，它也会给 0 到 9 各打一个分。最高分就是它的「信心」。</p>
+  <p class="guide">把星星换成箭头或爱心，看哪个数字排到第一。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>十个选项</strong><span>最高分标红</span></div>
+  <div class="sample-pair"><canvas id="symbol" width="280" height="280" role="img" aria-label=""></canvas><div id="top"></div></div>
+  <div id="roster"></div>
+  <div class="actions"><button data-shape="star">星星</button><button data-shape="arrow">箭头</button><button data-shape="plus">加号</button><button data-shape="heart">爱心</button></div>
+  <figcaption class="caption" id="score-note" role="status"></figcaption>
+ </figure>
+ <p class="take">这类输入和模型练习时的手写数字很不一样。我们想在分拣前把它们挑出来，这件事叫「分布外检测」，也常写作 OOD 检测。</p>
+</section>
+<section id="screen" data-label="门槛能挡住贴纸吗" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>筛查</b><small>先找出可能不适合直接处理的输入。</small></div>
+  <h2>哪些贴纸<br>混过去了？</h2>
+  <p>沿用<a href="abstention.html#batch">上一章的规则</a>。信心达到门槛就放行，低于门槛就拦下。这里有四张手写数字和四张贴纸。</p>
+  <p class="guide">换几个门槛试试。能拦下所有贴纸，同时放行所有手写数字吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>八张小样</strong><span>逐张看分数</span></div>
+  <div id="cards"></div>
+  <div class="actions"><button data-cut="70">70%</button><button data-cut="90">90%</button><button data-cut="99">99%</button></div>
+  <figcaption class="caption" id="miss-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">有意挑选的小样 · 不代表总体表现</a></p>
+ </figure>
+ <p class="take" id="miss-take" hidden>有的贴纸得分比手写数字还高。要拦下这样的贴纸，得分更低的数字也会被拦下。</p>
+</section>
+<section id="draw" data-label="画一个新符号" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>动手试</b><small>把自己的笔画交给同一个模型。</small></div>
+  <h2>你能画个让它<br>很有把握的符号吗？</h2>
+  <p>画一颗心、一把伞，或者随手画条波浪线。看看模型最偏向哪个数字。</p>
+  <p class="guide">这次把门槛固定在 90%。在方格里画，或点按钮选个图案。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>随手画</strong><span>笔画只留在本机</span></div>
+  <div class="sample-pair"><canvas id="pad" width="448" height="448" role="img" aria-label="用手指或鼠标画符号，也可使用下面的示例按钮"></canvas><div id="draw-result" class="tick" role="status">等你落笔</div></div>
+  <div class="actions"><button data-pen="triangle">三角形</button><button data-pen="cross">叉号</button><button data-pen="undo">撤一笔</button><button data-pen="clear">清空</button></div>
+  <figcaption class="caption" id="pad-note" role="status">画完一笔，松手看结果。</figcaption>
+ </figure>
+ <p class="take">给 8 打了高分，图上却可能只有一颗星。模型究竟看中了图里的哪些线索？下一章，回到 Chelsea 的照片里找找看。</p>
+</section>
+<!--sources-->
+<p>手写数字使用与<a href="generalization.html">第十九章</a>相同的 0、1、2、18 号测试样本和居中模型。<a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">Keras · MNIST</a> 手写数字源自 NIST，由 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 等整理。© Yann LeCun、Corinna Cortes。图样及其变体按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 提供。</p>
+<p>贴纸用本站自制笔画绘成。手绘和贴纸按第五章的流程缩放、居中，变成 28 × 28 格。不同浏览器对笔画边缘的处理可能略有差异。最高分按未舍入的数值比较。画板不会上传或存储笔画。</p>
+<p>参考 <a href="https://arxiv.org/abs/1610.02136" target="_blank" rel="noreferrer">Hendrycks 与 Gimpel 的分布外检测基线</a>。这里试的是一种简单方法。分布外也可能是熟悉类别换了成像条件。实际筛查要在有代表性的已知和陌生样本上分别验证，分数高低不能证明某张图属于哪一类。</p>

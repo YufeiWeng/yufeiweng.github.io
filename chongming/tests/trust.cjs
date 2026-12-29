@@ -28,6 +28,49 @@ const tests={
   await click('[data-offset="3"]')
   assert.match(await get('offset-note'),/405 件/);assert(await p.isVisible('#station-take'))
  },
+ async ood({p,click,get,layout,touch,width}){
+  assert(await p.isHidden('#guess-answer'))
+  for(const pick of ['stop','digit']){
+   await click('#guess-ask [value='+pick+']')
+   assert.match(await get('guess-note'),/读成了 8.*99.9%/)
+   await click('#guess-retry')
+  }
+  for(const [key,digit] of [['arrow',3],['plus',1],['heart',5],['star',8]]){
+   await click('[data-shape='+key+']')
+   assert.equal(await p.textContent('#top b'),String(digit))
+   assert.equal(await p.textContent('#roster .hot'),String(digit))
+  }
+  for(const [cut,stop,pass] of [[70,0,3],[90,1,2],[99,1,1]]){
+   await click('[data-cut="'+cut+'"]')
+   assert.deepEqual((await get('miss-note')).match(/\d+/g).map(Number),[stop,pass])
+   assert.equal(await p.locator('#cards .stop').count(),stop+4-pass)
+  }
+  await click('[data-pen=triangle]');assert(await p.isVisible('#draw-result b'))
+  await click('[data-pen=undo]');assert.match(await get('draw-result'),/等你/)
+  await click('[data-pen=cross]');await click('[data-pen=clear]')
+  await p.locator('#pad').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+  const r=await p.locator('#pad').boundingBox(),x=r.x+r.width/2
+  if(touch){
+   const cd=await p.context().newCDPSession(p)
+   for(const [type,t] of [['touchStart',.2],['touchMove',.5],['touchMove',.7],['touchEnd',0]]){
+    await cd.send('Input.dispatchTouchEvent',{type,touchPoints:t?[{x,y:r.y+t*r.height}]:[]})
+   }
+   await cd.detach()
+  }else{
+   await p.mouse.move(x,r.y+r.height*.2);await p.mouse.down()
+   await p.mouse.move(x,r.y+r.height*.7,{steps:5});await p.mouse.up()
+  }
+  await p.waitForSelector('#draw-result b')
+  await layout();await click('[data-pen=clear]')
+  assert(await p.isHidden('#draw-result b'))
+  if(width===1280){
+   const pts=[[24,50],[160,198],[18,190]].map(([x,y])=>[r.x+x*r.width/224,r.y+y*r.height/224])
+   await p.mouse.move(...pts[0]);await p.mouse.down()
+   await p.mouse.move(...pts[1]);await p.mouse.move(...pts[2]);await p.mouse.up()
+   assert.match(await get('draw-result'),/＜90%/)
+   assert.match(await get('pad-note'),/拦下/)
+  }
+ },
 }
 const site='https://reader.test/chongming/'
 async function run(b,slug,width){

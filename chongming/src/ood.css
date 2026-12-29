@@ -1,0 +1,18 @@
+.sticker{background:#d3a572;padding:19px 8%;border-radius:9px;display:grid;grid-template-columns:58% 1fr;gap:7%;align-items:center;box-shadow:inset 0 -4px 0 #5c30162e}
+.sticker #star{border:7px solid #fffbeb;transform:rotate(-3deg);box-shadow:1px 3px 8px #774e3c60}
+.slip-lines{height:75%;background:repeating-linear-gradient(#7c5129 0 3px,transparent 3px 20px);opacity:.53;position:relative}
+.slip-lines:after{content:"";position:absolute;bottom:0;width:100%;height:34%;background:repeating-linear-gradient(90deg,#391e0e 0 2px,#dfc09a 2px 4px,#391e0e 4px 9px,#dfc09a 9px 15px)}
+.sample-pair{display:grid;grid-template-columns:46% minmax(0,1fr);gap:5%;align-items:center}
+#top b,#draw-result b{display:block;font:500 40px/1.3 var(--serif);color:var(--red)}
+#top,#draw-result{text-align:center;font-size:15px}
+#roster{height:138px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:16px}
+#roster div{display:flex;flex-direction:column;justify-content:end;align-items:center;border-bottom:1px solid var(--border);font-size:14px}
+#roster i{background:var(--jade);width:75%;border-radius:4px 4px 0 0;min-height:2px}
+#roster .hot i{background:var(--red)}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}
+#cards div{font-size:14px;color:var(--jade);text-align:center;line-height:1.6}
+#cards .stop{color:var(--red)}
+#cards b{display:block;font-size:13px;font-weight:500;color:var(--body);margin-top:5px}
+#pad{touch-action:none;cursor:crosshair;background:#153940}
+.ood #draw .sample-pair{grid-template-columns:58% minmax(0,1fr)}
+@media(max-width:460px){#cards b{font-size:12px}.ood .lab .actions button{font-size:13px}}
