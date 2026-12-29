@@ -1,7 +1,7 @@
 // New chapters share the existing reader layout. Only built lessons appear in navigation.
 const first=['index','edges','convolution','features','cnn','detection','segmentation']
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
-const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const ocr={slug:'ocr',name:'OCR 文字识别'}
 const doctor={slug:'ct-doctor',name:'AI 怎么找肺结节'}
@@ -26,6 +26,7 @@ const lessons=[
  {slug:'transfer',name:'迁移学习',series:'视觉实验',title:'各给五张图，能分清 8 和 9 吗？',description:'让一个只学过 0 到 7 的网络改认 8 和 9。拆开特征提取和分类，比较使用已有经验与从零开始的结果。',images:[],records:['transfer'],scripts:['field']},
  {slug:'deployment',name:'模型部署',series:'视觉实验',title:'断了网，手机还能认字吗？',description:'在浏览器里手写一个数字，逐步看模型怎样接收图片、给出答案，再比较权重量化前后的大小和实测效果。',images:[],records:['pocket'],scripts:['mnist','field']},
  {slug:'confidence',name:'AI 的信心可靠吗？',series:'视觉实验',title:'有九成九的把握，也会读错吗？',description:'用真实手写数字检验 AI 的置信度。先试着分拣一个包裹，再用两批图校准模型报出的把握，看看相机挪动后会发生什么。',images:[],records:['shift','confidence'],scripts:['mnist','field']},
+ {slug:'abstention',name:'拒识与人工复核',series:'可信 AI',title:'AI 什么时候该说「我不知道」？',description:'给分拣机设置门槛。用同一批 5,000 张手写单，核对自动分错和转交人工的件数。',images:[],records:['confidence','shift'],scripts:['mnist','field','trust']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
@@ -46,7 +47,7 @@ module.exports=function addReadings(pages,chapter,read){
   const data=Object.fromEntries(records.map(key=>[key,JSON.parse(read('media/'+key+'.json'))]))
   pages[slug+'.html']=chapter('reading',images,['reading',...(item.scripts||[]),slug],'lesson.css')
    .replace(/{{(\w+)}}/g,(_,k)=>fields[k])
-   .replace('/*readingStyles*/',()=>read('src/reading.css')+(study>=0?read('src/ct-study.css'):'')+(item.scripts?.includes('field')?read('src/field.css'):'')+read('src/'+slug+'.css'))
+   .replace('/*readingStyles*/',()=>read('src/reading.css')+(study>=0?read('src/ct-study.css'):'')+(item.series==='可信 AI'?read('src/trust.css'):'')+(item.scripts?.includes('field')?read('src/field.css'):'')+read('src/'+slug+'.css'))
    .replace('/*records*/{}',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
  }
  pages['ocr.html']=require('./src/ocr/build.cjs')()
@@ -54,7 +55,7 @@ module.exports=function addReadings(pages,chapter,read){
  // One reading order for every chapter and elective, including the two pixel deep links.
  const groups=[
   ['视觉入门',all.slice(0,7)],['语言入门',all.slice(7,12)],
-  ['图文入门',all.slice(12,15)],['视觉实验',all.slice(15)],
+  ['图文入门',all.slice(12,15)],['视觉实验',all.slice(15,23)],['可信 AI',all.slice(23)],
   ['专题选读',[ocr,bonus]],['医学影像',[{slug:'ct',name:'看懂胸部 CT'},doctor,...studies]]
  ]
  const title='全书 '+all.length+' 章'

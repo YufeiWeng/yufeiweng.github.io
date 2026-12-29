@@ -1,0 +1,17 @@
+.lane{position:relative;background:#153940;border-radius:10px;overflow:hidden}
+.lane svg{width:100%}
+.lane span{background:#28535b;position:absolute;inset-inline-end:4%;top:21.6%;transform:translateY(-50%);font-size:clamp(12px,2vw,16px);color:#fffbe7}
+.lane span:last-child{top:78.4%}
+.lane path.rails,.lane path.dashes,#trail{fill:none;stroke-width:68;stroke:#28535b}
+.lane path.dashes{stroke:#a3c5bc;stroke-width:2;stroke-dasharray:8 8}
+#trail{stroke:#ffda8a;stroke-width:4}
+.station-view{display:grid;grid-template-columns:28% minmax(0,1fr);gap:5%;align-items:center}
+.abstention .meter{grid-template-columns:auto 1fr auto;font-size:14px;gap:6px}
+#station-bars .meter:last-child i{background:var(--red)}
+#station-bars .meter:last-child b{color:var(--red)}
+#limit-items .meter{grid-template-columns:4em 1fr 5em}
+#limit-items .meter.hot i{background:#ad7850}
+#limit-items .tick{text-align:right}
+#limit-items .track{background:linear-gradient(90deg,var(--shade) 49.7%,var(--ink) 49.7% 50.3%,var(--shade) 50.3%)}
+#limit-items .track i{opacity:.83}
+@media(max-width:440px){.station-view{gap:3%}.abstention .meter{font-size:13px}.lane span{inset-inline-end:3%}}

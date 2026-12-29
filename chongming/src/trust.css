@@ -1,0 +1,33 @@
+/* Short exhibits share the book's ink, paper and vermilion. */
+.reading .lab .capline,.reading .legend-line{display:flex;justify-content:space-between;align-items:center;gap:6px;line-height:1.5;font-size:14px}
+.reading .capline{margin-bottom:14px;color:var(--muted)}
+.reading .capline strong{font:600 18px/1.5 var(--serif);color:var(--ink)}
+.reading .capline b,.reading .outcome b{color:var(--jade)}
+.reading .outcome{margin-top:12px;text-align:center;line-height:1.7;font-size:15px}
+.reading .lab .actions button{font-size:15px;line-height:1.45;padding-block:8px;min-height:44px}
+.reading .lab .bare{display:block;margin:2px auto 0;color:var(--red);min-height:44px}
+.reading .actions button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.reading .lab .caption{min-height:0}
+.reading .lab .slider{gap:10px}
+.reading .slider input{min-width:0}
+.reading .ink{background:#153940;color:#fff7de}
+.reading .figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;align-items:baseline;font-size:14px;line-height:1.6;margin:14px 0}
+.reading .figures b{display:block;font-size:clamp(19px,3.9vw,25px);font-weight:500;color:var(--ink)}
+.reading .figures span+span{border-left:1px solid var(--border)}
+.reading .figures .ok b{color:var(--jade)}
+.reading .figures .warn b{color:var(--red)}
+.reading .stages{display:flex;border-radius:6px;height:20px;overflow:hidden;background:var(--shade)}
+.stages i{display:block;background:var(--jade)}
+.stages i:nth-child(2){background:repeating-linear-gradient(125deg,#be8a44,#be8a44 4px,#d9ae70 4px,#d9ae70 8px)}
+.stages i:last-child{background:var(--red)}
+.reading .tick{text-align:center;line-height:1.6;font-size:14px;color:var(--muted)}
+.reading .lab .key{padding:10px 12px;border-radius:7px;background:var(--bg);font-size:15px;text-align:center;line-height:1.7;margin:12px 0 0}
+.reading .lab .key:empty{display:none}
+.reading .actions button:focus-visible{outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){.stages i{transition:width .32s ease}}
+@media(max-width:480px),(min-width:781px) and (max-width:940px){
+ .reading .lab .actions button,.reading .lab .slider,.reading .lab .key{font-size:14px}
+ .reading .lab .capline,.reading .figures,.reading .legend-line{font-size:13px}
+ .reading .capline strong{font-size:16px}
+ .reading .lab .slider{gap:6px}
+}
