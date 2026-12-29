@@ -1386,6 +1386,10 @@ startReading()
     let path = '/' + id + '/'
     try {
       const { chapter, section } = JSON.parse(sessionStorage.getItem(key(id)) || '{}')
+      if (chapter && chapter === other.dataset.retired) {
+        other.href = path
+        return
+      }
       if (id === 'chongming' && /^[a-z-]+\.html$/.test(chapter)) path += chapter
       if (/^[\w-]+$/.test(section || '')) path += '#' + section
     } catch {}

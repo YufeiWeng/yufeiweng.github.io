@@ -2318,7 +2318,7 @@ dialog.ops {
   <path fill-rule="evenodd" d="M70 68L75 60Q80 57.5 84 54L96 65L95 69Q100 78 109 84Q108.3 88 104 92L98 93.5L104 86.2L100 86.2L94 94Q91 95 88 92C83 87 71 89 64 85A10.8 10.8 0 0 0 70 68ZM78 65C81 70 84 69 89 70Q87 65 78 65Z"/>
 </svg><b>神机</b></summary>
    <div class="reader-list" role="group" aria-label="AI 科普">
-    <a data-reader="chongming" href="/chongming/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true" color="#983e30" fill="currentColor">
+    <a data-reader="chongming" href="/chongming/" data-retired="ct-validation.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true" color="#983e30" fill="currentColor">
   <style>@media (prefers-color-scheme:dark){svg:root{color:#ffab96}}</style>
   <path fill-rule="evenodd" d="M0 10C9.5 21 21 25 34 22C48 18.8 57 24.1 64 35C55 31.2 53 38 46 43C32 53 22 42 9 48Q15.4 38 23 31C13 31 6 25.5 0 10Z
     M17.9 41Q38 18.7 55 30.7C40 47.5 32.4 43 17.9 41Z"/>
@@ -5624,6 +5624,10 @@ go(location.hash.slice(1));
     let path = '/' + id + '/'
     try {
       const { chapter, section } = JSON.parse(sessionStorage.getItem(key(id)) || '{}')
+      if (chapter && chapter === other.dataset.retired) {
+        other.href = path
+        return
+      }
       if (id === 'chongming' && /^[a-z-]+\.html$/.test(chapter)) path += chapter
       if (/^[\w-]+$/.test(section || '')) path += '#' + section
     } catch {}

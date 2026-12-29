@@ -109,6 +109,14 @@ async function check(browser, width, blocked = false) {
     await page.waitForSelector('#case-success [data-k="view"]')
     await click('#case-success [data-k="choice"][data-v="2"]')
     assert.match(await page.innerText('#case-success .judgement'), /判断正确/)
+    if (!blocked) {
+      await page.evaluate(() => sessionStorage.setItem('ai:position:chongming', JSON.stringify({chapter:'ct-validation.html', section:'counts'})))
+      await page.reload()
+      await openSwitcher('神机', 'b')
+      await click('.reader-list a[data-reader="chongming"]')
+      await expectLocation('/chongming/')
+      await page.waitForSelector('body[data-ready="1"]')
+    }
     assert.deepEqual(errors, [])
     console.log('PASS', origin, width, blocked ? 'without session storage' : 'both reading positions')
   } catch (err) {
