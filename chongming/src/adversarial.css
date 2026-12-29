@@ -1,0 +1,15 @@
+.digits,.adversarial .sample{color:var(--muted);text-align:center;font-size:15px;line-height:1.65}
+.digits canvas{max-width:210px;margin:0 auto 6px;border-radius:7px}
+.digits b{display:block;font:600 21px/1.65 var(--serif);color:var(--ink)}
+.adversarial #answers{grid-template-columns:1fr 1fr;gap:12px}
+#probabilities .meter{grid-template-columns:4em minmax(0,1fr) 4em}
+.adversarial .sample{display:flex;align-items:center;gap:15px;justify-content:center}
+.adversarial .sample canvas{width:25%;max-width:90px}
+.trail{margin:15px 0 4px;font-size:14px;line-height:1.8}
+.steps{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:2px}
+.steps span{background:var(--sea);color:var(--jade);text-align:center;border-radius:3px;font-size:clamp(13px,2vw,16px);line-height:2.1}
+.steps .miss{background:var(--redpale);color:var(--red);font-weight:700;text-decoration:underline}
+@media(max-width:480px),(min-width:781px) and (max-width:940px){
+ .steps{gap:1px}
+ .adversarial #equal-ask button{padding-inline:3px}
+}

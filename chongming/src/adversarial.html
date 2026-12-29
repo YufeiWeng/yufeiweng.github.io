@@ -1,0 +1,85 @@
+<section id="first" data-label="模型读到同一个数吗" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第二十七章</span>对抗样本</b><small>为了让模型出错而特意改过的输入。</small></div>
+  <h1>还是同一个 7，<br>分拣机会怎么读？</h1>
+  <p>快递单上写了个 7。我们复制一份，只把一些格子调亮或调暗一点。你看第二张，写的还是 7 吗？</p>
+  <p class="guide">让同一台分拣机读这两张单子。猜猜它会给出相同的答案吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>两张分拣单</strong><span>28 × 28 格</span></div>
+  <div class="pair digits">
+   <div><canvas id="plain" width="280" height="280" role="img" aria-label=""></canvas>原图</div>
+   <div><canvas id="touched" width="280" height="280" role="img" aria-label=""></canvas>改动后</div>
+  </div>
+  <div class="actions" id="equal-ask"><button value="yes">会读成同一个数</button><button value="no">会读成不同的数</button></div>
+  <div id="equal-answer" hidden>
+   <div class="figures" id="answers"></div>
+   <figcaption class="caption" id="equal-note" role="status"></figcaption>
+   <button class="bare" id="equal-retry">重新猜一次</button>
+  </div>
+  <p class="credit"><a href="#sources">MNIST · 第十九章模型在本机识别</a></p>
+ </figure>
+</section>
+<section id="difference" data-label="找出变动的格子" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>扰动</b><small>加在原图上的微小变化。</small></div>
+  <h2>到底改了哪些格子？</h2>
+  <p>每格的亮度从 0 到 255。刚才那张图，每格最多改了 8 级。把改动单独画出来，就能看出它们分布在哪里。</p>
+  <p class="guide">把滑块拉到 0，再慢慢推到 8。蓝色标出调暗的格子，橙色标出调亮的格子。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>拆开看</strong><span>差异用颜色放大显示</span></div>
+  <div class="pair digits">
+   <div><canvas id="preview" width="280" height="280" role="img" aria-label=""></canvas>交给模型的图</div>
+   <div><canvas id="delta" width="280" height="280" role="img" aria-label=""></canvas>只看改动</div>
+  </div>
+  <div class="slider"><label for="strength">每格最多改</label><input id="strength" type="range" min="0" max="16" value="8"><output id="strength-val" for="strength"></output></div>
+  <div class="figures" id="counts"></div>
+  <figcaption class="caption" id="delta-note" role="status"></figcaption>
+ </figure>
+ <details class="deeper"><summary>怎么决定哪格调亮、哪格调暗？</summary>
+<p>上一章用梯度看哪些线索支持一个答案。这次我们从正确答案 7 出发，问一个更具体的问题。只动某一格，往哪个方向调，模型给 7 的分数更容易往下掉？</p>
+<p>在原图上算出每格的方向，再让许多格一起沿着各自的方向走一小步。单看一格变化很小，合起来却可能改变排名。这些方向只描述原图附近的趋势，走远了未必还准。</p></details>
+</section>
+<section id="shuffle" data-label="把改动打乱" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>对照实验</b><small>保持改动量相同，只换位置。</small></div>
+  <h2>改得一样多，<br>结果也一样吗？</h2>
+  <p>左图沿用刚才的改法。每一格调亮还是调暗，要看哪个方向更容易让模型给 7 的分数降低。右图只打乱改动的位置。两边调亮、调暗的格数和幅度完全相同。</p>
+  <p class="guide">慢慢增加改动，看看哪边先改口。横条表示模型给正确答案 7 的分数。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>同一个 7</strong><span>两种改法</span></div>
+  <div class="pair digits">
+   <div><canvas id="guided" width="280" height="280" role="img" aria-label=""></canvas>按方向改<b id="left-pick"></b></div>
+   <div><canvas id="randomized" width="280" height="280" role="img" aria-label=""></canvas>打乱位置<b id="right-pick"></b></div>
+  </div>
+  <div class="slider"><label for="amount">每格最多改</label><input id="amount" type="range" min="0" max="16" value="0"><output id="amount-val" for="amount"></output></div>
+  <div id="probabilities"></div>
+  <div class="actions"><button id="crossing">找到第一次改口</button><button id="clear">回到原图</button></div>
+  <figcaption class="caption" id="shuffle-note" role="status"></figcaption>
+ </figure>
+</section>
+<section id="repeat" data-label="换几张手写单" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>稳健性</b><small>输入稍有变化，模型还能不能答对。</small></div>
+  <h2>打乱以后，<br>就一定认得对吗？</h2>
+  <p>每格写着模型读出的数字。第一格用原图，往右一格，允许的最大改动就增加 1 级，直到 16 级。红色下划线标出读错的数字。</p>
+  <p class="guide">试试两张不同的 2。有没有哪一张，打乱以后也会读错？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-sample="0">7</button><button data-sample="1">2 甲</button><button data-sample="2">3</button><button data-sample="3">2 乙</button></div>
+  <div class="sample"><canvas id="hand" width="280" height="280" role="img" aria-label=""></canvas><span id="hand-note"></span></div>
+  <div class="trail" id="guided-trail"></div>
+  <div class="trail" id="random-trail"></div>
+  <div class="legend-line"><span>原图</span><span>每格最多改 16 级</span></div>
+  <figcaption class="caption" id="repeat-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">4 张特意挑选的手写单 · 136 次实测</a></p>
+ </figure>
+ <p class="take">这几张图说明，改在哪里会影响结果，随意打乱也可能让模型认错。要知道日常分拣时有多少单子会出错，还得看有代表性的一整批单子。</p>
+</section>
+<!--sources-->
+<p><a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">Keras · MNIST</a> 手写数字源自 NIST，由 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 等整理。© Yann LeCun、Corinna Cortes。图样及其变体按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 提供。</p>
+<p>从 MNIST 测试集特意选了编号 111、1、200、536 的四张图（从 0 开始计数），按<a href="generalization.html">第十九章</a>的方法缩放并居中。显示时用金色表示亮部，模型只读灰度。所用网络固定，分拣场景为教学模拟。</p>
+<p>参考 <a href="https://arxiv.org/abs/1412.6572" target="_blank" rel="noreferrer">Goodfellow 等的论文</a> 和 <a href="https://docs.pytorch.org/tutorials/beginner/fgsm_tutorial.html" target="_blank" rel="noreferrer">PyTorch 教程</a>。沿交叉熵损失对输入的梯度符号方向，最多改变 16 级，限制在 0 到 255 之间。滑块按比例缩放这一次算出的改动，中间保留小数。打乱时仅在不会越界的格子之间交换，保留全部带正负号的改动数值。</p>
+<p>前面三组实验用浏览器里的模型即时计算。最后两排展示同一组权重在 PyTorch 上预先算好的结果。每张图只打乱一次。这些样例无法估计日常误识率，也不说明其他模型会同样出错。</p>

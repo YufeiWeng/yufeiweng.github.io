@@ -117,6 +117,56 @@ const tests={
   assert.match(await get('mask-note'),/第 7 行 · 第 6 列/)
   assert.equal(await p.locator('#impact b').last().textContent(),'-1.603')
  },
+ async adversarial({p,click,get,range,layout,width}){
+  const {maximum,samples}=require('../media/adversarial.json')
+  const {runs}=samples[0]
+  if(width===1280){
+   const observed=await p.evaluate(()=>{
+    const model=digitModel(records.shift.weights),{samples,maximum}=records.adversarial
+    return samples.map(s=>s.runs.map(r=>{
+     const img=atob(s.pixels),delta=atob(r.changes)
+     return r.top.map((_,i)=>{
+      const result=model(Float32Array.from(img,(ch,j)=>(ch.charCodeAt(0)+(delta.charCodeAt(j)-maximum)*i/maximum)/255))
+      return [result.rank[0],result.scores[s.label]]
+     })
+    }))
+   })
+   for(const [i,s] of samples.entries()){
+    const ordered=s.runs.map(r=>Buffer.from(r.changes,'base64').sort())
+    assert.deepEqual(ordered[0],ordered[1])
+    for(const [k,r] of s.runs.entries())for(const [j,index] of r.top.entries()){
+     assert.equal(observed[i][k][j][0],index)
+     assert(Math.abs(observed[i][k][j][1]-r.scores[j])<.001)
+    }
+   }
+  }
+  for(const v of ['no','yes']){
+   assert(await p.isHidden('#equal-answer'))
+   await click('#equal-ask [value="'+v+'"]')
+   assert.deepEqual(await p.locator('#answers b').allTextContents(),['7','1'])
+   await layout();await click('#equal-retry')
+  }
+  const diff=[...Buffer.from(runs[0].changes,'base64')].map(v=>v-maximum)
+  for(const v of [0,5,6,8,16]){
+   await range('strength',v)
+   const expected=v?[diff.filter(n=>n>0).length,diff.filter(n=>n<0).length,diff.filter(n=>!n).length]:[0,0,784]
+   assert.deepEqual((await p.locator('#counts b').allTextContents()).map(Number),expected)
+   assert((await get('delta-note')).includes(String(runs[0].top[v])))
+   await range('amount',v)
+   assert.deepEqual(await p.locator('#shuffle .digits b').allTextContents(),runs.map(r=>'读成 '+r.top[v]))
+   assert.deepEqual(await p.locator('#probabilities b').allTextContents(),runs.map(r=>r.scores[v].toFixed(1)+'%'))
+  }
+  await click('#crossing')
+  assert.equal(await p.inputValue('#amount'),'6')
+  await click('#clear')
+  assert.equal(await p.inputValue('#amount'),'0')
+  for(const [i,s] of samples.entries()){
+   await click('[data-sample="'+i+'"]')
+   assert.deepEqual(await p.locator('.steps span').allTextContents(),s.runs.flatMap(r=>r.top.map(String)))
+   assert.equal(await p.locator('#random-trail .miss').count(),i===3?4:0)
+  }
+  assert.match(await get('repeat-note'),/13 级/)
+ },
 }
 const site='https://reader.test/chongming/'
 async function run(b,slug,width){

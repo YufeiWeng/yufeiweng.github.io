@@ -1,7 +1,7 @@
 // New chapters share the existing reader layout. Only built lessons appear in navigation.
 const first=['index','edges','convolution','features','cnn','detection','segmentation']
 const names=['像素','边缘','滤镜与卷积','特征','卷积神经网络','目标检测','图像分割']
-const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五','二十六']
+const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五','二十六','二十七']
 const bonus={slug:'vlm',name:'看图问答',series:'图文入门',title:'一张合影，能看出多少事？',description:'换个问题，看看视觉语言模型怎样回答。用同一张三猫合影，分清图里的事实、推测和创作。',images:['courtyard'],records:['vlm','segmentation']}
 const ocr={slug:'ocr',name:'OCR 文字识别'}
 const doctor={slug:'ct-doctor',name:'AI 怎么找肺结节'}
@@ -29,6 +29,7 @@ const lessons=[
  {slug:'abstention',name:'拒识与人工复核',series:'可信 AI',title:'AI 什么时候该说「我不知道」？',description:'给分拣机设置门槛。用同一批 5,000 张手写单，核对自动分错和转交人工的件数。',images:[],records:['confidence','shift'],scripts:['mnist','field','trust']},
  {slug:'ood',name:'分布外检测',series:'可信 AI',title:'贴纸也会被认成数字？',description:'让数字识别器试读几枚符号，再亲手画一个，看看信心能不能筛出陌生的输入。',images:[],records:['shift'],scripts:['mnist','field','trust']},
  {slug:'gradcam',name:'Grad-CAM 热力图',series:'可信 AI',title:'AI 认出猫，靠的是哪里？',description:'在 Chelsea 的照片上点选位置，比较热力图与实际遮挡的结果。',images:['cnn-input'],records:['gradcam'],scripts:['trust']},
+ {slug:'adversarial',name:'对抗样本',series:'可信 AI',title:'还是同一个 7，分拣机会怎么读？',description:'对照两种幅度相同的像素变化，亲手找到手写数字改判的位置。',images:[],records:['shift','adversarial'],scripts:['mnist','field','trust']},
 ]
 module.exports=function addReadings(pages,chapter,read){
  const all=[...first.map((slug,i)=>({slug,name:names[i]})),...lessons]
