@@ -167,6 +167,52 @@ const tests={
   }
   assert.match(await get('repeat-note'),/13 级/)
  },
+ async bias({p,click,get,layout}){
+  const {sample,metrics}=require('../media/bias.json')
+  assert.equal(sample.label,7)
+  assert.equal(sample.data,require('../media/shift.json').samples[0].data)
+  const faint=Buffer.from(sample.faded,'base64')
+  for(const [i,n] of Buffer.from(sample.data,'base64').entries()){
+   assert(Math.abs(faint[i]-n*.35)<.50001)
+  }
+  for(const value of ['both','one','none']){
+   assert(await p.isHidden('#route-answer'))
+   await click('#route-ask [value="'+value+'"]')
+   assert.deepEqual(await p.locator('#destinations div').allTextContents(),['99.8%自动分拣','86.6%交给人看'])
+   assert.equal((await get('route-note')).includes('猜中了'),value==='one')
+   await layout();await click('#route-retry')
+  }
+  for(const [key,counts] of [[0,[9614,9584]],[1,[1189,7516]],[0,[9614,9584]]]){
+   await click('[data-metric="'+key+'"]')
+   assert.equal(await p.isVisible('#group-take'),key===1)
+   assert.deepEqual(await p.locator('#breakdown .track i').evaluateAll(els=>els.map(e=>parseFloat(e.style.width))),counts.map(n=>n/100))
+  }
+  for(const [i,groups] of metrics.entries()){
+   await click('[data-lesson="'+i+'"]')
+   assert.equal(await p.locator('#exercise i.light').count(),i*10)
+   assert.deepEqual(await p.locator('#workload .track i').evaluateAll(els=>els.map(e=>parseFloat(e.style.width))),groups.map(g=>g.totals[2][0]/100))
+   assert.match(await get('practice-note'),i?/2,325.*4,002/:/6,327/)
+   await click('[data-training="'+i+'"]')
+   for(const cut of [3,2,1,0]){
+    await click('[data-threshold="'+cut+'"]')
+    const td=await p.locator('#balance td').allTextContents()
+    assert.deepEqual(td.map(v=>Number(v.replace(/,/g,''))),groups.flatMap(g=>g.totals[cut]))
+    const note=await get('trade-note')
+    if(cut===0)assert.match(note,/都不用复核/)
+    else if(i===0){
+     const [count,mistakes]=groups[1].totals[cut]
+     assert(note.includes(count.toLocaleString('en-US'))&&note.includes((10000-count).toLocaleString('en-US')))
+     assert(note.includes(mistakes?'分错了 '+mistakes+' 张':'全读对了'))
+    }else{
+     const [before,errors]=metrics[0][1].totals[cut]
+     const [after,changed]=groups[1].totals[cut]
+     assert(note.includes('少复核 '+(before-after).toLocaleString('en-US')))
+     assert(note.includes('从 '+errors+' 张增加到 '+changed+' 张'))
+    }
+    await layout()
+   }
+  }
+ },
 }
 const site='https://reader.test/chongming/'
 async function run(b,slug,width){

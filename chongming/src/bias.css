@@ -1,0 +1,29 @@
+.slips,#destinations{line-height:1.65;text-align:center;font-size:15px;color:var(--muted)}
+.slips canvas{max-width:195px;margin:0 auto 6px}
+#destinations{margin:12px 0}
+#destinations div{background:var(--sea);color:var(--jade);border-radius:8px;padding:8px}
+#destinations div.check{background:var(--redpale);color:var(--red)}
+#destinations b{display:block;font-size:21px}
+.stat{margin:20px 0}
+.stat .legend-line{font-size:15px}
+.stat .track{margin-top:8px;height:18px}
+.stat+.stat i{background:repeating-linear-gradient(120deg,#c28a43,#c28a43 4px,#d8a660 4px,#d8a660 7px)}
+.swatch{display:flex;gap:1%;margin:15px 0 7px;justify-content:space-between}
+.swatch i{height:27px;flex:1;background:var(--jade);border-radius:3px}
+.swatch .light{opacity:.35}
+.balance{margin-top:15px;border-spacing:0;text-align:right;font-variant-numeric:tabular-nums;width:100%;line-height:1.55}
+.balance caption{font-size:14px;color:var(--muted);padding:6px}
+.balance th,.balance td{font-weight:400;padding:12px 5px;border-bottom:1px solid var(--border)}
+.balance th{font-size:15px}
+.balance th:first-child{text-align:left}
+.balance td{color:var(--jade);font-size:21px}
+.balance td:last-child{color:var(--red)}
+@media(max-width:470px),(min-width:781px) and (max-width:940px){
+ .bias .lab .actions button{padding-inline:3px}
+ .balance th{font-size:14px;padding-inline:2px}
+ .balance td{font-size:18px}
+}
+#exercise-note{margin-bottom:22px}
+#practice .capline{flex-wrap:wrap;margin-bottom:0}
+#practice .capline strong{font-size:16px}
+#practice .stat{margin-top:10px}

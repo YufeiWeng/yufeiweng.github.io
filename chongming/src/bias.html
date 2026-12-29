@@ -1,0 +1,79 @@
+<section id="first" data-label="同一张单，换种墨色" class="spread opening">
+ <div class="lead">
+  <div class="kicker"><b><span>第二十八章</span>模型偏差</b><small>在某些条件下，模型的表现会系统性地不同。</small></div>
+  <h1>哪种快递单<br>更常被送去复核？</h1>
+  <p>快递站的扫描仪把字扫淡了。我们把同一个 7 做成深浅两版。模型两次都读成 7，可它两次都敢自动分拣吗？</p>
+  <p class="guide">沿用<a href="abstention.html">第 24 章的规则</a>。模型的信心达到 90%，包裹才会自动分拣。猜猜结果。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>同一份笔迹</strong><span>自动分拣门槛 90%</span></div>
+  <div class="pair slips">
+   <div><canvas id="full" width="280" height="280" role="img" aria-label=""></canvas>原墨色</div>
+   <div><canvas id="light" width="280" height="280" role="img" aria-label=""></canvas>浅墨色</div>
+  </div>
+  <div class="actions" id="route-ask"><button value="both">都自动分拣</button><button value="one">只分拣一张</button><button value="none">都要复核</button></div>
+  <div id="route-answer" hidden>
+   <div class="pair" id="destinations"></div>
+   <figcaption class="caption" id="route-note" role="status"></figcaption>
+   <button class="bare" id="route-retry">重新猜一次</button>
+  </div>
+  <p class="credit"><a href="#sources">MNIST 手写数字 · 浅墨色由原图模拟</a></p>
+ </figure>
+</section>
+<section id="groups" data-label="拆开看两组成绩" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>02</span>分组评估</b><small>把同一项成绩按条件分开统计。</small></div>
+  <h2>两组都能读对约 96%，<br>复核量也差不多吗？</h2>
+  <p>上一章只看了几张特意挑出的单子。这次用完整的 10,000 张测试图，每一张都做一个浅色副本。</p>
+  <p class="guide">先看「读对的」，再切到「需要复核的」，看看有多少张没达到 90% 的门槛。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="capline"><strong>同一万张单子</strong><span>每组 10,000 张</span></div>
+  <div class="actions"><button data-metric="0">读对的</button><button data-metric="1">需要复核的</button></div>
+  <div class="breakdown" id="breakdown"></div>
+  <figcaption class="caption" id="groups-note" role="status"></figcaption>
+ </figure>
+ <p class="take" id="group-take" hidden>即使读对了，模型也可能拿不准。同一道门槛下，浅墨色的单子更常需要人来看。训练时也让机器练习浅色的字，会怎样？</p>
+</section>
+<section id="practice" data-label="换一半练习材料" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>03</span>数据增强</b><small>改变训练样本，让模型练习另一种条件。</small></div>
+  <h2>练过浅色的字，<br>差距能缩小吗？</h2>
+  <p>拿出原来的 12,000 张练习图。随机选出一半，换成浅色版，从头再训练一次。两次用的字迹、训练轮数都一样。</p>
+  <p class="guide">切换两次训练的结果。仍用刚才的测试图和 90% 的门槛，先比较复核量。</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-lesson="0">只练原墨色</button><button data-lesson="1">一半换浅色</button></div>
+  <div class="swatch" id="exercise" aria-hidden="true"></div>
+  <p class="tick" id="exercise-note"></p>
+  <div class="capline"><strong>测试时需要复核的单子</strong><span>每组 10,000 张</span></div>
+  <div class="breakdown" id="workload"></div>
+  <figcaption class="caption" id="practice-note" role="status"></figcaption>
+ </figure>
+</section>
+<section id="tradeoff" data-label="复核少了，错分呢" class="spread">
+ <div class="lead">
+  <div class="kicker"><b><span>04</span>公平性</b><small>比较不同群体承担的代价。</small></div>
+  <h2>少拦下一些，<br>会多分错几单？</h2>
+  <p>机器读错了数字，却仍自动放行，这就算自动分错。交给人看的单子另计。如果两组复核量一样，分拣就同样可靠吗？</p>
+  <p class="guide">先看浅墨色这一行。切换训练方式，比较自动分错的张数。再试试「全放行」，两组还有差别吗？</p>
+ </div>
+ <figure class="lab panel">
+  <div class="actions"><button data-training="0">只练原墨色</button><button data-training="1">一半换浅色</button></div>
+  <div class="actions"><button data-threshold="0">全放行</button><button data-threshold="1">70%</button><button data-threshold="2">90%</button><button data-threshold="3">99%</button></div>
+  <table class="balance">
+   <caption>每组 10,000 张 · 单位为张</caption>
+   <thead><tr><th scope="col">墨色</th><th scope="col">交给人看</th><th scope="col">自动分错</th></tr></thead>
+   <tbody id="balance"></tbody>
+  </table>
+  <figcaption class="caption" id="trade-note" role="status"></figcaption>
+  <p class="credit"><a href="#sources">两次真实训练 · 同一批测试图 · 查看方法</a></p>
+ </figure>
+ <p class="take">这里分的是墨色。换到现实中，还要问谁更常遇到这些条件、谁要承担等待或错分的代价。只看一个总分，回答不了这些问题。</p>
+</section>
+<!--sources-->
+<p><a href="https://keras.io/api/datasets/mnist/" target="_blank" rel="noreferrer">Keras · MNIST</a> 手写数字源自 NIST，由 Yann LeCun、Corinna Cortes 和 Christopher J. C. Burges 等整理。© Yann LeCun、Corinna Cortes。图样及其变体按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 提供。</p>
+<p>手写图的亮度乘 0.35 后取最近的整数（正好一半取偶数），模拟笔迹变浅。两种条件用同一批字迹配对比较。网页将灰度映射成深底金字，颜色只用来显示。快递分拣为模拟，没有实际用户、等待时间或人工复核结果。</p>
+<p>原模型沿用<a href="generalization.html">第十九章的居中模型</a>。对照训练使用同样的网络、起始权重、样本顺序和 5 轮训练，固定随机选择 6,000 张训练图换成浅色版。没有增加训练总数。两版训练分别进行了一次。</p>
+<p>每个模型都用全部 10,000 张 MNIST 测试图和各自对应的浅色副本评估。模型报告的最高分达到门槛就自动分拣，按未舍入的分数判定。表中是预先算好的结果，仅代表这次实验。按墨色分组不能推断真实人群是否受到不公平待遇。</p>
+<p>评估思路参考 <a href="https://developers.google.com/machine-learning/crash-course/fairness/evaluating-for-bias?hl=zh-cn" target="_blank" rel="noreferrer">Google 机器学习速成课程</a>、<a href="https://arxiv.org/abs/1810.03993" target="_blank" rel="noreferrer">Mitchell 等的模型卡论文</a> 与 <a href="https://fairlearn.org/main/user_guide/assessment/common_fairness_metrics.html" target="_blank" rel="noreferrer">Fairlearn 的分组指标说明</a>。</p>
