@@ -2,7 +2,7 @@
  <div class="lead">
   <div class="kicker"><b><span>第二十六章</span>热力图</b><small>用颜色标出可能支持某个答案的区域。</small></div>
   <h1>AI 认出猫，<br>靠的是哪里？</h1>
-  <p>把 Chelsea 的照片交给<a href="cnn.html">第五章的模型</a>。在一千个选项里，它给「埃及猫」的分数最高。我们把支持这个答案的线索画成一张热力图。</p>
+  <p>把 Chelsea 的照片交给<a href="cnn.html#layers">第五章用来认猫的模型</a>。在一千个选项里，它给「埃及猫」的分数最高。我们把支持这个答案的线索画成一张热力图。</p>
   <p class="guide">你猜最亮的一格会落在照片的上、中、下哪一段？</p>
  </div>
  <figure class="lab panel">
@@ -22,7 +22,7 @@
  <div class="lead">
   <div class="kicker"><b><span>02</span>特征图</b><small>一张小图，记录某种线索在各处的反应。</small></div>
   <h2>颜色过渡这么平滑，<br>能精确到一根胡须吗？</h2>
-  <p>原图宽、高各有 224 个像素。这次取出的特征图，每边只剩 13 格。最亮的一格究竟有多大？</p>
+  <p>原图宽、高各有 224 个像素。模型有一层输出的特征图，每张只有 13 × 13 格。用它们合成的热力图也只有这么多格。</p>
   <p class="guide">先看方格，再切到平滑图。两张图用的是同一组数。</p>
  </div>
  <figure class="lab panel">
@@ -37,7 +37,7 @@
  <div class="lead">
   <div class="kicker"><b><span>03</span>Grad-CAM</b><small>根据一个类别的得分，把许多张特征图加权合起来。</small></div>
   <h2>换个答案，<br>亮的地方也会变吗？</h2>
-  <p>这个网络在这一层有 512 张小图。对某个答案来说，有些图的反应稍微变强，得分就容易升高，有些则相反。</p>
+  <p>这一层一共输出 512 张特征图。对某个答案来说，有些图的反应稍微变强，得分就容易升高，有些则相反。</p>
   <p class="guide">下方列出三张有帮助的小图。换个类别，看看它们的编号和合成图。</p>
  </div>
  <figure class="lab panel">

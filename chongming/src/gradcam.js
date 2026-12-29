@@ -64,7 +64,7 @@ function lesson(){
    card.append(thumb,'第 '+channel.number+' 张')
    return card
   }))
-  write($('target-note'),'「'+names[key]+'」的最高点在第 '+(i%13+1)+' 列最下方。'+(key==='0'?'试试切到「虎斑猫」。':'和「埃及猫」相比，前两张小图相同，第三张不同。'))
+  write($('target-note'),'「'+names[key]+'」最亮的一格在最下面一行的第 '+(i%13+1)+' 列。'+(key==='0'?'试试切到「虎斑猫」。':'和「埃及猫」相比，前两张小图相同，第三张不同。'))
  })
  const impact=figures('impact',[['原图'],['遮挡后'],['变化','warn']])
  const seen=new Set()

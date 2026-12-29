@@ -72,6 +72,7 @@ const tests={
   }
  },
  async gradcam({p,click,get,range,layout,width,touch}){
+  assert.equal(await p.locator('#first .lead a').getAttribute('href'),'cnn.html#layers')
   const data=require('../media/gradcam.json')
   assert.deepEqual(data.maps.map(m=>m.peak),[165,166,165])
   assert.equal(data.scores.length,49)
